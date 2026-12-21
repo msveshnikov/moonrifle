@@ -59,7 +59,7 @@ installed). Mobile renderer on desktop, Compatibility on web and Android.
     autotest.log. `--tour` for screenshots.
 12. Export Windows, Web, Android (README in pipeline 06), deploy to `maxims.top/moonrifle/`
     (`scp build/web/* build/android/Moonrifle.apk ubuntu@severance.lol:/var/www/maxims/moonrifle/`), open the live
-    page and check. Create the GitHub repo `moonrifle` (public, free, no ads) only if the user agrees; commit locally.
+    page and check. The user has approved it: create the public GitHub repo `msveshnikov/moonrifle` (`gh repo create moonrifle --public --source . --push`), push, and make a GitHub release v0.1 with the Windows exe and the APK (pipeline 06). Link the live page and releases/latest in README.
 
 ## Result
 Playable builds, the Godot project, README.md (controls, rebuild order, deploy), report_task5.md.
