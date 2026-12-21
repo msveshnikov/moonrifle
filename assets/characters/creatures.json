@@ -1,0 +1,573 @@
+{
+ "wolf": {
+  "scene": "res://assets/characters/wolf.gltf",
+  "tris": 13094,
+  "bones": 31,
+  "scale_from_source": 1.079,
+  "shoulder_m": 0.9,
+  "size_m": [
+   0.58,
+   1.01,
+   1.51
+  ],
+  "walk_speed": 0.83,
+  "run_speed": 5.23,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "head",
+   "rest_position": [
+    0.0,
+    0.537,
+    0.422
+   ],
+   "normal": [
+    0.178,
+    -0.152,
+    0.972
+   ],
+   "radius": 0.13
+  },
+  "hp": 1,
+  "damage": 18,
+  "sight_m": 16,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.917,
+    "loop": true,
+    "speed": 0.83,
+    "foot_slide_m": 0.0
+   },
+   "run": {
+    "length": 0.458,
+    "loop": true,
+    "speed": 5.23,
+    "foot_slide_m": 0.0
+   },
+   "attack": {
+    "length": 1.0,
+    "loop": false,
+    "hit_time": 0.46,
+    "hit_window": [
+     0.38,
+     0.54
+    ],
+    "lunge_m": 0.32
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.208,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 3.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "fox": {
+  "scene": "res://assets/characters/fox.gltf",
+  "tris": 12896,
+  "bones": 45,
+  "scale_from_source": 1.402,
+  "shoulder_m": 0.6,
+  "size_m": [
+   0.33,
+   0.83,
+   1.47
+  ],
+  "walk_speed": 0.74,
+  "run_speed": 3.89,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "x_bone_12",
+   "rest_position": [
+    -0.007,
+    0.701,
+    0.401
+   ],
+   "normal": [
+    0.13,
+    0.7,
+    0.703
+   ],
+   "radius": 0.1
+  },
+  "hp": 1,
+  "damage": 12,
+  "sight_m": 14,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.75,
+    "loop": true,
+    "speed": 0.74,
+    "foot_slide_m": 0.0019
+   },
+   "run": {
+    "length": 0.417,
+    "loop": true,
+    "speed": 3.89,
+    "foot_slide_m": 0.0168
+   },
+   "attack": {
+    "length": 1.0,
+    "loop": false,
+    "hit_time": 0.46,
+    "hit_window": [
+     0.38,
+     0.54
+    ],
+    "lunge_m": 0.24
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.208,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 3.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "bear": {
+  "scene": "res://assets/characters/bear.gltf",
+  "tris": 13116,
+  "bones": 33,
+  "scale_from_source": 1.237,
+  "shoulder_m": 1.4,
+  "size_m": [
+   1.22,
+   1.42,
+   1.92
+  ],
+  "walk_speed": 0.73,
+  "run_speed": 3.02,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "x_bone_17",
+   "rest_position": [
+    0.0,
+    0.589,
+    0.529
+   ],
+   "normal": [
+    0.148,
+    -0.253,
+    0.956
+   ],
+   "radius": 0.18
+  },
+  "hp": 1,
+  "damage": 40,
+  "sight_m": 13,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 1.208,
+    "loop": true,
+    "speed": 0.73,
+    "foot_slide_m": 0.009
+   },
+   "run": {
+    "length": 0.625,
+    "loop": true,
+    "speed": 3.02,
+    "foot_slide_m": 0.0006
+   },
+   "attack": {
+    "length": 1.75,
+    "loop": false,
+    "hit_time": 0.88,
+    "hit_window": [
+     0.81,
+     0.98
+    ],
+    "weak_open": [
+     0.35,
+     1.4
+    ]
+   },
+   "roar": {
+    "length": 2.417,
+    "loop": false,
+    "weak_open": [
+     0.48,
+     2.04
+    ]
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.5,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 2.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "hare": {
+  "scene": "res://assets/characters/hare.gltf",
+  "tris": 13314,
+  "bones": 23,
+  "scale_from_source": 1.203,
+  "shoulder_m": 0.41,
+  "size_m": [
+   0.29,
+   0.64,
+   0.48
+  ],
+  "walk_speed": 1.2,
+  "run_speed": 6.08,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "root",
+   "rest_position": [
+    0.0,
+    0.313,
+    -0.031
+   ],
+   "normal": [
+    0.112,
+    0.963,
+    -0.244
+   ],
+   "radius": 0.09
+  },
+  "hp": 1,
+  "damage": 6,
+  "sight_m": 12,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.625,
+    "loop": true,
+    "speed": 1.2,
+    "foot_slide_m": 0.0155
+   },
+   "run": {
+    "length": 0.417,
+    "loop": true,
+    "speed": 6.08,
+    "foot_slide_m": 0.0011
+   },
+   "attack": {
+    "length": 0.958,
+    "loop": false,
+    "hit_time": 0.46,
+    "hit_window": [
+     0.38,
+     0.57
+    ],
+    "lunge_m": 0.46
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.208,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 2.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "squirrel": {
+  "scene": "res://assets/characters/squirrel.gltf",
+  "tris": 13034,
+  "bones": 45,
+  "scale_from_source": 1.132,
+  "shoulder_m": 0.29,
+  "size_m": [
+   0.19,
+   0.42,
+   0.47
+  ],
+  "walk_speed": 0.97,
+  "run_speed": 3.64,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "root",
+   "rest_position": [
+    0.016,
+    0.084,
+    -0.109
+   ],
+   "normal": [
+    0.666,
+    0.145,
+    -0.732
+   ],
+   "radius": 0.075
+  },
+  "hp": 1,
+  "damage": 5,
+  "sight_m": 12,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.5,
+    "loop": true,
+    "speed": 0.97,
+    "foot_slide_m": 0.01
+   },
+   "run": {
+    "length": 0.333,
+    "loop": true,
+    "speed": 3.64,
+    "foot_slide_m": 0.0062
+   },
+   "attack": {
+    "length": 0.958,
+    "loop": false,
+    "hit_time": 0.46,
+    "hit_window": [
+     0.38,
+     0.57
+    ],
+    "lunge_m": 0.3
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.208,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 2.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "hedgehog": {
+  "scene": "res://assets/characters/hedgehog.gltf",
+  "tris": 13468,
+  "bones": 14,
+  "scale_from_source": 1.287,
+  "shoulder_m": 0.29,
+  "size_m": [
+   0.3,
+   0.3,
+   0.45
+  ],
+  "walk_speed": 0.22,
+  "run_speed": 0.75,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "neck",
+   "rest_position": [
+    0.0,
+    0.022,
+    0.053
+   ],
+   "normal": [
+    0.073,
+    -0.966,
+    0.249
+   ],
+   "radius": 0.08
+  },
+  "hp": 1,
+  "damage": 8,
+  "sight_m": 9,
+  "clips": {
+   "idle": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.458,
+    "loop": true,
+    "speed": 0.22,
+    "foot_slide_m": 0.0
+   },
+   "run": {
+    "length": 0.25,
+    "loop": true,
+    "speed": 0.75,
+    "foot_slide_m": 0.0
+   },
+   "attack": {
+    "length": 1.333,
+    "loop": false,
+    "hit_time": 0.97,
+    "hit_window": [
+     0.86,
+     1.11
+    ],
+    "weak_open": [
+     0.27,
+     0.84
+    ]
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.208,
+    "loop": false
+   },
+   "eat": {
+    "length": 1.333,
+    "loop": true
+   },
+   "sleep": {
+    "length": 2.0,
+    "loop": true
+   },
+   "jump": {
+    "length": 0.75,
+    "loop": false
+   }
+  }
+ },
+ "boar": {
+  "scene": "res://assets/characters/boar.gltf",
+  "tris": 14932,
+  "bones": 32,
+  "scale_from_source": 1.474,
+  "shoulder_m": 0.9,
+  "size_m": [
+   0.55,
+   0.95,
+   1.47
+  ],
+  "walk_speed": 0.77,
+  "run_speed": 4.31,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "head",
+   "rest_position": [
+    0.02,
+    0.796,
+    0.635
+   ],
+   "normal": [
+    0.44,
+    0.265,
+    0.858
+   ],
+   "radius": 0.12
+  },
+  "hp": 1,
+  "damage": 28,
+  "sight_m": 14,
+  "clips": {
+   "idle": {
+    "length": 2.5,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.917,
+    "loop": true,
+    "speed": 0.77,
+    "foot_slide_m": 0.0
+   },
+   "run": {
+    "length": 0.458,
+    "loop": true,
+    "speed": 4.31,
+    "foot_slide_m": 0.0112
+   },
+   "charge": {
+    "length": 0.417,
+    "loop": true,
+    "speed": 4.62,
+    "foot_slide_m": 0.0201
+   },
+   "attack": {
+    "length": 0.958,
+    "loop": false,
+    "hit_time": 0.49,
+    "hit_window": [
+     0.43,
+     0.61
+    ]
+   },
+   "hurt": {
+    "length": 0.5,
+    "loop": false
+   },
+   "death": {
+    "length": 1.5,
+    "loop": false
+   },
+   "eat": {
+    "length": 2.0,
+    "loop": true
+   }
+  }
+ }
+}

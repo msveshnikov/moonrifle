@@ -17,8 +17,8 @@ A third-person dark-fantasy action game, a compact metroidvania made with Godot 
 
 </div>
 
-> **There is no playable build yet.** The world is modelled, the characters are in progress, and the game code
-> comes last. What you read below is the design of stage 1, a single-player vertical slice.
+> **There is no playable build yet.** The world and the characters are modelled; levels and the game code
+> come next. What you read below is the design of stage 1, a single-player vertical slice.
 
 ## The story
 
@@ -52,6 +52,8 @@ Models from this repository, rendered in Blender and Godot, before the final lay
 | **The gate** | **The forest edge** |
 | ![Great hall](renders/previews/godot/mobile_hall2.jpg) | ![Library](renders/previews/godot/mobile_library.jpg) |
 | **Great hall**, test assembly in Godot | **Library**, test assembly in Godot |
+| ![Cursed beasts](renders/previews/godot/mobile_pack_night.jpg) | ![The same beasts at dawn](renders/previews/godot/mobile_pack_dawn.jpg) |
+| **Cursed beasts** at night, in Godot | **The same beasts** at dawn |
 
 <details>
 <summary><b>More concept art</b></summary>
@@ -69,7 +71,7 @@ Models from this repository, rendered in Blender and Godot, before the final lay
 
 - [x] Design document and concept art
 - [x] [Task 1](task1.md): castle kit, 65 props, moat, bridge and the first forest ring ([report](report_task1.md))
-- [ ] [Task 2](task2.md): Selena, Felix and the cursed beasts
+- [x] [Task 2](task2.md): Selena, Felix and the cursed beasts ([report](report_task2.md))
 - [ ] [Task 3](task3.md): levels and lighting
 - [ ] [Task 4](task4.md): population, loot and effects
 - [ ] [Task 5](task5.md): the game itself, with builds for Windows, web and Android
@@ -122,6 +124,21 @@ B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 bash tools/kit_check/run.sh [folder]                                      # import, collision probes, screenshots in Godot
 python blender/scripts/location_sheets.py && python blender/scripts/props_table.py
 ```
-The three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
+
+### Task 2: characters
+```
+B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+"$B" -b --factory-startup -P blender/scripts/build_selena.py              # selena.gltf, rifle.gltf, selena.json (-- --quick: no export)
+"$B" -b --factory-startup -P blender/scripts/compare_selena.py            # raw and decimated Selena side by side
+"$B" -b --factory-startup -P blender/scripts/build_creatures.py           # seven beasts, *_fx.png, creatures.json (-- wolf fox: only these)
+"$B" -b --factory-startup -P blender/scripts/build_felix.py               # felix.gltf, felix.json
+bash tools/char_check/previews.sh [names]                                 # strips of all clips, renders/previews/char_*
+bash tools/char_check/run.sh [folder]                                     # import, clips, sliding, screenshots in Godot
+python blender/scripts/creatures_sheet.py [folder] && python blender/scripts/characters_table.py
+```
+Raw input: `blender/tripo/raw/{selena,felix,boar}_rigged.glb`, `rifle.glb`, `assets/characters/animals/*.glb`. Shared code: `lib_anim.py`
+(poses, IK, export), `lib_beast.py` (four-legged gaits, masks), `beast_clips.py` (attack, hurt, death).
+
+In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.
 Conventions are in `decisions.md`, the asset tables in `props_list.md`.

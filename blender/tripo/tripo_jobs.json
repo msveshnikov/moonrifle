@@ -46,6 +46,9 @@
       "task": "01a29a16-504a-71c1-bd17-d31b32ba48c7",
       "model_id": "01a29a17-95b1-7506-bf84-4822d963290a",
       "rig_task": "01a29a1b-b3fe-7573-b53b-dec945060aaa",
+      "rigged_model_id": "01a29a1c-5c3c-7bf0-9b14-3e2113e624c6",
+      "walk_retarget_task": "01a29a82-1ac7-7083-94e4-9f18f43d4580",
+      "file": "raw/felix_rigged.glb",
       "note": "Tripo quadruped presets: only preset:quadruped:walk",
       "then": "rig quadruped; animations idle/walk/sit (animals.py style or Tripo quadruped presets)"
     },
@@ -53,6 +56,8 @@
       "task": "01a29a16-7762-70d9-ad9f-14d18d80b9cd",
       "model_id": "01a29a17-db7b-7471-89d0-f77594b75eed",
       "rig_task": "01a29a1b-b5f5-7cd0-b7e2-45e44b3ccf1e",
+      "rigged_model_id": "01a29a1d-4d73-76b9-b5e2-b44aa10ad276",
+      "file": "raw/boar_rigged.glb",
       "then": "rig quadruped; bones renamed + animations baked like forest/tools/tripo/build_animals.py"
     }
   },

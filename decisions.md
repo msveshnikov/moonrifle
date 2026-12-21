@@ -52,3 +52,39 @@
   Compatibility renderer on phones should not pay for screen textures.
 - `assets/levels/outside_kit.json` holds a ready scatter of 796 instances in Godot coordinates; task3 may use or change it.
 - `blender/library.blend` is generated from the glTF files for browsing. The scripts are the source.
+
+# Task 2: characters
+
+## Conventions (task3–task5 use these)
+- `assets/characters/<name>.gltf`, front +Z in Godot, pivot between the feet on the ground, every clip in place (the game moves the body).
+  Data: `selena.json`, `felix.json`, `creatures.json`; readable tables: `characters_list.md`.
+- glTF has no loop flags: call `CreatureVisuals.set_loops(player, data.clips)` (beasts and Felix get it from `spawn` / `attach`).
+- **Speeds** in the JSON are measured on the planted feet. Another speed = `speed_scale = wanted / speed`.
+- **Curse**: `CreatureVisuals.spawn("wolf", 0.8)`, then `CreatureVisuals.of(node).curse` (0 animal … 1 cursed) or `fade_curse(0.0, 4.0)` at
+  dawn. The star of the weak spot fades out with it. Every creature has its own copy of the material (no instance uniforms).
+- **Weak spot**: node `WEAK_spot` (inside a BoneAttachment3D, moves with the animation), radius in `creatures.json`. Hit test: distance
+  from the shot ray to `look.weak_position()` below the radius.
+- Other sockets: `MARK_eye_l/r`, `MARK_mouth` on beasts; `MARK_eye_l/r`, `MARK_head_top` on Felix; `SOCKET_hand`, `SOCKET_back` on Selena;
+  `MARK_muzzle`, `MARK_grip`, `MARK_hand_l`, `MARK_scope` on the rifle.
+- **Rifle**: `WEAPON_rifle` is already in `selena.gltf`, in the hand socket. To sling it: `rifle.reparent(SOCKET_back, false)`; the same back to
+  `SOCKET_hand` (its transform is identity in both). `rifle.gltf` is the same rifle alone, for the wall brackets or a pickup.
+- `*_fx.png` per creature: R = eyes, G = soft glow around the weak spot.
+
+## Choices made in task2
+- **Selena is 1.70 m to the crown**, 1.97 m with the hat. The rifle is 1.33 m (0.78 × 1.70) and has 5200 triangles, not 4000: fewer broke the scope.
+- **The rifle is held at its real grip** (about 12 % from the butt), not at 30 % as in the artifact: this stock is short.
+- **Tripo clip names did not match their content.** `defeat_02` is a sad gesture, she does not fall, so `death` = raw `fall`. Raw `hurt` is her
+  sitting on the ground, so it became `sit_hurt`, and `hurt` is a new short stagger. Raw `shoot` runs and kneels, so `shoot` is a new kick from
+  the aim pose. Raw `jump` is a row of small hops, so `jump` / `fall` / `jump_down` are cut from raw `jump_down`, without the flight height.
+- **Clips with the rifle in the hands are separate** (`*_rifle`), made with IK on both hands, so no weapon layer is needed for walking.
+- **Animals: walk and run are new.** The old ones slid. All legs are solved with IK on a moving footprint. Idle, eat, sleep and jump are the old
+  clips (feet put back on the ground); wolf and fox got a new `sleep`, the old one hovered.
+- Front legs of fox, wolf, bear, hare and hedgehog hung on the neck bone; they hang on the chest bone now, otherwise the paws followed the head.
+- **Extra clips:** bear `roar` (stands up, shows the chest), boar `charge` (run with the head down). The hedgehog shows its belly only while it rears in `attack`.
+- **Hare and squirrel** hop: the feet touch the ground for 1–2 frames per hop.
+- Sizes of hare and squirrel (0.45 / 0.30 m) are to the top of the skull, without ears and tail.
+- Meshes of the beasts were not decimated (about 13–15k triangles, one draw call each).
+- **Felix has his own skeleton.** Tripo's rig has no right hind leg. The head of the model is turned 42° to its left; every clip turns it back.
+- Tripo offers one quadruped motion (walk), so no Tripo motion is used for Felix or the boar.
+- Textures: Selena 2048, everyone else 1024. Godot has no size per platform at import: see issues.md for mobile.
+- HP 1 for all beasts (README: one precise shot). Damage and sight are first guesses.

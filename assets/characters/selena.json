@@ -1,0 +1,237 @@
+{
+ "_note": "written by blender/scripts/build_selena.py. Positions are Godot local coordinates (metres).",
+ "height_crown": 1.7,
+ "height_hat": 1.974,
+ "tris": 35000,
+ "eye_height": 1.584,
+ "capsule": {
+  "radius": 0.32,
+  "height": 1.75
+ },
+ "clips": {
+  "idle": {
+   "length": 15.333,
+   "loop": true,
+   "foot_slide_m": 0.227
+  },
+  "walk": {
+   "length": 2.333,
+   "loop": true,
+   "speed": 1.15,
+   "foot_slide_m": 0.027
+  },
+  "run": {
+   "length": 1.25,
+   "loop": true,
+   "speed": 4.18,
+   "foot_slide_m": 0.049
+  },
+  "idle_rifle": {
+   "length": 3.0,
+   "loop": true,
+   "foot_slide_m": 0.0
+  },
+  "walk_rifle": {
+   "length": 2.333,
+   "loop": true,
+   "speed": 1.15,
+   "foot_slide_m": 0.027
+  },
+  "run_rifle": {
+   "length": 1.25,
+   "loop": true,
+   "speed": 4.18,
+   "foot_slide_m": 0.049
+  },
+  "aim": {
+   "length": 3.0,
+   "loop": true,
+   "foot_slide_m": 0.0
+  },
+  "aim_walk": {
+   "length": 2.333,
+   "loop": true,
+   "speed": 1.15,
+   "foot_slide_m": 0.027
+  },
+  "aim_fire": {
+   "length": 3.958,
+   "loop": false,
+   "foot_slide_m": 0.0
+  },
+  "shoot": {
+   "length": 0.5,
+   "loop": false,
+   "foot_slide_m": 0.0
+  },
+  "recoil": {
+   "length": 0.5,
+   "loop": false
+  },
+  "jump": {
+   "length": 0.542,
+   "loop": false
+  },
+  "fall": {
+   "length": 1.0,
+   "loop": true
+  },
+  "jump_down": {
+   "length": 1.75,
+   "loop": false
+  },
+  "jump_rifle": {
+   "length": 0.542,
+   "loop": false
+  },
+  "fall_rifle": {
+   "length": 1.0,
+   "loop": true
+  },
+  "jump_down_rifle": {
+   "length": 1.75,
+   "loop": false
+  },
+  "hurt": {
+   "length": 0.542,
+   "loop": false,
+   "foot_slide_m": 0.0
+  },
+  "hurt_rifle": {
+   "length": 0.542,
+   "loop": false,
+   "foot_slide_m": 0.0
+  },
+  "death": {
+   "length": 3.0,
+   "loop": false
+  },
+  "cast": {
+   "length": 5.417,
+   "loop": false
+  },
+  "joy": {
+   "length": 5.667,
+   "loop": false
+  },
+  "defeat": {
+   "length": 8.458,
+   "loop": false
+  },
+  "sit_hurt": {
+   "length": 4.958,
+   "loop": false
+  }
+ },
+ "upper_body_bones": [
+  "Waist",
+  "Spine01",
+  "Spine02",
+  "NeckTwist01",
+  "NeckTwist02",
+  "Head",
+  "FacialBone",
+  "R_Eye",
+  "L_Eye",
+  "L_Clavicle",
+  "L_Upperarm",
+  "L_Forearm",
+  "L_ForearmTwist01",
+  "L_ForearmTwist02",
+  "L_ElbowShareBone",
+  "L_Hand",
+  "L_Pinky1",
+  "L_Pinky2",
+  "L_Pinky3",
+  "L_Ring1",
+  "L_Ring2",
+  "L_Ring3",
+  "L_Mid1",
+  "L_Mid2",
+  "L_Mid3",
+  "L_Index1",
+  "L_Index2",
+  "L_Index3",
+  "L_Thumb1",
+  "L_Thumb2",
+  "L_Thumb3",
+  "L_UpperarmTwist01",
+  "L_UpperarmTwist02",
+  "R_Clavicle",
+  "R_Upperarm",
+  "R_Forearm",
+  "R_ElbowShareBone",
+  "R_ForearmTwist01",
+  "R_ForearmTwist02",
+  "R_Hand",
+  "R_Ring1",
+  "R_Ring2",
+  "R_Ring3",
+  "R_Mid1",
+  "R_Mid2",
+  "R_Mid3",
+  "R_Thumb1",
+  "R_Thumb2",
+  "R_Thumb3",
+  "R_Index1",
+  "R_Index2",
+  "R_Index3",
+  "R_Pinky1",
+  "R_Pinky2",
+  "R_Pinky3",
+  "R_UpperarmTwist01",
+  "R_UpperarmTwist02"
+ ],
+ "sockets": {
+  "SOCKET_hand": {
+   "bone": "R_Hand",
+   "position": [
+    -0.0143,
+    0.0928,
+    -0.0266
+   ],
+   "quaternion_xyzw": [
+    -0.5312,
+    -0.1408,
+    0.8282,
+    0.1099
+   ]
+  },
+  "SOCKET_back": {
+   "bone": "Spine02",
+   "position": [
+    -0.4488,
+    -0.2577,
+    0.2213
+   ],
+   "quaternion_xyzw": [
+    0.695,
+    -0.4083,
+    -0.5812,
+    0.112
+   ]
+  }
+ },
+ "rifle": {
+  "MARK_muzzle": [
+   0.0,
+   0.0919,
+   1.1699
+  ],
+  "MARK_grip": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "MARK_hand_l": [
+   0.0,
+   0.0041,
+   0.3582
+  ],
+  "MARK_scope": [
+   0.0,
+   0.1852,
+   -0.0879
+  ]
+ }
+}

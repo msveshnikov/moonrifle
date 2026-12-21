@@ -1,0 +1,51 @@
+{
+ "scene": "res://assets/characters/felix.gltf",
+ "tris": 14894,
+ "bones": 23,
+ "shoulder_m": 0.35,
+ "size_m": [
+  0.39,
+  0.62,
+  0.75
+ ],
+ "walk_speed": 0.4,
+ "eye_color": [
+  1.0,
+  0.62,
+  0.1
+ ],
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "walk": {
+   "length": 0.667,
+   "loop": true,
+   "speed": 0.4,
+   "foot_slide_m": 0.0016
+  },
+  "sit": {
+   "length": 0.917,
+   "loop": false,
+   "next": "sit_idle"
+  },
+  "sit_idle": {
+   "length": 5.0,
+   "loop": true
+  },
+  "lie_down": {
+   "length": 1.208,
+   "loop": false,
+   "next": "lie"
+  },
+  "lie": {
+   "length": 5.0,
+   "loop": true
+  },
+  "stretch": {
+   "length": 2.417,
+   "loop": false
+  }
+ }
+}
