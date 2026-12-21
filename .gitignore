@@ -1,0 +1,8 @@
+.godot/
+build/
+*.blend1
+blender/**/*_reskin.blend
+concept/incoming/
+debug_shots.json
+autotest.log
+*.tmp

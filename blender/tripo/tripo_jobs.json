@@ -1,0 +1,48 @@
+{
+  "_note": "Tripo Studio task ids (personal account). Download: tripo_get_model_task -> model_ids[0] -> tripo_export_model glb -> tripo_get_model_export -> curl into blender/tripo/raw/<name>.glb. Selena and rifle are already in raw/.",
+  "selena": {
+    "rigged_model_id": "01a2989d-f348-7ba1-93c6-5aec0d172780",
+    "file": "raw/selena_rigged.glb",
+    "rig": "tripo biped, 78 bones (Hip, Pelvis, Spine01/02, R_Hand ...)",
+    "animations": {
+      "rifle_aim_fire": "01a2989e-?  (text-to-motion 'A person stands holding a long rifle with both hands, raises it...')",
+      "retarget_task_ids": ["01a2989e-985d-71f2-a5e7-4728eee38459", "01a2989e-a0e8-7984-b394-81521a50fe34", "01a2989e-aa09-780a-a19c-7c4a58cc0878", "01a2989e-c833-7641-8ccb-6487e06fa4c1", "01a2989e-d079-7d99-9440-99b8d95d0b7d", "01a2989e-d291-79a1-bf2a-747a55409fca", "01a2989e-d486-74ea-95ff-cc929bf0fceb", "01a2989e-d673-79aa-b534-e4c5853038b2", "01a29a10-c7a6-78a8-98c4-c3430a30558b", "01a29a10-e33a-77cb-b591-6dcc07c269a2", "01a29a10-e520-7be5-a054-38856fbdde30", "01a29a10-e71b-74fc-a67e-dace949efaee"],
+      "clips_in_glb": ["idle", "walk", "run", "shoot", "rifle aim+fire (long name)", "jump", "hurt", "victory_celebration", "fall", "defeat_02", "cast_a_spell", "jump_down"]
+    }
+  },
+  "rifle": {"model_id": "01a2989b-0ad6-7ae0-b6b9-b901085841f9", "file": "raw/rifle.glb", "note": "149k tris, long axis Y, decimate to ~4k"},
+  "characters": {
+    "felix": {"task": "01a29a16-504a-71c1-bd17-d31b32ba48c7", "then": "rig quadruped; animations idle/walk/sit (animals.py style or Tripo quadruped presets)"},
+    "boar":  {"task": "01a29a16-7762-70d9-ad9f-14d18d80b9cd", "then": "rig quadruped; bones renamed + animations baked like forest/tools/tripo/build_animals.py"}
+  },
+  "forest": {
+    "tree_pine": "01a29a16-7a64-7c49-9923-6dc4423491f8",
+    "tree_oak":  "01a29a16-7d68-7ebd-ae5b-9e52a75aec19",
+    "tree_dead": "01a29a16-ad4a-7c21-8b25-877c4f44ed51",
+    "rock_moss": "01a29a16-b032-75ef-8782-4160d837b442",
+    "log":       "01a29a16-b34a-78c3-8e22-f7427fd9cc22",
+    "fern_bush": "01a29a16-b63b-7c86-ae29-3297e0516b07"
+  },
+  "castle_props": {
+    "cauldron":    "01a29a17-a7d1-7b07-af77-3891fc41205f",
+    "anvil":       "01a29a17-aaec-7b49-b7cf-f4f135fbe277",
+    "bookshelf":   "01a29a17-ae01-73bf-a874-caf95818b4bf",
+    "bed":         "01a29a17-b394-74c8-893a-e67d4e8b07cb",
+    "candelabrum": "01a29a17-e1b1-7846-bcad-9601c71c86c4",
+    "wall_torch":  "01a29a17-e48b-79da-a5f0-64b51d249b1a",
+    "lantern":     "01a29a17-e7b2-7bb4-b0ec-3a115b0a62c8",
+    "table":       "01a29a17-ea97-7a8c-82bc-75d9bea280cc",
+    "chair":       "01a29a18-168a-7301-8b99-2ece0cb72923",
+    "chest":       "01a29a18-1982-7320-b536-1c317d3bd43a",
+    "potion_shelf":"01a29a18-1c77-7645-b5f9-b388217841c0",
+    "lectern":     "01a29a18-1f5d-72f4-acde-71d59bde318e",
+    "fire_plant":  "01a29a18-4f7b-70f9-949a-a664f1ae2748",
+    "burst_pod":   "01a29a18-5277-74f7-9cb4-e3cd24c2d2c6",
+    "wardrobe":    "01a29a18-5558-778d-907b-767a1bc45126",
+    "fireplace":   "01a29a18-584f-704d-a8fa-784610961a1f",
+    "chandelier":  "01a29a18-86c5-7775-8b10-5bcb9b5f393a",
+    "bullet_rack": "01a29a18-899d-7e8d-8c75-a434ef45e48a",
+    "workbench":   "01a29a18-8c6b-7ca6-b27c-64a3879e2031",
+    "desk":        "01a29a18-8f4c-75a1-a565-6200407ff00b"
+  }
+}
