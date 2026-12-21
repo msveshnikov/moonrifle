@@ -1,0 +1,62 @@
+{
+ "castle_facade": {
+  "tris": 33158,
+  "size": [
+   85.0,
+   44.1,
+   67.2
+  ],
+  "nodes": [
+   "LIGHT_S_facade_warm_0",
+   "LIGHT_S_gate_glow_0",
+   "LIGHT_S_observatory_0",
+   "MARK_banner_L",
+   "MARK_banner_R",
+   "MARK_gargoyle_L",
+   "MARK_gargoyle_R",
+   "MARK_torch_L",
+   "MARK_torch_R"
+  ]
+ },
+ "castle_gate": {
+  "tris": 1092,
+  "size": [
+   5.4,
+   0.3,
+   7.5
+  ],
+  "nodes": [
+   "INT_gate",
+   "INT_gateleaf_L",
+   "INT_gateleaf_R",
+   "MARK_felix_gate",
+   "MARK_gate_in",
+   "MARK_gate_out"
+  ]
+ },
+ "bridge": {
+  "tris": 3152,
+  "size": [
+   8.2,
+   25.3,
+   11.2
+  ],
+  "nodes": [
+   "MARK_lantern_L0",
+   "MARK_lantern_L1",
+   "MARK_lantern_L2",
+   "MARK_lantern_R0",
+   "MARK_lantern_R1",
+   "MARK_lantern_R2"
+  ]
+ },
+ "castle_hill": {
+  "tris": 1948,
+  "size": [
+   108.3,
+   64.6,
+   8.8
+  ],
+  "nodes": []
+ }
+}

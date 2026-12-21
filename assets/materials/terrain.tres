@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/terrain.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_moss.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_dirt.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_litter.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobble.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_moss_n.jpg" id="6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/moss = ExtResource("2")
+shader_parameter/dirt = ExtResource("3")
+shader_parameter/litter = ExtResource("4")
+shader_parameter/rock = ExtResource("5")
+shader_parameter/ground_normal = ExtResource("6")

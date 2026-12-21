@@ -1,0 +1,757 @@
+{
+ "wall_1x4": {
+  "group": "hall",
+  "tris": 16,
+  "size": [
+   1.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_cellar_1x4": {
+  "group": "forge",
+  "tris": 16,
+  "size": [
+   1.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_2x4": {
+  "group": "hall",
+  "tris": 16,
+  "size": [
+   2.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_cellar_2x4": {
+  "group": "forge",
+  "tris": 16,
+  "size": [
+   2.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_4x4": {
+  "group": "hall",
+  "tris": 16,
+  "size": [
+   4.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_cellar_4x4": {
+  "group": "forge",
+  "tris": 16,
+  "size": [
+   4.0,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_4x4_cornice": {
+  "group": "hall",
+  "tris": 26,
+  "size": [
+   4.0,
+   0.64,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_window_4x4": {
+  "group": "hall",
+  "tris": 762,
+  "size": [
+   4.0,
+   0.64,
+   4.0
+  ],
+  "nodes": [
+   "BEAM_wall_window_4x4",
+   "LIGHT_S_moon_0"
+  ]
+ },
+ "wall_window_violet_4x4": {
+  "group": "hall",
+  "tris": 754,
+  "size": [
+   4.0,
+   0.64,
+   4.0
+  ],
+  "nodes": [
+   "LIGHT_S_violet_0"
+  ]
+ },
+ "wall_window_lit_4x4": {
+  "group": "hall",
+  "tris": 754,
+  "size": [
+   4.0,
+   0.64,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_window_tall_4x8": {
+  "group": "hall",
+  "tris": 950,
+  "size": [
+   4.0,
+   0.64,
+   8.0
+  ],
+  "nodes": [
+   "BEAM_wall_window_tall_4x8",
+   "LIGHT_S_moon_0"
+  ]
+ },
+ "wall_window_small_cellar_4x4": {
+  "group": "forge",
+  "tris": 694,
+  "size": [
+   4.0,
+   0.64,
+   4.0
+  ],
+  "nodes": [
+   "BEAM_wall_window_small_cellar_4x4",
+   "LIGHT_S_moon_0"
+  ]
+ },
+ "wall_door_4x4": {
+  "group": "hall",
+  "tris": 3116,
+  "size": [
+   4.0,
+   0.74,
+   4.0
+  ],
+  "nodes": [
+   "INT_door",
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "wall_door_cellar_4x4": {
+  "group": "forge",
+  "tris": 3116,
+  "size": [
+   4.0,
+   0.74,
+   4.0
+  ],
+  "nodes": [
+   "INT_door",
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "wall_arch_4x4": {
+  "group": "hall",
+  "tris": 654,
+  "size": [
+   4.0,
+   0.74,
+   4.0
+  ],
+  "nodes": [
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "wall_arch_cellar_4x4": {
+  "group": "forge",
+  "tris": 654,
+  "size": [
+   4.0,
+   0.74,
+   4.0
+  ],
+  "nodes": [
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "wall_niche_4x4": {
+  "group": "hall",
+  "tris": 398,
+  "size": [
+   4.0,
+   1.24,
+   4.0
+  ],
+  "nodes": [
+   "MARK_niche"
+  ]
+ },
+ "wall_gate_8x8": {
+  "group": "hall",
+  "tris": 2016,
+  "size": [
+   8.0,
+   1.34,
+   8.0
+  ],
+  "nodes": [
+   "INT_gate_L",
+   "INT_gate_R",
+   "MARK_gate_in",
+   "MARK_gate_out"
+  ]
+ },
+ "door_passage": {
+  "group": "hall",
+  "tris": 10,
+  "size": [
+   2.2,
+   2.4,
+   3.2
+  ],
+  "nodes": [
+   "LIGHT_S_passage_0"
+  ]
+ },
+ "floor_checker_4x4": {
+  "group": "hall",
+  "tris": 12,
+  "size": [
+   4.0,
+   4.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_checker_2x2": {
+  "group": "hall",
+  "tris": 12,
+  "size": [
+   2.0,
+   2.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_flag_4x4": {
+  "group": "forge",
+  "tris": 12,
+  "size": [
+   4.0,
+   4.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_flag_2x2": {
+  "group": "forge",
+  "tris": 12,
+  "size": [
+   2.0,
+   2.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_wood_4x4": {
+  "group": "library",
+  "tris": 12,
+  "size": [
+   4.0,
+   4.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_wood_2x2": {
+  "group": "library",
+  "tris": 12,
+  "size": [
+   2.0,
+   2.0,
+   0.3
+  ],
+  "nodes": []
+ },
+ "floor_medallion": {
+  "group": "hall",
+  "tris": 2,
+  "size": [
+   5.0,
+   5.0,
+   0.0
+  ],
+  "nodes": []
+ },
+ "rug_round": {
+  "group": "bedroom",
+  "tris": 2,
+  "size": [
+   3.4,
+   3.4,
+   0.0
+  ],
+  "nodes": []
+ },
+ "rug_runner_8": {
+  "group": "hall",
+  "tris": 2,
+  "size": [
+   2.0,
+   8.0,
+   0.0
+  ],
+  "nodes": []
+ },
+ "rug_runner_4": {
+  "group": "library",
+  "tris": 2,
+  "size": [
+   2.0,
+   4.0,
+   0.0
+  ],
+  "nodes": []
+ },
+ "map_forest": {
+  "group": "bedroom",
+  "tris": 12,
+  "size": [
+   1.94,
+   0.05,
+   1.41
+  ],
+  "nodes": []
+ },
+ "vault_4x4": {
+  "group": "hall",
+  "tris": 648,
+  "size": [
+   4.2,
+   4.2,
+   2.58
+  ],
+  "nodes": []
+ },
+ "vault_6x6": {
+  "group": "hall",
+  "tris": 648,
+  "size": [
+   6.28,
+   6.28,
+   3.85
+  ],
+  "nodes": []
+ },
+ "cellar_vault_4x4": {
+  "group": "forge",
+  "tris": 648,
+  "size": [
+   4.2,
+   4.2,
+   1.88
+  ],
+  "nodes": []
+ },
+ "ceiling_beams_4x4": {
+  "group": "library",
+  "tris": 44,
+  "size": [
+   4.0,
+   4.0,
+   0.52
+  ],
+  "nodes": []
+ },
+ "pillar_4": {
+  "group": "hall",
+  "tris": 220,
+  "size": [
+   0.95,
+   0.95,
+   4.0
+  ],
+  "nodes": []
+ },
+ "pillar_8": {
+  "group": "hall",
+  "tris": 220,
+  "size": [
+   1.25,
+   1.25,
+   8.0
+  ],
+  "nodes": []
+ },
+ "pillar_cellar": {
+  "group": "forge",
+  "tris": 142,
+  "size": [
+   1.24,
+   1.24,
+   2.3
+  ],
+  "nodes": []
+ },
+ "pilaster_4": {
+  "group": "hall",
+  "tris": 50,
+  "size": [
+   0.88,
+   0.42,
+   4.0
+  ],
+  "nodes": []
+ },
+ "cornice_4": {
+  "group": "hall",
+  "tris": 98,
+  "size": [
+   4.0,
+   0.2,
+   0.48
+  ],
+  "nodes": []
+ },
+ "balustrade_stone_2": {
+  "group": "hall",
+  "tris": 796,
+  "size": [
+   2.36,
+   0.36,
+   1.42
+  ],
+  "nodes": []
+ },
+ "balustrade_wood_2": {
+  "group": "library",
+  "tris": 724,
+  "size": [
+   2.26,
+   0.26,
+   1.3
+  ],
+  "nodes": []
+ },
+ "balustrade_stone_4": {
+  "group": "hall",
+  "tris": 1300,
+  "size": [
+   4.36,
+   0.36,
+   1.42
+  ],
+  "nodes": []
+ },
+ "balustrade_wood_4": {
+  "group": "library",
+  "tris": 1156,
+  "size": [
+   4.26,
+   0.26,
+   1.3
+  ],
+  "nodes": []
+ },
+ "gallery_4": {
+  "group": "hall",
+  "tris": 1212,
+  "size": [
+   4.13,
+   2.06,
+   2.9
+  ],
+  "nodes": []
+ },
+ "gallery_2": {
+  "group": "hall",
+  "tris": 702,
+  "size": [
+   2.13,
+   2.06,
+   2.9
+  ],
+  "nodes": []
+ },
+ "gallery_2_open": {
+  "group": "hall",
+  "tris": 112,
+  "size": [
+   2.0,
+   2.06,
+   1.62
+  ],
+  "nodes": []
+ },
+ "gallery_end_2": {
+  "group": "library",
+  "tris": 1232,
+  "size": [
+   2.26,
+   2.06,
+   2.9
+  ],
+  "nodes": []
+ },
+ "gallery_corner_2x2": {
+  "group": "hall",
+  "tris": 176,
+  "size": [
+   2.03,
+   2.03,
+   1.65
+  ],
+  "nodes": []
+ },
+ "gallery_curve_90": {
+  "group": "library",
+  "tris": 1608,
+  "size": [
+   5.13,
+   5.13,
+   1.64
+  ],
+  "nodes": []
+ },
+ "stairs_3x4": {
+  "group": "hall",
+  "tris": 4422,
+  "size": [
+   3.08,
+   6.16,
+   5.42
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "stairs_3x2": {
+  "group": "hall",
+  "tris": 2420,
+  "size": [
+   3.08,
+   3.16,
+   3.42
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "stairs_2x4_cellar": {
+  "group": "forge",
+  "tris": 310,
+  "size": [
+   2.0,
+   6.04,
+   4.01
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "stairs_spiral": {
+  "group": "hall",
+  "tris": 3562,
+  "size": [
+   4.0,
+   4.0,
+   5.48
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "stairs_grand_left": {
+  "group": "hall",
+  "tris": 5810,
+  "size": [
+   6.53,
+   5.52,
+   5.42
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "stairs_grand_right": {
+  "group": "hall",
+  "tris": 5810,
+  "size": [
+   6.53,
+   5.52,
+   5.42
+  ],
+  "nodes": [
+   "MARK_stair_bottom",
+   "MARK_stair_top"
+  ]
+ },
+ "wall_r9_plain": {
+  "group": "bedroom",
+  "tris": 16,
+  "size": [
+   2.41,
+   0.57,
+   4.0
+  ],
+  "nodes": []
+ },
+ "wall_r9_window": {
+  "group": "bedroom",
+  "tris": 762,
+  "size": [
+   2.41,
+   0.64,
+   4.0
+  ],
+  "nodes": [
+   "BEAM_wall_r9_window",
+   "LIGHT_S_moon_0"
+  ]
+ },
+ "wall_r9_door": {
+  "group": "bedroom",
+  "tris": 3116,
+  "size": [
+   2.45,
+   0.74,
+   4.0
+  ],
+  "nodes": [
+   "INT_door",
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "floor_round9": {
+  "group": "bedroom",
+  "tris": 10,
+  "size": [
+   9.04,
+   9.04,
+   0.0
+  ],
+  "nodes": []
+ },
+ "roof_round9": {
+  "group": "bedroom",
+  "tris": 312,
+  "size": [
+   9.0,
+   9.0,
+   3.42
+  ],
+  "nodes": []
+ },
+ "greenhouse_shell": {
+  "group": "greenhouse",
+  "tris": 4746,
+  "size": [
+   14.4,
+   14.37,
+   11.84
+  ],
+  "nodes": [
+   "LIGHT_S_moon_0",
+   "MARK_door_in",
+   "MARK_door_out"
+  ]
+ },
+ "floor_round14": {
+  "group": "greenhouse",
+  "tris": 10,
+  "size": [
+   14.0,
+   14.0,
+   0.0
+  ],
+  "nodes": []
+ },
+ "ladder": {
+  "group": "library",
+  "tris": 276,
+  "size": [
+   0.54,
+   0.96,
+   3.52
+  ],
+  "nodes": []
+ },
+ "chain_2": {
+  "group": "forge",
+  "tris": 1280,
+  "size": [
+   0.08,
+   0.08,
+   2.04
+  ],
+  "nodes": [
+   "ANIM_sway_chain"
+  ]
+ },
+ "chain_hook": {
+  "group": "forge",
+  "tris": 872,
+  "size": [
+   0.24,
+   0.08,
+   1.5
+  ],
+  "nodes": [
+   "ANIM_sway_hook"
+  ]
+ },
+ "rifle_brackets": {
+  "group": "bedroom",
+  "tris": 118,
+  "size": [
+   1.1,
+   0.24,
+   0.24
+  ],
+  "nodes": [
+   "MARK_rifle"
+  ]
+ },
+ "pedestal": {
+  "group": "hall",
+  "tris": 40,
+  "size": [
+   1.5,
+   1.5,
+   1.1
+  ],
+  "nodes": [
+   "MARK_pedestal"
+  ]
+ },
+ "brazier": {
+  "group": "hall",
+  "tris": 528,
+  "size": [
+   0.88,
+   0.88,
+   1.88
+  ],
+  "nodes": [
+   "INT_light_brazier",
+   "FLAME_brazier",
+   "LIGHT_D_brazier_0"
+  ]
+ }
+}

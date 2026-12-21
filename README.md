@@ -28,4 +28,21 @@ scripts/ scenes/  Godot code and scenes                renders/          preview
 ```
 
 ## Rebuild
-(filled in by task1–task5)
+Run from the project folder in Git Bash. `python` = system Python with numpy, Pillow, opencv.
+
+### Task 1: environment and props
+```
+B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+(cd blender/scripts && python make_textures.py)                          # assets/textures
+"$B" -b --factory-startup -P blender/scripts/build_tripo_props.py         # raw Tripo GLBs -> assets/props
+"$B" -b --factory-startup -P blender/scripts/build_castle_kit.py          # assets/architecture (interior modules)
+"$B" -b --factory-startup -P blender/scripts/build_exterior.py            # facade, gate, bridge, hill
+"$B" -b --factory-startup -P blender/scripts/terrain.py                   # terrain, moat, assets/levels/outside_kit.json
+"$B" -b --factory-startup -P blender/scripts/preview_outside.py           # night previews of the whole outside
+"$B" -b --factory-startup -P blender/scripts/library.py                   # blender/library.blend
+bash tools/kit_check/run.sh [folder]                                      # import, collision probes, screenshots in Godot
+python blender/scripts/location_sheets.py && python blender/scripts/props_table.py
+```
+The three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
+`location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.
+Conventions are in `decisions.md`, the asset tables in `props_list.md`.

@@ -6,3 +6,4 @@ concept/incoming/
 debug_shots.json
 autotest.log
 *.tmp
+__pycache__/
