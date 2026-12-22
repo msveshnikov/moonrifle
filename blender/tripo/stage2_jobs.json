@@ -1,0 +1,18 @@
+{
+ "_note": "Stage 2 Tripo tasks, personal account. Pipeline for downloads as in tripo_jobs.json.",
+ "leo": {
+  "a_tailcoat": {
+   "task": "01a29e5b-dd44-7bcf-9d5c-2d31a7593414"
+  },
+  "b_halfplate": {
+   "task": "01a29e5b-e081-7d45-9d72-0f22f8777b3f"
+  },
+  "c_hunter_coat": {
+   "task": "01a29e5b-e3a2-7d2a-a2ff-1b992c72cca2"
+  },
+  "chosen": null
+ },
+ "leo_sword": {
+  "task": "01a29e5b-e6cc-7653-8c25-876be6fe76a9"
+ }
+}
