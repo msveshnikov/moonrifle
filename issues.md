@@ -58,10 +58,9 @@
 - `Population.spawn_all()` is a paused picture for the screenshots, not a way to start the game.
 
 ## Task 5
-- **Not tried on a real GPU, a real phone or in a real browser.** The build server has none of them. The game was played by a bot and rendered with a software renderer in
+- **The build server has no GPU, phone or browser.** The author played 0.1, everything else is unknown. The game was played by a bot and rendered with a software renderer in
   Mobile and Compatibility; the packed web files were played by the bot too, but outside a browser. Frame rate, touch comfort, the direction of the gyroscope and a gamepad need a human.
-- **Nobody has listened to the sound.** Levels were set by measurement. Voice, effects and the synthesized music need an ear.
-- **Music is a stand-in**, see `assets/audio/CREDITS.md` for the file names of the real tracks.
+- **Nobody has listened to the sound.** Levels were set by measurement. The author liked 0.1; the volume of the new music (0.2) still need an ear.
 - The free plans of ElevenLabs and Suno do not allow commercial use.
 - The camera can pass through curtains and plants (they have no collision), most of all beside the bed.
 - Beasts go straight to their goal and step aside when something blocks them, without a navigation mesh. In a dense group of trees they may get stuck for a while.

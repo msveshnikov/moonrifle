@@ -200,13 +200,73 @@ func pause() -> void:
 	_center(c, fr)
 	var v := _column(fr, 12)
 	_title(v, Tx.t("pause"), 42)
-	for b: Button in [UiKit.button(Tx.t("resume"), back, 24), UiKit.button(Tx.t("settings"), settings, 24), UiKit.button(Tx.t("to_menu"), func(): world.to_menu(), 24)]:
+	for b: Button in [UiKit.button(Tx.t("resume"), back, 24), UiKit.button(Tx.t("quests"), journal, 24), UiKit.button(Tx.t("settings"), settings, 24), UiKit.button(Tx.t("to_menu"), func(): world.to_menu(), 24)]:
 		b.custom_minimum_size = Vector2(330, 52)
 		v.add_child(b)
 	var k := UiKit.label(Tx.t("controls_" + {"touch": "touch", "pad": "pad"}.get("touch" if Game.touch else Game.last_device, "mouse")), 17, UiKit.DIM)
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(k)
 	_open(c)
+
+
+## Every task: done, the one of the moment with its explanation, and how many are ahead.
+func journal() -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 12)
+	_title(v, Tx.t("quests"))
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 5)
+	var ahead := 0
+	var now := Quests.step()
+	for id in Quests.ORDER:
+		if Quests.finished(id):
+			list.add_child(_task(Tx.t("q_" + id), UiKit.DIM, true))
+		elif id != Quests.current():
+			ahead += 1
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UiKit.box(Color(0.12, 0.10, 0.17, 0.9), UiKit.GOLD, 1, 16))
+	var b := VBoxContainer.new()
+	box.add_child(b)
+	b.add_child(_task(now.title + ("   %d/%d" % [now.n, now.of] if now.of > 0 else ""), UiKit.GOLD, false, 23))
+	var how := UiKit.label(now.how, 19)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.custom_minimum_size.x = 560
+	b.add_child(how)
+	list.add_child(box)
+	if ahead > 0:
+		list.add_child(UiKit.label(Tx.t("quests_ahead", [ahead]), 17, UiKit.DIM))
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.add_child(list)
+	v.add_child(sc)
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - 210))
+	await get_tree().process_frame               # wrapped lines know their height only now
+	if is_instance_valid(sc):
+		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, root.size.y - 210)
+		await get_tree().process_frame
+		if is_instance_valid(sc):
+			sc.scroll_vertical = 9999            # the task of the moment is at the end
+
+
+func _task(text: String, color: Color, done: bool, size := 19) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var d := Control.new()
+	d.custom_minimum_size = Vector2(18, 18)
+	d.draw.connect(func():
+		var o := Vector2(9, d.size.y * 0.5)
+		var p := PackedVector2Array([o + Vector2(0, -8), o + Vector2(7, 0), o + Vector2(0, 8), o + Vector2(-7, 0), o + Vector2(0, -8)])
+		if done:
+			d.draw_colored_polygon(p.slice(0, 4), Color(UiKit.BRASS, 0.9))
+		else:
+			d.draw_polyline(p, UiKit.GOLD, 2.0, true))
+	h.add_child(d)
+	h.add_child(UiKit.label(text, size, color, "text" if done else "bold"))
+	return h
 
 
 func settings() -> void:
@@ -237,6 +297,7 @@ func settings() -> void:
 	_slider(g, "sens", 0.3, 2.5)
 	_switch(g, "invert_y")
 	_switch(g, "assist")
+	_switch(g, "guide")
 	if Game.touch:
 		_switch(g, "gyro")
 		_slider(g, "gyro_sens", 0.3, 2.5)
@@ -305,7 +366,10 @@ func _choice(g: GridContainer, k: String, names: Array, now: int, f: Callable) -
 # ------------------------------------------------------------------ stations
 func station(k: String, d: Dictionary) -> void:
 	if k == "lectern":
-		_lore(0)
+		var i := 0                              # the first page she has not read
+		while i < pages_open() - 1 and Game.s.pages.has(str(i)):
+			i += 1
+		_lore(0 if Game.s.pages.has(str(i)) else i)
 		return
 	var c := Control.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -453,6 +517,8 @@ static func pages_open() -> int:
 func _lore(i: int) -> void:
 	var pages: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/lore.json")).pages
 	var n := pages_open()
+	if not Game.s.pages.has(str(i)):
+		Game.s.pages.append(str(i))
 	var c := _dim()
 	var fr := UiKit.Frame.new(40)
 	_center(c, fr)
@@ -463,6 +529,8 @@ func _lore(i: int) -> void:
 	t.custom_minimum_size = Vector2(700, 210)
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	if Quests.finished("candles") and not Quests.finished("book"):
+		v.add_child(UiKit.label(Tx.t("pages_read", [mini(Game.s.pages.size(), Quests.PAGES), Quests.PAGES]), 16, UiKit.MOON))
 	if Game.lit_count("library") < 4:
 		v.add_child(UiKit.label(Tx.t("lore_locked"), 16, UiKit.DIM))
 	var h := HBoxContainer.new()

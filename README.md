@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Status: playable](https://img.shields.io/badge/status-0.1%20playable-2ecc71?style=for-the-badge)
+![Status: playable](https://img.shields.io/badge/status-0.2%20playable-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -35,6 +35,7 @@ you: *"Again?"*
 | ⚗️ **Cauldron and anvil** | Bring trophies home, brew them into essence, and forge new charges in the cellar. |
 | 🏰 **A castle to wake up** | Open and light its rooms one by one: great hall, bedroom, forge, greenhouse, library. |
 | 🐺 **Cursed forest** | Hares, squirrels, hedgehogs, foxes, wolves and boars, and a bear at the far end. |
+| 🧭 **A clear next step** | One task at a time with an explanation, a marker that shows the way, and Felix, who tells you what to do if you ask him. |
 | 🌅 **Dawn** | A cleared ring of the forest comes back to life. |
 
 For Windows, the browser and Android; in Russian and English.
@@ -50,9 +51,10 @@ For Windows, the browser and Android; in Russian and English.
 | Magic shove | `F` | `B` | wave button |
 | Use, talk to the cat | `E` | `X` | hand button |
 | Jump | `Space` | `A` | arrow button |
+| List of tasks | `J` or `Tab` | `Back` | tap the task, top left |
 | Pause | `Esc` | `Start` | top right corner |
 
-The settings have a large interface for the TV, aim assist, gyroscope, brightness and three graphics levels.
+The settings have a large interface for the TV, aim assist, gyroscope, the task marker, brightness and three graphics levels.
 
 **First steps:** leave through the big gate of the hall, shoot what glows, bring the trophies home. Brew them in the cauldron in the cellar, forge
 charges on the anvil, then break the seals of the greenhouse and the library.
@@ -169,7 +171,7 @@ python blender/scripts/level_sheets.py <folder>                           # popu
 
 ### Task 5: the game
 ```
-python tools/make_sfx.py && python tools/make_music.py                    # synthesized sounds and stand-in music
+python tools/make_sfx.py [names]                                          # synthesized sounds
 python tools/textures.py desktop && godot --headless --import             # texture profile that is committed
 bash tools/autotest.sh                                                    # a bot plays the whole loop, headless, 15 s; log in autotest.log
 bash tools/autotest.sh shots                                              # the same with pictures in renders/game (RENDERER, RES, QUALITY, FPS)
@@ -177,7 +179,8 @@ godot --path . -- --tour="hall;outside:0,0.6,30,0" --lit --nohud           # pic
 bash tools/build.sh [windows] [android] [web]                             # build/<target>; Android and web get lighter textures
 ```
 Flags after `--`: `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
-New music: put `menu_1.mp3`, `castle_1.mp3`, `forest_1.mp3`, `fight_1.mp3`, `dawn_1.mp3` into `assets/audio/music/` and build again. Licences: `assets/audio/CREDITS.md`.
+Music: `assets/audio/music/<theme>_<n>.ogg` (themes `menu`, `castle`, `forest`, `fight`, `dawn`), the takes of a theme play at random. Licences: `assets/audio/CREDITS.md`.
+Tasks: the chain is in `scripts/quests.gd`, its texts are `q_*` in `assets/data/texts.json`, the lines of Felix in `assets/data/felix_lines.json`.
 
 In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.

@@ -32,6 +32,10 @@ var _hit_stop := 0.0
 var _hint_t := 0.0
 var _loaded := {}
 var _dawn_running := false
+var step := {}                             ## the task of the moment, see Quests.step()
+var _quest_t := 0.0
+var _quest_say := ""                       ## the group of lines Felix still has to say about it
+var _quest_pause := 0.0
 
 
 func _ready() -> void:
@@ -114,6 +118,9 @@ func continue_game() -> void:
 
 func start(id: String, spawn: String) -> void:
 	menus.close_all()
+	step = {}
+	_quest_say = ""
+	Quests.update()                                # what an old save has behind it is not announced
 	_make_hero()
 	ui.visible = true
 	playing = true
@@ -122,7 +129,6 @@ func start(id: String, spawn: String) -> void:
 		Game.s.intro = true
 		if felix:
 			felix.speak(Tx.felix().intro[0])
-		ui.toast(Tx.t("tut_move"), UiKit.GOLD)
 
 
 func _make_hero() -> void:
@@ -258,6 +264,8 @@ func _build(id: String, why: String) -> void:
 	if id == "outside":
 		_spawn_beasts()
 		_show_cache()
+		if Game.s.ring1:
+			_shed()
 		Sfx.ambience("amb_dawn" if Game.s.ring1 else "amb_forest", -6.0)
 	else:
 		Sfx.ambience("amb_castle", -14.0)
@@ -305,6 +313,8 @@ func _greet(came_back: bool, from: String) -> void:
 		for t in Game.TROPHIES:
 			had = had or Game.count(t) > 0
 		felix.say("gate_back" if had else "gate_empty")
+	elif from != "" and not Game.s.visited.has(level_id) and step.get("target", {}).get("level", "") == level_id and level_id != "hall":
+		_quest_say = step.felix              # a new room where something waits to be done: he tells her what
 	elif from != "" and (not Game.s.visited.has(level_id) or randf() < 0.35):
 		felix.say({"library": "lore"}.get(level_id, level_id))
 
@@ -435,6 +445,7 @@ func _dawn() -> void:
 				if f.has_meta("fx"):
 					f.queue_free()
 		Sfx.ambience("amb_dawn", -4.0)
+		_shed()
 	ui.flash_from(2.2)
 	ui.big_title(Tx.t("dawn_title"), Tx.t("dawn_text") + "\n" + Tx.t("dawn_after"))
 	if felix:
@@ -776,6 +787,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause") and not menus.is_open():
 		pause()
 		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("journal") and not menus.is_open() and not busy:
+		menus.journal()
+		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.pressed and not Game.touch and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not menus.is_open():
 		refresh_mode()                       # the browser gives the pointer only after a click
 
@@ -809,6 +823,7 @@ func _process(dt: float) -> void:
 			_respawn()
 	_slow_motion(rdt)
 	_music()
+	_quests(dt)
 	_save_t += dt
 	if _save_t > 45.0:
 		_save_t = 0.0
@@ -855,7 +870,7 @@ func _bored(dt: float) -> void:
 		_idle_t = 0.0
 		return
 	_idle_t += dt
-	if _idle_t > 40.0 and felix and not felix.talking():
+	if _idle_t > 25.0 and felix and not felix.talking():
 		_idle_t = -60.0
 		var h := Felix.hint()
 		felix.say(h[0], h[1])
@@ -866,24 +881,40 @@ func _out_of_world() -> void:
 	hero.teleport(m.global_position + Vector3.UP * 0.1, rad_to_deg(m.rotation.y))
 
 
-## The short line under the ring counter: what to do next.
-func objective() -> String:
-	var g := Game
-	if not g.s.cache.is_empty():
-		return Tx.t("obj_cache")
-	if g.s.ring1:
-		return Tx.t("obj_free")
-	if not g.door_open("INT_door_greenhouse"):
-		if g.count("essence_moon") >= 3:
-			return Tx.t("obj_greenhouse")
-		for r in g.loot.recipes:
-			if r.station == "cauldron" and g.recipe_open(r) and g.can_pay(r.use):
-				return Tx.t("obj_brew")
-		return Tx.t("obj_out") if int(g.s.kills) < 2 else Tx.t("obj_greenhouse")
-	if g.lit_count("greenhouse") < 2:
-		return Tx.t("obj_light")
-	if not g.s.stations.has("INT_station_fireflower") and not g.s.stations.has("INT_station_burstpod"):
-		return Tx.t("obj_fire")
-	if not g.door_open("INT_door_library") and int(g.s.kills) < 12:
-		return Tx.t("obj_library")
-	return Tx.t("obj_ring", [mini(int(g.s.kills), 12), 12, "" if g.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")])
+# ------------------------------------------------------------------ tasks
+## Four times a second: what is done, what comes next, and Felix says so when he is near and silent.
+func _quests(dt: float) -> void:
+	_quest_t -= dt
+	if _quest_t > 0.0:
+		return
+	_quest_t = 0.25
+	for id in Quests.update():
+		ui.quest_done(Tx.t("q_" + id))
+		Sfx.play("quest", -4.0)
+		if id == "book":                      # so that the rune bench has something to start with
+			Game.give("crystal", 1)
+			ui.item_toast("crystal", 1)
+			ui.toast(Tx.t("book_crystal"), UiKit.GOLD)
+	var next := Quests.step()
+	if next.id != step.get("id", "") or next.felix != step.get("felix", ""):
+		_quest_say = next.felix
+	if next != step:
+		step = next
+		ui.quest(step)
+	if _quest_say == "" or not felix or busy or menus.is_open():
+		return
+	if felix.talking() or felix.global_position.distance_to(hero.global_position) > 16.0:
+		_quest_pause = 0.8
+		return
+	_quest_pause -= 0.25
+	if _quest_pause <= 0.0:
+		felix.say(_quest_say)
+		_quest_say = ""
+
+
+## After the dawn nobody fights, so the beasts leave a trophy at their places: no task can get stuck for want of one.
+func _shed() -> void:
+	for z in pop.data.zones:
+		var list: Array = Game.loot.drops[z.who].filter(func(d): return d.item != "crystal" or z.who == "bear")
+		var d: Dictionary = list[randi() % list.size()]
+		_drop(d.item, int(d.count[1]), LevelBuilder.v3(z.pos))

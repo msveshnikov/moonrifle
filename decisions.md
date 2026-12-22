@@ -196,5 +196,15 @@ cellar vaults along the walls of the forge (2.3 m).
 ### Sound
 - Felix's voice was designed on ElevenLabs. Out of three samples the lowest and huskiest one was taken **by measurement** (144 Hz), not by ear.
 - 19 lines per language are spoken, the others are text only. They were cut from four long takes by the word times that ElevenLabs returns.
-- Music: the Suno tracks can only be downloaded by the owner of the account, so the game ships with synthesized stand-ins and takes the real files as soon as they are there.
+- A stress mark (За́мок, U+0301) in the text for ElevenLabs puts the Russian stress where it belongs; checked by pitch, loudness and length of the two vowels. The subtitles have no mark.
+- Music: two Suno takes per theme, chosen at random and never the same one twice in a row. After a fight shorter than a minute the forest piece goes on where it was.
 - kenney.nl refuses automatic downloads; the five Kenney sounds come from an earlier project of the author.
+
+### Tasks (0.2)
+- **Why:** a player stood in the library and did not know what to do there. The old one-line goal never mentioned candles, the book or the rune bench.
+- **One chain of 13 small tasks** (`scripts/quests.gd`), worked out from the state of the game, so old saves join in the middle. A finished task never comes back.
+- The explanation says what is missing right now: no essence but trophies in the bag leads to the cauldron, neither of them leads to the forest.
+- **The marker leads step by step:** to the door, to the foot of the stairs, to the nearest unlit lamp, to the nearest beast. It can be switched off.
+- Felix says one line at each new task when he is near and answers with the current task when she talks to him. These lines are text only.
+- **A moon crystal lies between the pages of the book**, otherwise the first rune would depend on a rare drop.
+- **After the dawn the beasts shed trophies**, so that a task left over from the castle can still be finished when nobody fights any more.

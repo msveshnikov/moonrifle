@@ -7,9 +7,8 @@
 | `sfx/{squeak,gate,hero_death}.ogg` | made from the ElevenLabs sounds above by `tools/make_sfx.py` | as above |
 | `voice/<ru\|en>/*.mp3`, Felix | ElevenLabs v4 with a voice designed for the game | as above |
 | all other files in `sfx/` | synthesized by `tools/make_sfx.py` | part of the project |
-| `music/<theme>_0.ogg` | synthesized by `tools/make_music.py`, stand-in | part of the project |
+| `music/<theme>_<n>.ogg`, ten tracks | Suno, levelled to about -17 LUFS | made on the **free plan**: non-commercial use |
 
-Recorded music goes to `music/<theme>_1.mp3`, `<theme>_2.mp3` (themes `menu`, `castle`, `forest`, `fight`, `dawn`). The game finds the files by
-itself and then ignores the `_0` stand-in of that theme. The tracks prepared on Suno were also made on a free plan: non-commercial use only.
+Themes: `menu`, `castle`, `forest`, `fight`, `dawn`. The game finds the files by itself; more takes of a theme are simply added to the random choice.
 
 Before the game is ever sold, the ElevenLabs and Suno files must be made again on a paid plan.

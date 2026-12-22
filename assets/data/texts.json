@@ -399,52 +399,208 @@
   "ru": "Пока целишься, время течёт ещё медленнее",
   "en": "Time flows even slower while you aim"
  },
- "tut_move": {
-  "ru": "Дверь ведёт в большой зал",
-  "en": "The door leads to the great hall"
- },
  "credits": {
-  "ru": "Сделано в Claude Code. Модели Tripo AI, голос и звуки ElevenLabs, звуки Kenney.",
-  "en": "Made with Claude Code. Models by Tripo AI, voice and sounds by ElevenLabs, sounds by Kenney."
+  "ru": "Сделано в Claude Code. Модели Tripo AI, музыка Suno, голос и звуки ElevenLabs, звуки Kenney.",
+  "en": "Made with Claude Code. Models by Tripo AI, music by Suno, voice and sounds by ElevenLabs, sounds by Kenney."
  },
- "objective": {
-  "ru": "Цель",
-  "en": "Goal"
+ "quest": {
+  "ru": "Задание",
+  "en": "Task"
  },
- "obj_out": {
-  "ru": "Выйди через большие ворота в лес и принеси трофеи",
-  "en": "Go through the great gate and bring trophies from the forest"
+ "quests": {
+  "ru": "Задания",
+  "en": "Tasks"
  },
- "obj_brew": {
-  "ru": "Свари эссенцию в котле в подвале",
-  "en": "Brew essence in the cauldron in the cellar"
+ "quest_done": {
+  "ru": "Выполнено: %s",
+  "en": "Done: %s"
  },
- "obj_greenhouse": {
-  "ru": "Открой оранжерею: 3 лунные эссенции",
-  "en": "Open the greenhouse: 3 moon essences"
+ "quests_ahead": {
+  "ru": "Впереди ещё: %d",
+  "en": "Still ahead: %d"
  },
- "obj_light": {
-  "ru": "Зажги светильники в оранжерее",
+ "quests_all": {
+  "ru": "Все задания выполнены",
+  "en": "All tasks are done"
+ },
+ "guide": {
+  "ru": "Метка: куда идти",
+  "en": "Marker: where to go"
+ },
+ "m": {
+  "ru": "м",
+  "en": "m"
+ },
+ "pages_read": {
+  "ru": "Прочитано страниц: %d из %d",
+  "en": "Pages read: %d of %d"
+ },
+ "book_crystal": {
+  "ru": "Между страниц лежал лунный кристалл",
+  "en": "A moon crystal lay between the pages"
+ },
+ "btn_interact": {
+  "ru": "кнопку с ладонью",
+  "en": "the hand button"
+ },
+ "btn_aim": {
+  "ru": "прицел",
+  "en": "the aim button"
+ },
+ "btn_fire": {
+  "ru": "выстрел",
+  "en": "the fire button"
+ },
+ "q_hall": {
+  "ru": "Спустись в большой зал",
+  "en": "Go down to the great hall"
+ },
+ "q_hall_how": {
+  "ru": "Выйди из спальни: подойди к двери и нажми {use}.",
+  "en": "Leave the bedroom: walk up to the door and press {use}."
+ },
+ "q_hunt": {
+  "ru": "Первая охота",
+  "en": "First hunt"
+ },
+ "q_hunt_how": {
+  "ru": "Через большие ворота и по мосту — в лес. Держи {aim}, наведи на светящуюся звезду зверя и нажми {fire}. Подбери, что он обронил.",
+  "en": "Go through the great gate and over the bridge into the forest. Hold {aim}, point at the glowing star on a beast and press {fire}. Pick up what it drops."
+ },
+ "q_brew": {
+  "ru": "Свари лунные эссенции",
+  "en": "Brew moon essences"
+ },
+ "q_brew_how": {
+  "ru": "Из большого зала спустись в подвал, в кузню. Большой котёл варит эссенции из трофеев.",
+  "en": "From the great hall go down to the forge in the cellar. The big cauldron turns trophies into essences."
+ },
+ "q_greenhouse": {
+  "ru": "Открой оранжерею",
+  "en": "Open the greenhouse"
+ },
+ "q_greenhouse_how": {
+  "ru": "Дверь с печатью в большом зале: первый этаж, справа, если войти через ворота. Печать стоит 3 лунные эссенции.",
+  "en": "The sealed door in the great hall: ground floor, on the right as you come in through the gate. The seal costs 3 moon essences."
+ },
+ "q_lamps": {
+  "ru": "Зажги лампы в оранжерее",
   "en": "Light the lamps in the greenhouse"
  },
- "obj_fire": {
-  "ru": "Сделай огненный или разрывной заряд",
-  "en": "Make a fire or burst charge"
+ "q_lamps_how": {
+  "ru": "Их три. Подойди к каждой и нажми {use}. В темноте растения не собрать.",
+  "en": "There are three. Walk up to each and press {use}. Plants can't be picked in the dark."
  },
- "obj_library": {
-  "ru": "Открой библиотеку: 5 лунных эссенций и 4 трофея",
-  "en": "Open the library: 5 moon essences and 4 trophies"
+ "q_plants": {
+  "ru": "Собери огнецвет и стручки",
+  "en": "Pick fire flowers and burst pods"
  },
- "obj_ring": {
-  "ru": "Очисти кольцо 1: %d/%d%s",
-  "en": "Clear ring 1: %d/%d%s"
+ "q_plants_how": {
+  "ru": "Подойди к огнецвету, потом к разрывным стручкам, и нажми {use}. Из них делают новые заряды.",
+  "en": "Walk up to the fire flowers, then to the burst pods, and press {use}. New charges are made of them."
  },
- "obj_free": {
-  "ru": "Кольцо 1 свободно. Гуляй.",
-  "en": "Ring 1 is free. Enjoy the walk."
+ "q_charge": {
+  "ru": "Сделай новый заряд",
+  "en": "Make a new charge"
  },
- "obj_cache": {
-  "ru": "Верни трофеи с места смерти",
-  "en": "Get your trophies back from where you fell"
+ "q_charge_how": {
+  "ru": "Отнеси растения в кузню: в котле свари огненную или разрывную эссенцию.",
+  "en": "Take the plants to the forge and brew a fire or burst essence in the cauldron."
+ },
+ "q_charge_anvil": {
+  "ru": "Эссенция готова. Отнеси её на рунную наковальню рядом с котлом и сделай заряды.",
+  "en": "The essence is ready. Take it to the rune anvil beside the cauldron and make charges."
+ },
+ "q_charge_hunt": {
+  "ru": "Растения есть, не хватает трофея из леса. К огнецвету — жёлудь белки или щетина кабана, к стручкам — игла ежа.",
+  "en": "You have the plants, a trophy from the forest is missing. Fire flower: a squirrel's acorn or boar bristle. Burst pods: a hedgehog's quill."
+ },
+ "q_charge_plant": {
+  "ru": "Собери в оранжерее огнецвет или разрывные стручки. Они отрастают за несколько минут.",
+  "en": "Pick fire flowers or burst pods in the greenhouse. They grow back in a few minutes."
+ },
+ "q_library": {
+  "ru": "Открой библиотеку",
+  "en": "Open the library"
+ },
+ "q_library_how": {
+  "ru": "Дверь с печатью в большом зале на галерее, прямо над оранжереей. Печать стоит 5 лунных эссенций и 4 любых трофея.",
+  "en": "The sealed door on the gallery of the great hall, right above the greenhouse. The seal costs 5 moon essences and any 4 trophies."
+ },
+ "q_candles": {
+  "ru": "Зажги свечи в библиотеке",
+  "en": "Light the candles in the library"
+ },
+ "q_candles_how": {
+  "ru": "Их четыре: на столе, у высокого окна, в нише справа и на галерее. На галерею ведёт винтовая лестница слева.",
+  "en": "There are four: on the table, by the tall window, in the nook on the right and on the gallery. The spiral stairs on the left lead up there."
+ },
+ "q_book": {
+  "ru": "Прочитай книгу на пюпитре",
+  "en": "Read the book on the lectern"
+ },
+ "q_book_how": {
+  "ru": "Она у высокого окна. Подойди, нажми {use} и пролистай все пять страниц: в них — что случилось с лесом.",
+  "en": "It stands by the tall window. Walk up, press {use} and turn all five pages: they tell what happened to the forest."
+ },
+ "q_rune": {
+  "ru": "Вырежи руну на ружье",
+  "en": "Carve a rune into the rifle"
+ },
+ "q_rune_how": {
+  "ru": "Рунный верстак стоит в библиотеке справа. Руна усиливает ружьё навсегда: больше зарядов или медленнее время.",
+  "en": "The rune bench is in the library, on the right. A rune makes the rifle stronger for good: more charges or slower time."
+ },
+ "q_rune_crystal": {
+  "ru": "Нужен лунный кристалл. Иногда он остаётся от волков, кабанов и лис, а от медведя — всегда.",
+  "en": "You need a moon crystal. Wolves, boars and foxes sometimes leave one, the bear always does."
+ },
+ "q_ring": {
+  "ru": "Сними проклятие с 12 зверей",
+  "en": "Free 12 beasts from the curse"
+ },
+ "q_ring_how": {
+  "ru": "Ищи их по всему лесу за мостом. Пока тебя нет, приходят новые. Ружьё заряжают на наковальне в кузне.",
+  "en": "Look for them all over the forest beyond the bridge. New ones come while you are away. Charges are made on the anvil in the forge."
+ },
+ "q_bear": {
+  "ru": "Победи медведя",
+  "en": "Defeat the bear"
+ },
+ "q_bear_how": {
+  "ru": "Он в самой глубине леса. Звезда у него на груди открывается, только когда он ревёт или бьёт: дождись и стреляй.",
+  "en": "He is in the depth of the forest. The star on his chest opens only when he roars or swipes: wait for it, then shoot."
+ },
+ "q_free": {
+  "ru": "Первое кольцо свободно",
+  "en": "The first ring is free"
+ },
+ "q_free_how": {
+  "ru": "Все задания выполнены. Гуляй по лесу: звери больше не кусаются.",
+  "en": "All tasks are done. Enjoy the forest: the beasts don't bite any more."
+ },
+ "q_cache": {
+  "ru": "Верни свои трофеи",
+  "en": "Get your trophies back"
+ },
+ "q_cache_how": {
+  "ru": "Они остались в лесу, где ты упала. Ищи красный луч.",
+  "en": "They stayed in the forest where you fell. Look for the red beam."
+ },
+ "q_need_brew": {
+  "ru": "Лунных эссенций: %d из %d. Трофеи у тебя есть — свари их в котле, в кузне под залом.",
+  "en": "Moon essences: %d of %d. You have trophies: brew them in the cauldron, in the forge under the hall."
+ },
+ "q_need_hunt": {
+  "ru": "Лунных эссенций: %d из %d. Сходи в лес за трофеями и свари их в котле.",
+  "en": "Moon essences: %d of %d. Get trophies in the forest and brew them in the cauldron."
+ },
+ "q_need_trophy": {
+  "ru": "Эссенций хватает, а трофеев — %d из %d. Сходи за ними в лес.",
+  "en": "You have enough essences, but trophies: %d of %d. Get some in the forest."
+ },
+ "q_need_gather": {
+  "ru": "Звери теперь мирные: просто собери то, что они обронили.",
+  "en": "The beasts are peaceful now: just pick up what they have shed."
  }
 }

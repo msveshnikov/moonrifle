@@ -194,37 +194,17 @@ func talk() -> void:
 		if randf() < 0.5:
 			say("pet")
 			return
-	if level == "library" and Game.lit_count("library") > 0 and randf() < 0.6:
+	if level == "library" and Quests.finished("rune") and randf() < 0.6:
 		say("lore")
 		return
 	var h := hint()
 	say(h[0], h[1])
 
 
-## What is worth doing now, from the state of the world: [group of lines, arguments].
+## What is worth doing now: [group of lines, arguments].
 static func hint() -> Array:
-	var g := Game
-	var moon: int = g.count("essence_moon")
-	var recipes: Array = g.loot.recipes
-	if not g.s.cache.is_empty():
-		return ["hint_cache", []]
-	if not g.door_open("INT_door_greenhouse") and moon >= int(g.loot.doors.INT_door_greenhouse.essence_moon):
-		return ["hint_greenhouse_open", []]
-	if g.door_open("INT_door_greenhouse") and not g.door_open("INT_door_library") and g.can_pay(g.loot.doors.INT_door_library):
-		return ["hint_library_open", []]
-	if g.door_open("INT_door_greenhouse") and g.lit_count("greenhouse") == 0:
-		return ["hint_greenhouse_light", []]
-	if g.door_open("INT_door_library") and g.lit_count("library") == 0:
-		return ["hint_library_light", []]
-	if g.count("ammo_moon") + g.count("ammo_fire") + g.count("ammo_burst") <= 2 and moon > 0:
+	var st := Quests.step()
+	if Game.count("ammo_moon") + Game.count("ammo_fire") + Game.count("ammo_burst") <= 2 and Game.count("essence_moon") > 0 \
+			and st.target.get("level", "") == "outside" and not st.target.has("cache"):
 		return ["hint_anvil", []]
-	for r in recipes:
-		if r.station == "cauldron" and g.recipe_open(r) and g.can_pay(r.use):
-			return ["hint_cauldron", []]
-	if g.s.ring1:
-		return ["hint_dawn", []]
-	if int(g.s.kills) >= 9 and not g.s.zones_killed.has("ZONE_bear_1"):
-		return ["hint_bear", []]
-	if g.door_open("INT_door_greenhouse") and g.lit_count("greenhouse") > 0 and not g.s.stations.has("INT_station_fireflower"):
-		return ["hint_flowers", []]
-	return ["hint_hunt", []]
+	return [st.felix, []]

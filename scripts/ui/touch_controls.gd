@@ -65,6 +65,10 @@ func _input(e: InputEvent) -> void:
 						_look[e.index] = p      # keep turning with the thumb that shoots
 					get_viewport().set_input_as_handled()
 					return
+			if world.ui.quest_rect().has_point(p):
+				world.menus.journal()
+				get_viewport().set_input_as_handled()
+				return
 			if p.x < size.x * 0.42 and _stick < 0:
 				_stick = e.index
 				_stick_at = p

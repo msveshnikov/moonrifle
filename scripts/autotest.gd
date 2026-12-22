@@ -124,6 +124,14 @@ func door(n: String) -> bool:
 	return check("door %s -> %s" % [n, d.target], ok, "%s busy=%s" % [world.level_id, world.busy])
 
 
+## The task on the screen, and that its marker leads to something.
+func task(id: String, marker := true) -> void:
+	await wait(0.6)
+	var at: Variant = world.ui.marker.at
+	check("task: " + id, world.step.get("id", "") == id and world.ui._quest.visible and world.ui._quest_title.text.begins_with(Tx.t("q_" + id))
+			and (at != null or not marker), "%s, marker %s" % [world.step.get("id", ""), at])
+
+
 func beast(prefix: String) -> Beast:
 	for b in world.beasts:
 		if is_instance_valid(b) and b.id.begins_with(prefix) and b.state != Beast.DEAD:
@@ -168,6 +176,7 @@ func run() -> void:
 	await shot("settings")
 	check("settings open", world.menus.stack.size() == 2)
 	world.menus.back()
+	_chain()
 	await _castle()
 	await _forest()
 	await _death()
@@ -185,6 +194,73 @@ func run() -> void:
 	get_tree().quit(0 if fails == 0 else 1)
 
 
+## The whole chain on paper: from every state there is a next task with a text, a line of Felix and a place.
+func _chain() -> void:
+	var bad := []
+	var seen := []
+	var look := func(want: String, level: String):
+		Quests.update()
+		var s := Quests.step()
+		seen.append(s.id)
+		if s.id != want or s.target.get("level", "") != level or s.how == "" or "{" in s.how or not Tx.felix().has(s.felix):
+			bad.append([want, level, s])
+	Game.s = Game.fresh()
+	var g: Dictionary = Game.s
+	look.call("hall", "hall")
+	g.visited = {"bedroom": true, "hall": true}
+	look.call("hunt", "outside")
+	g.kills = 3
+	look.call("brew", "outside")
+	g.items.tuft = 6
+	look.call("brew", "forge")
+	g.items.tuft = 0
+	g.items.essence_moon = 3
+	look.call("greenhouse", "hall")
+	g.items.essence_moon = 1                         # she spent it on charges
+	look.call("greenhouse", "outside")
+	g.doors.INT_door_greenhouse = true
+	look.call("lamps", "greenhouse")
+	g.lit.greenhouse = {"a": true, "b": true, "c": true}
+	look.call("plants", "greenhouse")
+	g.stations = {"INT_station_fireflower": true, "INT_station_burstpod": true}
+	look.call("charge", "greenhouse")
+	g.items.flower_fire = 1
+	look.call("charge", "outside")
+	g.items.acorn = 1
+	look.call("charge", "forge")
+	g.items.essence_fire = 1
+	look.call("charge", "forge")
+	g.items.ammo_fire = 2
+	look.call("library", "outside")
+	g.items.essence_moon = 5
+	g.items.acorn = 0
+	look.call("library", "outside")
+	g.items.quill = 4
+	look.call("library", "hall")
+	g.doors.INT_door_library = true
+	look.call("candles", "library")
+	g.lit.library = {"a": true, "b": true, "c": true, "d": true}
+	look.call("book", "library")
+	g.pages = ["0", "1", "2", "3", "4"]
+	look.call("rune", "outside")
+	g.items.crystal = 1
+	look.call("rune", "library")
+	g.items.essence_moon = 0
+	g.items.quill = 0
+	look.call("rune", "outside")
+	g.upgrades = {"moon_reservoir": 1}
+	look.call("ring", "outside")
+	g.kills = 12
+	look.call("bear", "outside")
+	g.cache = {"pos": [0, 0, 40], "items": {"fang": 1}}
+	look.call("cache", "outside")
+	g.cache = {}
+	g.ring1 = true
+	look.call("free", "")
+	check("the chain of tasks holds together", bad.is_empty(), " > ".join(seen) if bad.is_empty() else bad)
+	Game.s = Game.fresh()
+
+
 func _castle() -> void:
 	await world.new_game()
 	_attach_bot()
@@ -192,6 +268,8 @@ func _castle() -> void:
 	check("starts in the bedroom", world.level_id == "bedroom")
 	check("Felix is there", world.felix != null and world.felix.look.player.is_playing())
 	check("rifle on her back", hero.rifle.get_parent().name == "SOCKET_back", hero.rifle.get_parent().name)
+	await task("hall")
+	check("the marker shows the door", world.ui.marker.at != null and world.ui.marker.at.distance_to(LevelBuilder.v3(world.layout.doors[0].use)) < 2.5, world.ui.marker.at)
 	await shot("bedroom_start")
 	var p := hero.global_position
 	await walk_to(Vector3(1.4, 0, 1.2), 0.6, 8.0)
@@ -199,6 +277,7 @@ func _castle() -> void:
 	await walk_to(LevelBuilder.v3(world.layout.doors[0].use), 0.5, 10.0)
 	check("on foot to the door", not world.use.is_empty() and world.use.kind == "door", world.use.get("text", "nothing"))
 	await door("INT_door_hall")
+	await task("hunt")
 	await shot("hall")
 	hero.teleport(Vector3(9.6, 0.05, 0.0), 90)
 	await wait(0.6)
@@ -332,6 +411,7 @@ func _death() -> void:
 
 
 func _craft() -> void:
+	Game.s.kills = maxi(int(Game.s.kills), 3)
 	await door("INT_door_forge")
 	var st := {}
 	for s in world.layout.stations:
@@ -355,6 +435,7 @@ func _craft() -> void:
 	check("trophies become essence", Game.count("essence_moon") == e + 9, Game.count("essence_moon"))
 	await shot("cauldron")
 	world.menus.back()
+	await task("greenhouse")
 	await wait(1.5)
 	await use("station", "INT_station_anvil", LevelBuilder.v3(st.INT_station_anvil.stand))
 	await wait(0.4)
@@ -377,6 +458,7 @@ func _rooms() -> void:
 	check("greenhouse opened for its price", Game.door_open("INT_door_greenhouse"), "%d essence left" % Game.count("essence_moon"))
 	await door("INT_door_greenhouse")
 	check("it is dark", world.preset == "dark_room", world.preset)
+	await task("lamps")
 	await shot("greenhouse_dark")
 	var st := {}
 	for s in world.layout.stations:
@@ -392,6 +474,7 @@ func _rooms() -> void:
 	check("greenhouse is lit", Game.lit_count("greenhouse") == 3 and world.preset == "lit_room", world.preset)
 	hero.teleport(Vector3(0, 0.05, 4.6), 180)
 	await wait(1.5)
+	await task("plants")
 	await shot("greenhouse_lit")
 	await use("station", "INT_station_fireflower", LevelBuilder.v3(st.INT_station_fireflower.stand))
 	await wait(1.6)
@@ -404,10 +487,38 @@ func _rooms() -> void:
 	Game.give("fang", 6)
 	await use("door", "INT_door_library", Vector3(10.9, 4, 0))
 	await until(func(): return not world.busy, 6.0)
+	Game.give("ammo_fire", 1)                      # the way to it is played in _ammo()
+	await wait(0.5)
+	Game.take("ammo_fire", 1)
 	await door("INT_door_library")
+	await task("candles")
+	await wait(3.0)
+	check("Felix explains it", world.felix.last_line == "q_candles_1", world.felix.last_line)
 	await shot("library_dark")
-	for l in world.layout.lights:
-		Game.set_lit("library", l.name)
+	for i in 3:                                    # she simply follows the marker
+		var goal: Vector3 = world.ui.marker.at
+		hero.teleport(_beside(goal), 180)
+		await wait(0.3)
+		if check("the marker leads to candles %d" % (i + 1), world.use.get("kind", "") == "light", world.use.get("text", "nothing")):
+			bot.press("interact")
+		await wait(1.2)
+	hero.teleport(Vector3(-1.6, 0.05, -3), 90)
+	await wait(0.3)
+	check("then to the spiral stairs", world.ui.marker.at.distance_to(Vector3(-5.3, 1.0, -2.4)) < 0.1, world.ui.marker.at)
+	await walk_to(Vector3(-4.6, 0, -3.3), 0.4, 8.0)
+	await walk_to(Vector3(-5.3, 0, -2.4), 0.3, 8.0)
+	for k in 12:
+		var a := deg_to_rad(4.0 + 29.0 * k)
+		await walk_to(Vector3(-4 - 1.3 * cos(a), 0, -1 + 1.3 * sin(a)), 0.3, 4.0)
+	await walk_to(Vector3(-5.6, 4, -1.2), 0.3, 4.0)
+	await walk_to(Vector3(-7, 4, -1), 0.3, 4.0)
+	await walk_to(Vector3(-7, 4, 2.0), 0.5, 6.0)
+	await shot("library_gallery")
+	if check("on foot to the candles of the gallery", hero.global_position.y > 3.8 and world.use.get("kind", "") == "light", hero.global_position):
+		bot.press("interact")
+	await wait(2.5)
+	check("the library is lit", Game.lit_count("library") == 4)
+	await task("book")
 	await door("INT_door_hall")
 	await door("INT_door_library")
 	check("lit rooms stay lit", world.preset == "lit_room", world.preset)
@@ -418,8 +529,13 @@ func _rooms() -> void:
 	await wait(0.4)
 	check("a lore page", world.menus.is_open() and Menus.pages_open() == 5, Menus.pages_open())
 	await shot("lore")
+	for i in 4:
+		world.menus.back()
+		world.menus._lore(i + 1)
 	world.menus.back()
-	await wait(0.3)
+	var crystals := Game.count("crystal")
+	await task("rune")
+	check("a crystal between the pages", Game.count("crystal") == crystals + 1 and Quests.finished("book"), Game.count("crystal"))
 	await use("station", "INT_station_runebench", LevelBuilder.v3(st.INT_station_runebench.stand))
 	await wait(0.4)
 	var ok: bool = world.spend_upgrade(Game.loot.upgrades[0])
@@ -428,6 +544,7 @@ func _rooms() -> void:
 	check("a rune raises the cap", ok and Game.ammo_max("ammo_moon") == 15 and Game.recharge_cap() == 4, Game.ammo_max("ammo_moon"))
 	await shot("runebench")
 	world.menus.back()
+	await task("ring", false)
 	await door("INT_door_hall")
 
 
@@ -532,6 +649,8 @@ func _ring() -> void:
 	check("ring 1 is cleared: dawn", ok and Game.s.ring1, world.preset)
 	hero.teleport(Vector3(3, 1.0, 44), 160)
 	await wait(2.8)
+	await task("free", false)
+	check("the beasts shed trophies", world.drops.size() >= 6, world.drops.size())
 	await shot("dawn")
 	var calm := true
 	for o in world.beasts:
@@ -556,6 +675,11 @@ func _system() -> void:
 	await wait(0.3)
 	check("pause", get_tree().paused and world.menus.is_open())
 	await shot("pause")
+	world.menus.journal()
+	await wait(0.3)
+	check("the list of tasks", world.menus.stack.size() == 2)
+	await shot("journal")
+	world.menus.back()
 	var p := hero.global_position
 	bot.move = Vector2(0, 1)
 	await wait(0.5)

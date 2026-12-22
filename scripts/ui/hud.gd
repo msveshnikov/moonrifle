@@ -12,7 +12,12 @@ var _prompt_text: Label
 var _prompt_key: Label
 var _prompt_cost: HBoxContainer
 var _toasts: VBoxContainer
-var _goal: Label
+var _quest: PanelContainer                 ## the task, top left
+var _quest_title: Label
+var _quest_how: Label
+var _quest_t := 0.0                        ## how long the explanation stays in the forest
+var _step := {}
+var marker: QuestMarker
 var _ring: Label
 var _speech: UiKit.Frame
 var _speech_text: Label
@@ -43,6 +48,11 @@ func _ready() -> void:
 	m.shader = Shader.new()
 	m.shader.code = "shader_type canvas_item; uniform vec4 tint : source_color = vec4(0.5,0.02,0.05,1.0); uniform float power = 0.0; void fragment(){ float d = length((UV - 0.5) * vec2(1.25, 1.15)); COLOR = vec4(tint.rgb, smoothstep(0.32, 0.78, d) * power); }"
 	_vignette.material = m
+	marker = QuestMarker.new()
+	marker.world = world
+	marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(marker)
 	_cross = Crosshair.new()
 	_cross.set_anchors_preset(Control.PRESET_CENTER)
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -99,8 +109,23 @@ func _corner() -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
 	_ring = UiKit.shadowed(UiKit.label("", 19, UiKit.GOLD, "bold"))
-	_goal = UiKit.shadowed(UiKit.label("", 18, UiKit.TEXT))
-	top.add_child(_goal)
+	_quest = PanelContainer.new()
+	_quest.add_theme_stylebox_override("panel", UiKit.box(Color(0.04, 0.04, 0.09, 0.66), Color(UiKit.BRASS, 0.6), 1, 14))
+	_quest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_quest.visible = false
+	var q := VBoxContainer.new()
+	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	q.add_theme_constant_override("separation", 3)
+	_quest.add_child(q)
+	_quest_title = UiKit.label("", 21, UiKit.GOLD, "bold")
+	_quest_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_how = UiKit.label("", 17, UiKit.TEXT)
+	_quest_how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l: Label in [_quest_title, _quest_how]:
+		l.custom_minimum_size.x = 330
+		q.add_child(l)
+	top.add_child(_quest)
 	top.add_child(_ring)
 
 
@@ -212,8 +237,9 @@ func _refresh() -> void:
 		_ammo.add_child(h)
 	_use_id = ""
 	if world:
-		_goal.text = world.objective()
-		var ring: bool = world.level_id == "outside" and not Game.s.ring1
+		if not _step.is_empty():
+			quest(Quests.step(), false)       # another language or another device
+		var ring: bool = world.level_id == "outside" and not Game.s.ring1 and _step.get("id", "") not in ["ring", "bear"]
 		_ring.visible = ring
 		if ring:
 			_ring.text = "%s: %d/12%s" % [Tx.t("ring"), mini(int(Game.s.kills), 12), "" if Game.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")]
@@ -238,6 +264,13 @@ func _process(dt: float) -> void:
 	_speech_t -= rdt
 	_speech.visible = _speech_t > 0.0 and not world.menus.is_open()
 	_use(world.use)
+	_quest_t -= rdt
+	var full: bool = _quest_t > 0.0 or world.level_id != "outside"
+	if _quest_how.visible != full:
+		_quest_how.visible = full
+		_quest.reset_size()
+	_quest.visible = not _step.is_empty() and not world.menus.is_open()
+	_quest.modulate.a = 1.0 - 0.7 * h.aim_blend
 
 
 func _use(u: Dictionary) -> void:
@@ -257,6 +290,29 @@ func _use(u: Dictionary) -> void:
 	if u.has("cost"):
 		_prompt_cost.add_child(UiKit.cost_row(u.cost))
 	_prompt.reset_size()
+
+
+## The task of the moment. In the castle the explanation always stands under it, in the forest for a while after a change.
+func quest(s: Dictionary, fresh := true) -> void:
+	var other: bool = s.id != _step.get("id", "") or s.how != _step.get("how", "")
+	_step = s
+	_quest_title.text = s.title + ("   %d/%d" % [s.n, s.of] if s.of > 0 else "")
+	_quest_how.text = s.how
+	_quest.reset_size()
+	if fresh and other:
+		_quest_t = 16.0
+		var tw := _quest.create_tween()
+		tw.tween_property(_quest, "self_modulate", Color(3.0, 2.4, 1.6), 0.2)
+		tw.tween_property(_quest, "self_modulate", Color.WHITE, 1.2)
+
+
+func quest_done(title: String) -> void:
+	toast(Tx.t("quest_done", [title]), UiKit.GOLD)
+
+
+## Where a tap opens the list of tasks.
+func quest_rect() -> Rect2:
+	return _quest.get_global_rect() if _quest.visible else Rect2()
 
 
 # ------------------------------------------------------------------ messages

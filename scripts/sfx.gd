@@ -4,10 +4,13 @@ extends Node
 
 const DIR := "res://assets/audio/"
 const EXT := ["mp3", "ogg", "wav"]
+const RESUME_MS := 60000
 
 var streams := {}                          ## name -> [AudioStream]
 var music := {}                            ## theme -> [path]
 var theme := ""
+var track := ""                            ## path of the piece that plays
+var _left := {}                            ## theme -> [track, position, when it was interrupted]
 var _pool: Array[AudioStreamPlayer] = []
 var _pool3: Array[AudioStreamPlayer3D] = []
 var _mus: Array[AudioStreamPlayer] = []
@@ -57,10 +60,6 @@ func _ready() -> void:
 	for f in ResourceLoader.list_directory(DIR + "music"):
 		if f.get_extension() in EXT:
 			music.get_or_add(_base(f), []).append(DIR + "music/" + f)
-	for t in music:                                  # <theme>_0 is the synthesized stand-in, recorded tracks replace it
-		var real: Array = music[t].filter(func(x: String): return not x.get_basename().ends_with("_0"))
-		if not real.is_empty():
-			music[t] = real
 	Game.settings_changed.connect(_volumes)
 	_volumes()
 
@@ -175,6 +174,8 @@ func voice(id: String) -> float:
 func set_theme(t: String) -> void:
 	if t == theme:
 		return
+	if _mus[_cur].playing:
+		_left[theme] = [track, _mus[_cur].get_playback_position(), Time.get_ticks_msec()]
 	theme = t
 	_next_track(1.6 if t == "fight" else 3.0)
 
@@ -191,13 +192,23 @@ func _next_track(fade: float) -> void:
 	p.stop()
 	if list.is_empty():
 		return
-	var path: String = list[randi() % list.size()]
-	p.stream = load(path)
+	var from := 0.0
+	var old_track := track
+	track = list[randi() % list.size()]
+	if _left.has(theme) and Time.get_ticks_msec() - int(_left[theme][2]) < RESUME_MS:
+		track = _left[theme][0]                      # back from a short fight: the piece goes on where it was
+		from = _left[theme][1]
+	elif list.size() > 1:
+		while track == old_track:                    # never the same one twice in a row
+			track = list[randi() % list.size()]
+	_left.erase(theme)
+	p.stream = load(track)
 	p.volume_db = -40.0
-	p.play()
-	create_tween().tween_property(p, "volume_db", -6.0, fade * 0.6)
+	p.play(from)
+	create_tween().tween_property(p, "volume_db", -4.0, fade * 0.6)
 
 
 func _music_end(i: int) -> void:
 	if i == _cur:
+		_left.erase(theme)
 		_next_track(1.0)

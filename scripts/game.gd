@@ -16,7 +16,7 @@ const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]
 
 var s := {}                         ## the saved state, see fresh()
 var settings := {
-	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "big_ui": false,
+	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "guide": true, "big_ui": false,
 	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false,
 }
 var loot := {}
@@ -49,7 +49,7 @@ func fresh() -> Dictionary:
 		"version": 1, "items": {"ammo_moon": int(Effects.loot().ammo.ammo_moon.start)}, "trip": {}, "ammo": "ammo_moon",
 		"doors": {}, "lit": {}, "visited": {}, "stations": {}, "upgrades": {}, "harvest": {}, "dead": {},
 		"kills": 0, "zones_killed": {}, "ring1": false, "cache": {}, "time": 0.0, "recharge": 0.0,
-		"trips": 0, "deaths": 0, "shots": 0, "pages": [], "said": {}, "level": "bedroom", "intro": false,
+		"trips": 0, "deaths": 0, "shots": 0, "pages": [], "quests": {}, "said": {}, "level": "bedroom", "intro": false,
 	}
 
 
@@ -327,12 +327,12 @@ func _input_map() -> void:
 	var keys := {
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E, KEY_ENTER], "shove": [KEY_F], "ammo_next": [KEY_Q], "ammo_prev": [],
-		"ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
+		"journal": [KEY_J, KEY_TAB], "ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	var pad := {
 		"jump": JOY_BUTTON_A, "shove": JOY_BUTTON_B, "interact": JOY_BUTTON_X, "ammo_next": JOY_BUTTON_RIGHT_SHOULDER,
-		"ammo_prev": JOY_BUTTON_LEFT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START,
+		"ammo_prev": JOY_BUTTON_LEFT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START, "journal": JOY_BUTTON_BACK,
 	}
 	var axes := {
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0], "move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],

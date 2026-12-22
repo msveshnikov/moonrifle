@@ -232,8 +232,8 @@
  "hint_cauldron": [
   {
    "id": "hint_cauldron_1",
-   "ru": "У тебя полные карманы шерсти. В котёл её, пока я не начал чихать.",
-   "en": "Your pockets are full of fur. Into the cauldron with it, before I start sneezing."
+   "ru": "У тебя полные карманы шерсти. В котёл её, в подвал, пока я не начал чихать.",
+   "en": "Your pockets are full of fur. Into the cauldron in the cellar with it, before I start sneezing."
   }
  ],
  "hint_anvil": [
@@ -246,36 +246,15 @@
  "hint_greenhouse_open": [
   {
    "id": "hint_greenhouse_open_1",
-   "ru": "Трёх лунных эссенций хватит на дверь оранжереи. Первый этаж, справа от ворот — нет, с другого права.",
-   "en": "Three moon essences will open the greenhouse. Ground floor, on the right. No, the other right."
+   "ru": "Трёх лунных эссенций хватит на дверь оранжереи. Большой зал, первый этаж, справа от входа. С печатью. Не промахнёшься.",
+   "en": "Three moon essences will open the greenhouse. Great hall, ground floor, on your right as you walk in. It has a seal. You can't miss it."
   }
  ],
  "hint_library_open": [
   {
    "id": "hint_library_open_1",
-   "ru": "На библиотеку уже хватает. Вторая галерея. Книги скучали, я — нет.",
-   "en": "You can afford the library now. Upper gallery. The books missed you. I didn't."
-  }
- ],
- "hint_greenhouse_light": [
-  {
-   "id": "hint_greenhouse_light_1",
-   "ru": "В оранжерее темно, как у меня внутри. Зажги лампы, тогда и поговорим о цветах.",
-   "en": "The greenhouse is as dark as my soul. Light the lamps, then we'll talk about flowers."
-  }
- ],
- "hint_library_light": [
-  {
-   "id": "hint_library_light_1",
-   "ru": "Читать в темноте вредно. Зажги свечи в библиотеке.",
-   "en": "Reading in the dark is bad for you. Light the candles in the library."
-  }
- ],
- "hint_flowers": [
-  {
-   "id": "hint_flowers_1",
-   "ru": "Сорви огнецвет в оранжерее. Из него выходят очень убедительные пули.",
-   "en": "Pick a fire flower in the greenhouse. It makes very persuasive charges."
+   "ru": "На библиотеку уже хватает. Дверь на галерее, прямо над оранжереей. Книги скучали, я — нет.",
+   "en": "You can afford the library now. The door on the gallery, right above the greenhouse. The books missed you. I didn't."
   }
  ],
  "hint_bear": [
@@ -295,8 +274,8 @@
  "hint_dawn": [
   {
    "id": "hint_dawn_1",
-   "ru": "Первое кольцо проснулось. За туманом — второе, но туда нам пока не с чем идти.",
-   "en": "The first ring is awake. The second is behind the mist, but we have nothing to go there with yet."
+   "ru": "Первое кольцо проснулось, все дела сделаны. За туманом — второе, но туда нам пока не с чем идти.",
+   "en": "The first ring is awake and everything is done. The second is behind the mist, but we have nothing to go there with yet."
   }
  ],
  "stuck": [
@@ -344,6 +323,62 @@
    "id": "dawn_1",
    "ru": "Рассвет. Я не плачу, это пыльца.",
    "en": "Dawn. I'm not crying, it's the pollen."
+  }
+ ],
+ "q_lamps": [
+  {
+   "id": "q_lamps_1",
+   "ru": "Темно, как в моих планах на вечер. Зажги три лампы, тогда и поговорим о цветах.",
+   "en": "As dark as my plans for tonight. Light the three lamps, then we'll talk about flowers."
+  }
+ ],
+ "q_plants": [
+  {
+   "id": "q_plants_1",
+   "ru": "Горит — это огнецвет. Тикает — это стручки. Собери и то и другое. Стручки — нежно.",
+   "en": "If it burns, it's a fire flower. If it ticks, it's a pod. Pick both. The pods gently."
+  }
+ ],
+ "q_charge": [
+  {
+   "id": "q_charge_1",
+   "ru": "Цветок — в котёл вместе с жёлудем, эссенцию — на наковальню. Выйдет очень убедительная пуля.",
+   "en": "The flower goes into the cauldron with an acorn, the essence onto the anvil. It makes a very persuasive charge."
+  }
+ ],
+ "q_candles": [
+  {
+   "id": "q_candles_1",
+   "ru": "Читать в темноте вредно. Зажги четыре свечи. Последняя — на галерее, вверх по винтовой лестнице.",
+   "en": "Reading in the dark is bad for you. Light four candles. The last one is on the gallery, up the spiral stairs."
+  }
+ ],
+ "q_book": [
+  {
+   "id": "q_book_1",
+   "ru": "Теперь книга. Та, что на пюпитре у окна. Пять страниц, картинок нет. Держись.",
+   "en": "Now the book. The one on the lectern by the window. Five pages, no pictures. Be brave."
+  }
+ ],
+ "q_rune": [
+  {
+   "id": "q_rune_1",
+   "ru": "Кто-то заложил страницу лунным кристаллом. Отнеси его на рунный верстак, он тут же, справа. Ружьё скажет спасибо.",
+   "en": "Somebody used a moon crystal as a bookmark. Take it to the rune bench, right here on the right. The rifle will thank you."
+  }
+ ],
+ "q_ring": [
+  {
+   "id": "q_ring_1",
+   "ru": "Остался сам лес. Двенадцать зверей на круг. Я бы помог, но у меня лапки.",
+   "en": "Now the forest itself. Twelve beasts in all. I would help, but I have paws."
+  }
+ ],
+ "q_gather": [
+  {
+   "id": "q_gather_1",
+   "ru": "Звери больше не кусаются. Зато линяют. Собери, что они обронили, пригодится.",
+   "en": "The beasts don't bite any more. They do shed, though. Pick it up, it will come in handy."
   }
  ]
 }

@@ -201,6 +201,7 @@ ONE = {
     "jump": lambda: band(noise(.22), 300, 2200) * np.hanning(int(.22 * R)) * 0.6,
     "land": lambda: step(True) + fit(sweep(110, 55, .2) * env(int(.2 * R), .002, .04), .22),
     "pickup": lambda: chime([784, 1046, 1568], 0.9, 0.06, 0.3), "recharge": lambda: chime([1318, 1760], 1.0, 0.1, 0.45),
+    "quest": lambda: room(chime([587, 740, 880, 1175], 1.6, 0.1, 0.6), 0.8, 0.3),
     "harvest": lambda: page() * 0.7 + fit(0.5 * chime([659, 988], 0.45, 0.05, 0.2), .5),
     "dry": lambda: modes([1900, 3100, 4700], [.02, .015, .01], [1, .7, .5], .15) + band(noise(.15), 1500, 6000) * env(int(.15 * R), .0005, .008),
     "room_lit": lambda: room(0.5 * chime([392, 494, 587, 784, 988, 1175], 2.4, 0.11, 0.9), 1.0, 0.3),
