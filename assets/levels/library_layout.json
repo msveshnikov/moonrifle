@@ -10,7 +10,7 @@
  "high_y": 7.9,
  "markers": [
   {"name": "MARK_spawn_from_hall", "pos": [-2.0, 0, 4.3], "yaw": 180},
-  {"name": "MARK_felix_library", "pos": [-0.2, 0.9, -3.4], "yaw": 25, "note": "on the books", "surface": "books"},
+  {"name": "MARK_felix_library", "pos": [-0.2, 0.655, -3.4], "yaw": 70, "note": "on the books", "surface": "books"},
   {"name": "MARK_spawn", "pos": [-2, 0, 4.2], "yaw": 180}
  ],
  "doors": [
@@ -314,7 +314,9 @@
   {"asset": "ivy_hanging", "lib": "props", "pos": [-5.96, 7.95, -2.4], "yaw": 90, "scale": 1.1, "group": "plants"},
   {"asset": "ivy_hanging", "lib": "props", "pos": [5.96, 7.95, -3.4], "yaw": 270, "scale": 1.1, "group": "plants"},
   {"asset": "ivy_hanging", "lib": "props", "pos": [5.96, 3.95, -3.6], "yaw": 270, "scale": 0.9, "group": "plants"},
-  {"asset": "chest", "lib": "props", "pos": [-0.2, 0, -3.4], "yaw": 25, "scale": 0.8, "group": "dressing"},
-  {"asset": "library_clutter", "lib": "props", "pos": [-0.2, 0.63, -3.4], "yaw": 25, "scale": 1.1, "group": "dressing"}
+  {"asset": "book_pile", "lib": "props", "pos": [-0.4, 0, -3.42], "yaw": 12, "scale": 0.92, "group": "dressing"},
+  {"asset": "book_pile", "lib": "props", "pos": [-0.02, 0, -3.36], "yaw": 98, "scale": 0.92, "group": "dressing"},
+  {"asset": "book_pile", "lib": "props", "pos": [0.16, 0, -3.02], "yaw": 200, "scale": 0.45, "group": "dressing"},
+  {"asset": "library_clutter", "lib": "props", "pos": [-0.62, 0, -2.95], "yaw": 25, "scale": 1.1, "group": "dressing"}
  ]
 }

@@ -50,15 +50,18 @@ void fragment() {
 	r.y = abs(r.y) + 1e-3;
 	float fres = 0.05 + 0.95 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
 
+	// the windows are mirrored in calmer water: full ripples broke them into hard orange specks
+	vec3 rc = reflect(-v, normalize(vec3(-g.x * ripple * 0.30, 1.0, -g.y * ripple * 0.75)));
+	rc.y = abs(rc.y) + 1e-3;
 	vec3 refl = mix(sky.rgb * 1.3, sky.rgb * 0.55, smoothstep(0.0, 0.6, r.y));
 	// the facade: about 90 m wide, 10 m wall, towers behind
-	float behind = step(r.z, -0.02) * step(facade_z, wpos.z);
-	vec3 hit = wpos + r * ((facade_z - wpos.z) / min(r.z, -0.02));
+	float behind = step(rc.z, -0.02) * step(facade_z, wpos.z);
+	vec3 hit = wpos + rc * ((facade_z - wpos.z) / min(rc.z, -0.02));
 	float castle = behind * smoothstep(46.0, 40.0, abs(hit.x)) * smoothstep(34.0, 14.0, hit.y);
 	refl = mix(refl, wall.rgb, castle * 0.85);
 	vec2 cell = vec2(hit.x / 3.4, hit.y / 4.6);
 	vec2 c = abs(fract(cell) - 0.5);
-	float win = step(0.62, hash(floor(cell) + 7.0)) * smoothstep(0.24, 0.12, c.x) * smoothstep(0.42, 0.22, c.y);
+	float win = step(0.62, hash(floor(cell) + 7.0)) * smoothstep(0.30, 0.06, c.x) * smoothstep(0.48, 0.12, c.y);
 	win *= castle * smoothstep(3.0, 6.0, hit.y) * smoothstep(60.0, 20.0, wpos.z - facade_z);
 	float gate = behind * smoothstep(3.4, 1.8, abs(hit.x)) * smoothstep(7.5, 4.0, hit.y);
 	float moon = smoothstep(0.985, 0.996, dot(normalize(r), normalize(moon_dir))) * (1.0 - castle);

@@ -121,6 +121,11 @@ static func _instance(parent: Node3D, i: Dictionary, d: Dictionary) -> void:
 			m.layers = 4
 		for l in n.find_children("LIGHT_*", "Light3D", true, false):
 			l.light_cull_mask &= ~4
+	if i.asset == "cauldron":            # the light of the brew is for the room, it burned the surface of the brew white
+		for m in n.find_children("*", "GeometryInstance3D", true, false):
+			m.layers = 4
+		for l in n.find_children("LIGHT_D_cauldron_brew*", "Light3D", true, false):
+			l.light_cull_mask &= ~4
 	if d.has("high_y") and i.group == "structure" and float(i.pos[1]) >= float(d.high_y):
 		for m in n.find_children("*", "GeometryInstance3D", true, false):
 			m.layers = 2
@@ -164,6 +169,7 @@ static func _box(body: Node3D, a: Vector3, b: Vector3) -> void:
 ## One MultiMesh per mesh and cell, one concave collision shape per cell.
 static func _multimesh(parent: Node3D, asset: String, list: Array, key: String) -> void:
 	var proto: Node3D = _scene(list[0].lib, asset).instantiate()
+	KitMaterials.apply(proto)
 	var tag := key.replace("|", "_")
 	var faces := PackedVector3Array()
 	for n in proto.find_children("*", "Node3D", true, false):
@@ -301,6 +307,7 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 	for l: Light3D in level.find_children("LIGHT_*", "Light3D", true, false):
 		var cls: String = l.get_meta("class", "candle")
 		l.light_energy = float(l.get_meta("raw", l.light_energy)) * float(p.gain[cls])
+		l.set_meta("energy", l.light_energy)      # Population flickers around it, Effects.light_sweep fades up to it
 		if cls == "fire" or cls == "candle":      # the concept art burns deeper amber than the props' own lamps
 			if not l.has_meta("raw_color"):
 				l.set_meta("raw_color", l.light_color)
@@ -311,27 +318,27 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 		for m in g.get_children():
 			(m.material_override as ShaderMaterial).set_shader_parameter("amount", amount)
 	# lit: "none" | "base" | "all" | list of groups
-	for n in _light_nodes(level):
+	for n in light_nodes(level):
 		var g: String = n.get_meta("light_group")
 		var on: bool = (p.lit is Array and g in p.lit) or (p.lit is String and (p.lit == "all" or p.lit == g))
-		_set_node_lit(n, on)
+		set_node_lit(n, on)
 
 
-static func _light_nodes(level: Node3D) -> Array:
+static func light_nodes(level: Node3D) -> Array:
 	return level.find_children("*", "Node3D", true, false).filter(func(n): return n.has_meta("light_group"))
 
 
 ## Lights or puts out one group (INT_light_* or "base") without changing the preset.
 static func set_lit(level: Node3D, group: String, on: bool) -> void:
-	for n in _light_nodes(level):
+	for n in light_nodes(level):
 		if n.get_meta("light_group") == group:
-			_set_node_lit(n, on)
+			set_node_lit(n, on)
 
 
-static func _set_node_lit(n: Node3D, on: bool) -> void:
+static func set_node_lit(n: Node3D, on: bool) -> void:
 	n.set_meta("lit", on)
 	for c in n.find_children("*", "Node3D", true, false):
-		if c is Light3D or String(c.name).begins_with("FLAME_"):
+		if c is Light3D or String(c.name).begins_with("FLAME_") or String(c.name).begins_with("FXL_"):
 			c.visible = on
 		elif c is MeshInstance3D and c.mesh and not String(n.get_meta("asset")).begins_with("wall_"):
 			# the glass of a lantern stops glowing

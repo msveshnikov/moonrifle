@@ -60,11 +60,11 @@
      0.05
     ],
     "ambient": [
-     0.42,
-     0.42,
-     0.64
+     0.38,
+     0.4,
+     0.68
     ],
-    "ambient_energy": 0.4,
+    "ambient_energy": 0.34,
     "exposure": 1.0,
     "warm": [
      1.0,
@@ -124,7 +124,7 @@
      0.5,
      0.46
     ],
-    "ambient_energy": 0.54,
+    "ambient_energy": 0.4590000000000001,
     "exposure": 1.0,
     "warm": [
      1.0,
@@ -413,9 +413,9 @@
   {"asset": "gallery_4", "lib": "architecture", "pos": [-12, 4, -10], "yaw": 90, "group": "structure"},
   {"asset": "gallery_4", "lib": "architecture", "pos": [-12, 4, -6], "yaw": 90, "group": "structure"},
   {"asset": "gallery_end_2_left", "lib": "architecture", "pos": [-12, 4, -3], "yaw": 90, "group": "structure"},
-  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, -4.6], "yaw": 0, "scale": 2.1, "group": "dressing", "light": "base", "gain": 5.0, "range": 14},
-  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, 2.2], "yaw": 40, "scale": 2.1, "group": "dressing", "light": "base", "gain": 5.0, "range": 14},
-  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, 9.0], "yaw": 80, "scale": 2.1, "group": "dressing", "light": "base", "gain": 5.0, "range": 14},
+  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, -4.6], "yaw": 0, "scale": 2.1, "group": "dressing", "light": "base", "gain": 3.8, "range": 14},
+  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, 2.2], "yaw": 40, "scale": 2.1, "group": "dressing", "light": "base", "gain": 3.8, "range": 14},
+  {"asset": "chandelier", "lib": "props", "pos": [0, 11.75, 9.0], "yaw": 80, "scale": 2.1, "group": "dressing", "light": "base", "gain": 3.8, "range": 14},
   {"asset": "chandelier", "lib": "props", "pos": [7.4, 9.9, 3.2], "yaw": 20, "scale": 1.5, "group": "dressing", "light": "base", "gain": 2.5, "range": 9},
   {"asset": "chandelier", "lib": "props", "pos": [-7.4, 9.9, -4.2], "yaw": 70, "scale": 1.5, "group": "dressing", "light": "base", "gain": 2.5, "range": 9},
   {"asset": "chain_2", "lib": "architecture", "pos": [7.4, 11.85, 3.2], "yaw": 0.0, "group": "structure"},

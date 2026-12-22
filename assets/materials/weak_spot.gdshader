@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabled, fog_disabled;
 
 uniform vec3 color : source_color = vec3(1.0, 0.06, 0.05);
-uniform float energy = 2.2;
+uniform float energy = 1.7;
 uniform float glow : hint_range(0.0, 1.0) = 1.0;
 uniform float pull = 0.1;
 
@@ -26,7 +26,7 @@ void fragment() {
 	float rays = 0.012 / (abs(p.x) + 0.012) * 0.012 / (abs(p.y) + 0.012) * 9.0; // upright cross
 	rays += 0.007 / (d.x + 0.012) * 0.007 / (d.y + 0.012) * 9.0;                // small diagonal cross
 	float sparks = pow(max(0.0, sin(atan(q.y, q.x) * 7.0)), 6.0) * 0.12 / (r + 0.25);
-	float core = exp(-r * r * 170.0) * 1.7 + exp(-r * r * 9.0) * 0.26;
+	float core = exp(-r * r * 260.0) * 1.35 + exp(-r * r * 9.0) * 0.26;
 	float pulse = 0.8 + 0.2 * sin(TIME * 5.3);
 	float a = (core + min(rays, 0.8) + sparks) * fade * pulse * glow;
 	ALBEDO = mix(color, vec3(1.0, 0.75, 0.65), clamp(core - 0.7, 0.0, 1.0)) * a * energy;

@@ -32,7 +32,8 @@ void fragment() {
 	float lum = dot(base, vec3(0.299, 0.587, 0.114));
 	vec3 dead = mix(base, lum * vec3(0.92, 0.84, 1.0), desaturate) * (1.0 - darken);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	ALBEDO = mix(mix(base, dead, curse), vec3(0.02, 0.0, 0.0), eye * curse);
+	float dark = 1.0 - (1.0 - curse) * (1.0 - curse); // the fur darkens early: at 0.85 a wolf is already black
+	ALBEDO = mix(mix(base, dead, dark), vec3(0.02, 0.0, 0.0), eye * curse);
 	ROUGHNESS = roughness * rm.g;
 	METALLIC = metallic * rm.b;
 	SPECULAR = mix(0.35, 0.5, curse);

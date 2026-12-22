@@ -44,3 +44,15 @@
 - The .blend files show the default preset only and approximately: no fog, no sky, lamp strength by eye, no water or flame shaders.
 - Built with Blender 5.0.1 (the README names 5.2). Task 1 modules other than `stairs_spiral` were not rebuilt.
 - Godot 4.8 under xvfb hung on exit after the window was resized; the map is drawn in a SubViewport for that reason.
+
+## Task 4
+- **No real GPU, no Android, no browser**, as in task 3: everything was rendered by a software renderer, so the cost of the particles is unknown.
+  `Effects.quality` scales the number of particles; outside has the most of them.
+- **No AI.** Beasts and Felix are placed and described, nobody walks, bites or respawns yet. Speeds, distances and times in `behaviours.json` and `respawn` are estimates to be tuned in play.
+- **The economy was simulated, not played**: 60 % of the shots kill, one trip after another. The real numbers depend on how hard the aiming is.
+- **Trophies have no models and no icons.** On the ground they are a coloured glow only.
+- Compatibility shows moonlit ground clearly brighter and moonbeams fainter than Mobile.
+- The bodies of black beasts nearly vanish in tree shadow (boar, fox); there only the red rim, the eyes and the weak spot show them.
+- The curse lifting from a beast is red smoke at first, close to its usual smoke; if a kill reads badly, raise `curse_lift.energy`.
+- Hall lamps: still more than 8 on some meshes with everything lit (see Task 3).
+- `Population.spawn_all()` is a paused picture for the screenshots, not a way to start the game.

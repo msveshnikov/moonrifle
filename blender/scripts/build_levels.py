@@ -229,7 +229,7 @@ def hall():
         K(a, -12, 4, z, 90)
     # ---- light
     for i, z in enumerate((-4.6, 2.2, 9.0)):
-        P("chandelier", 0, 11.75, z, 40 * i, s=2.1, light="base", gain=5.0, range=14)
+        P("chandelier", 0, 11.75, z, 40 * i, s=2.1, light="base", gain=3.8, range=14)
     P("chandelier", 7.4, 9.9, 3.2, 20, s=1.5, light="base", gain=2.5, range=9)
     P("chandelier", -7.4, 9.9, -4.2, 70, s=1.5, light="base", gain=2.5, range=9)
     for x, z in ((7.4, 3.2), (-7.4, -4.2)):
@@ -292,7 +292,7 @@ def hall():
     L.cam("from_gate", None, [0, 2.6, 13.2], [0, 3.4, -8], 72)
     L.cam("landing", None, [0, 6.2, -12.4], [-1.5, 2.6, 6], 78)
     L.cam("cellar", None, [0, 1.9, -9.6], [0, -.6, -22], 60, presets=["night"])
-    n = dict(ambient=[.42, .42, .64], ambient_energy=.40, gain=dict(fire=2.4, candle=2.0, moon=2.0, magic=1.8))
+    n = dict(ambient=[.38, .40, .68], ambient_energy=.34, gain=dict(fire=2.4, candle=2.0, moon=2.0, magic=1.8))
     L.save(room_presets(n, dict(ambient_energy=.55)), "night")
 
 
@@ -369,8 +369,8 @@ def bedroom():
     L.col("ceiling", [-4.6, 5.6, -4.6], [4.6, 6.0, 4.6])
     L.cam("concept", "bedroom", [-.35, 2.05, 4.05], [.1, 1.4, -2.0], 90)
     L.cam("from_bed", None, [-.7, 2.1, -3.7], [1.3, 1.0, 1.6], 84)
-    n = dict(ambient=[.42, .42, .62], ambient_energy=.34, gain=dict(fire=1.1, candle=1.1, moon=2.0, magic=1.5))
-    L.save(room_presets(n, dict(ambient_energy=.55)), "night")
+    n = dict(ambient=[.40, .41, .66], ambient_energy=.32, beams=.17, gain=dict(fire=.8, candle=1.2, moon=2.0, magic=1.5))
+    L.save(room_presets(n, dict(ambient_energy=.55, beams=.20), dict(beams=.14)), "night")
 
 
 # ================================================================ forge, 16 x 12 m, a nave 8 m wide between two aisles
@@ -464,7 +464,7 @@ def forge():
     L.col("ceiling_stairs", [4, 6.0, -14.5], [8, 6.3, -6.5])
     L.cam("concept", "forge_basement", [-2.3, 2.0, 5.6], [2.0, 1.3, -4.4], 80)
     L.cam("from_stairs", None, [6.6, 3.9, -10.6], [3.9, .4, 1.0], 78)
-    n = dict(ambient=[.42, .40, .56], ambient_energy=.30, gain=dict(fire=1.15, candle=1.3, moon=2.6, magic=3.2))
+    n = dict(ambient=[.42, .40, .56], ambient_energy=.30, gain=dict(fire=1.15, candle=1.3, moon=2.6, magic=1.9))
     L.save(room_presets(n), "night")
 
 
@@ -544,7 +544,7 @@ def greenhouse():
     L.col("dome", [-7, 10.5, -7], [7, 10.8, 7])
     L.cam("concept", "greenhouse", [-.6, 2.0, 5.7], [-.35, 2.35, -3.0], 88)
     L.cam("back", None, [2.4, 2.3, -5.4], [-1.6, 1.4, 2.5], 78)
-    sky = dict(top=[.006, .014, .055], horizon=[.010, .020, .075], haze=[.016, .014, .046], moon_dir=[.30, .235, -.92], moon_size=.062, clouds=.35, stars=.5, moon_color=[.42, .47, .58])
+    sky = dict(top=[.006, .014, .055], horizon=[.006, .012, .050], haze=[.009, .008, .030], moon_dir=[.30, .235, -.92], moon_size=.062, clouds=.35, stars=.5, moon_color=[.62, .70, .88])
     n = dict(background="sky", sky=sky, ambient=[.36, .46, .74], ambient_energy=.58, sun=dict(dir=[.17, .47, -.87], color=[.55, .68, 1.0], energy=.55, shadow=True),
              gain=dict(fire=2.0, candle=2.3, moon=.55, magic=2.2), lit=["INT_light_greenhouse_1"])
     L.save(room_presets(n, dict(ambient_energy=.50), dict(ambient=[.55, .50, .55])), "dark_room")
@@ -674,9 +674,11 @@ def library():
     for x, y, z, yaw, s in ((-5.96, 3.95, -3.6, 90, .8), (-5.96, 3.95, 1.4, 90, .95), (-5.96, 7.95, -2.4, 90, 1.1), (5.96, 7.95, -3.4, -90, 1.1), (5.96, 3.95, -3.6, -90, .9)):
         P("ivy_hanging", x, y, z, yaw, s=s, group="plants")
     # Felix sleeps on a pile of books
-    P("chest", -.2, 0, -3.4, 25, s=.8)
-    P("library_clutter", -.2, .63, -3.4, 25, s=1.1)
-    L.mark("MARK_felix_library", -.2, .90, -3.4, 25, note="on the books", surface="books")
+    P("book_pile", -.40, 0, -3.42, 12, s=.92)
+    P("book_pile", -.02, 0, -3.36, 98, s=.92)
+    P("book_pile", .16, 0, -3.02, 200, s=.45)
+    P("library_clutter", -.62, 0, -2.95, 25, s=1.1)
+    L.mark("MARK_felix_library", -.2, .655, -3.4, 70, note="on the books", surface="books")
     L.mark("MARK_spawn", -2, 0, 4.2, 180)
     L.col("ceiling", [-8, 12, -6], [8, 12.4, 6])
     L.cam("concept", "library", [-.9, 1.95, 5.5], [-.3, 2.7, -4.2], 92)
@@ -696,7 +698,7 @@ def outside():
               kill_y=-6.0, music="forest", path=kit["path"], branches=kit["branches"], clearings=kit["clearings"], multimesh=sorted(MM), multimesh_cell=26)
     gz = lambda x, z: round(float(S.ground(x, -z)), 2)
     for k in kit["kit"]:
-        L.K(k, 0, 0, 0, id=k, **(dict(light="base") if k == "castle_facade" else {}))
+        L.K(k, 0, 0, 0, id=k, **(dict(light="base", gain=2.6) if k == "castle_facade" else {}))
     trunks = []
     for i in kit["instances"]:
         a, (x, y, z) = i["asset"], i["pos"]
@@ -765,9 +767,9 @@ def outside():
     sky = dict(top=[.006, .013, .058], horizon=[.026, .034, .115], haze=[.075, .016, .070], moon_dir=moon, moon_size=.115, clouds=.8, stars=.8)
     night = dict(lit="base", background="sky", sky=sky, ambient=[.34, .42, .80], ambient_energy=.5, exposure=1.0, glow=.45, saturation=1.1, contrast=1.08,
                  beams=.3, fog=dict(color=[.030, .028, .085], density=.0032, sky=.0, height=-1.0, height_density=.06),
-                 sun=dict(dir=moon, color=[.55, .68, 1.0], energy=1.3, shadow=True),
+                 sun=dict(dir=moon, color=[.55, .68, 1.0], energy=1.12, shadow=True),
                  fill=dict(dir=[.45, .62, .64], color=[.42, .52, .95], energy=.42, shadow=False),
-                 gain=dict(fire=2.4, candle=2.4, moon=2.0, magic=2.0), moat=dict(moon_strength=1.6, glow_strength=1.6))
+                 gain=dict(fire=2.4, candle=2.4, moon=2.0, magic=2.0), moat=dict(moon_strength=1.6, glow_strength=1.2))
     ds = [.55, .16, .82]
     dawn = dict(night, sky=dict(top=[.10, .17, .40], horizon=[.62, .32, .27], haze=[.95, .52, .26], moon_dir=ds, moon_size=.045, clouds=.6, stars=0.0,
                                 moon_color=[1.0, .86, .62]),

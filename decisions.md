@@ -142,3 +142,26 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Rune seal** is an eight-pointed star with a crescent. The first version was a hexagram and read as a Star of David.
 - `stairs_spiral` got a wider invisible core and a finer collision ramp: a walking body got stuck on it.
 - **Map:** `assets/levels/outside_map.png`, 1040 × 1280, 8 px per metre, north (castle) up: `px = (x + 65) * 8`, `py = (z + 55) * 8`.
+
+# Task 4: population and effects
+
+- **Data first.** `build_population.py` writes all JSON files, their format is in README.md. `Population` places Felix and the beasts and runs the effects; it has no AI, that is task5.
+- **Curse** grows with the walking distance from the gate: 0.45 at 42 m, 1.0 from 88 m. Near: skittish, bite only when cornered. Mid: wolves circle in a pack, foxes hit and run. Far: boars charge, the bear.
+- **The bear dies from one weak-spot hit too.** That is the main rule of the game; what makes it the mini-boss is that its chest is open only during `weak_open` of `roar` and `attack`.
+- **Hedgehogs** are too slow to flee, so they freeze and bite when touched, which opens the belly.
+- **Respawn:** near 4, mid 7, far 12, bear 15 minutes, or on return from the castle (not the bear), never within 30 m of the hero.
+- **Ring 1 is cleared** after 12 kills in total and the bear. Then the dawn preset, clean beasts, no respawn.
+- **Beasts' places, walks and hiding spots** are found by the script between the trunks and tested in Godot with a body of their size.
+- **Economy.** The door prices of task3 stay: a simulation of 2000 players opens the greenhouse on trip 2 (1–3), the library on trip 3 (2–5), meets the bear on trip 5 (4–7).
+  Any four trophies make one moon essence, and moon charges come back up to 3 in the moonlight, so nobody gets stuck.
+- **Fire and burst essence** need a plant from the greenhouse (`harvest`), so the greenhouse unlocks them.
+- **Felix** has ten posts. In the hall he walks a loop or follows her up to 9 m; outside he sits on the parapet and never passes z 5.5.
+  In the library he now lies on two piles of books: the old marker hung in the air over a chest.
+- **Effects:** GPUParticles3D with StandardMaterial, no depth or screen textures, so the same data works in Mobile, Compatibility and the browser. Mist is emitted from points on the ground, big soft cards that fade in front of the camera.
+- **Lamp effects** are children of the prop, named `FXL_*`: `LevelBuilder.set_lit` switches them with the lamp. Candles only get one glow card, torches and hearths sparks.
+- **`LevelBuilder.light_nodes` and `set_node_lit`** are public now. Lamps keep their energy in the meta `energy`; flicker and the light sweep work around it.
+
+## Style fixes against the art
+- Flames deeper orange; brew, anvil runes and burst pods no longer burn white; ivy dark green (`KitMaterials.TUNE`).
+- Hall and bedroom darker with warm pools, bedroom moonbeams half as strong, night ground less white, sky around the moon and over the greenhouse darker.
+- Beasts black earlier in the curse, smaller star of the weak spot. Moat reflections are soft vertical strokes instead of specks.

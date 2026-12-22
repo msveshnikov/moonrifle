@@ -39,7 +39,7 @@ void sky() {
 	c = mix(haze_color, c, smoothstep(-0.05, 0.16, d.y));
 	vec3 m = normalize(moon_dir);
 	float ang = acos(clamp(dot(d, m), -1.0, 1.0));
-	float glow = exp(-ang * 5.0) * 0.55 + exp(-ang * 2.2) * 0.09;
+	float glow = exp(-ang * 7.0) * 0.40 + exp(-ang * 2.4) * 0.05;
 
 	// stars
 	vec2 sp = vec2(atan(d.x, -d.z) * 60.0, d.y * 75.0);

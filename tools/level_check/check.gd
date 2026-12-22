@@ -2,6 +2,10 @@ extends Node3D
 ## Level check. Arguments after "--":
 ##   shots [level] [preset] [camera]   screenshots of every camera in every preset -> shots/<renderer>_<level>_<camera>_<preset>.png
 ##   map                               top-down plan of `outside` -> outside_map.png
+##                                     (with Felix, beasts and effects, and the cameras of <level>_population.json; "empty" leaves them out)
+##   sweep [level] [preset] [camera]   "the room lights up" as a strip of frames -> shots/<renderer>_sweep_<n>.png (run with --fixed-fps 30)
+##   bursts                            the one-shot effects a moment after their event -> shots/<renderer>_burst_<n>.png (--fixed-fps 30)
+##   pop                               posts, spawn places, walks and flights of the population, names of effects and clips
 ##   walk                              markers stand on the floor, a body walks the routes, lights per mesh, node counts
 const IDS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]
 var tag := "mobile"
@@ -13,6 +17,12 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0 and a[0] == "walk":
 		await walk(a.slice(1))
+	elif a.size() > 0 and a[0] == "pop":
+		await pop_check()
+	elif a.size() > 0 and a[0] == "bursts":
+		await bursts()
+	elif a.size() > 0 and a[0] == "sweep":
+		await sweep(a.slice(1))
 	elif "map" in a:
 		await map()
 	else:
@@ -22,6 +32,7 @@ func _ready() -> void:
 
 func shots(f: PackedStringArray) -> void:
 	DirAccess.make_dir_absolute("res://shots")
+	var empty := "empty" in f
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.far = 600.0
@@ -31,12 +42,18 @@ func shots(f: PackedStringArray) -> void:
 		var lv := LevelBuilder.build(id)
 		add_child(lv)
 		var d: Dictionary = lv.get_meta("layout")
+		var pop: Population = null
 		for p in d.lighting.presets:
 			if f.size() > 1 and f[1] != "all" and f[1] != p:
 				continue
 			LevelBuilder.apply_preset(lv, p)
-			for c in d.cameras:
-				if f.size() > 2 and f[2] != c.name:
+			if not empty:
+				if pop == null:
+					pop = Population.add_to(lv)
+				pop.apply_preset(p)
+				pop.spawn_all()
+			for c in d.cameras + ([] if empty else pop.data.cameras.map(func(q): return q.merged({"name": "pop_" + q.name}, true))):
+				if f.size() > 2 and f[2] != "all" and not c.name.match(f[2]):
 					continue
 				if c.has("presets") and not p in c.presets:
 					continue
@@ -44,7 +61,7 @@ func shots(f: PackedStringArray) -> void:
 				cam.look_at_from_position(LevelBuilder.v3(c.pos), LevelBuilder.v3(c.target))
 				cam.keep_aspect = Camera3D.KEEP_WIDTH
 				cam.current = true
-				for i in 4:
+				for i in 5:
 					await get_tree().process_frame
 				await RenderingServer.frame_post_draw
 				var fn := "%s_%s_%s_%s" % [tag, id, c.name, p]
@@ -52,6 +69,83 @@ func shots(f: PackedStringArray) -> void:
 				print("SHOT %-40s draws %5d prims %8d" % [fn, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 		lv.free()
+
+
+func sweep(f: PackedStringArray) -> void:
+	DirAccess.make_dir_absolute("res://shots")
+	var id := f[0] if f.size() > 0 else "hall"
+	var lv := LevelBuilder.build(id)
+	add_child(lv)
+	LevelBuilder.apply_preset(lv, f[1] if f.size() > 1 else "dark_room")
+	Population.add_to(lv).spawn_all()
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.keep_aspect = Camera3D.KEEP_WIDTH
+	for c in lv.get_meta("layout").cameras:
+		if c.name == (f[2] if f.size() > 2 else "from_gate"):
+			cam.fov = c.fov
+			cam.look_at_from_position(LevelBuilder.v3(c.pos), LevelBuilder.v3(c.target))
+	cam.current = true
+	for i in 5:
+		await get_tree().process_frame
+	var groups: Array = lv.get_meta("layout").lights.map(func(g): return g.name)
+	Effects.light_sweep(lv, groups + ["base"], "lit_room")
+	for i in 73:
+		if i % 12 == 0:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("res://shots/%s_sweep_%d.png" % [tag, i / 12])
+		await get_tree().process_frame
+	print("SHOT sweep ", id)
+
+
+## [level, preset, camera of the population, event, frames to wait, place]
+const BURSTS := [
+	["forge", "night", "cauldron", "station:INT_station_cauldron", 14, null], ["forge", "night", "anvil", "station:INT_station_anvil", 6, null],
+	["greenhouse", "lit_room", "fountain", "station:INT_station_burstpod", 10, null], ["library", "dark_room", "lectern", "station:INT_station_lectern", 14, null],
+	["outside", "night", "wolf", "beast_killed", 10, "beast"], ["outside", "night", "hare", "drop:acorn", 45, "ground"], ["outside", "night", "bear", "drop:cache", 45, "ground"]]
+
+
+func bursts() -> void:
+	DirAccess.make_dir_absolute("res://shots")
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.keep_aspect = Camera3D.KEEP_WIDTH
+	var last := ""
+	var lv: Node3D
+	var pop: Population
+	for n in BURSTS.size():
+		var b: Array = BURSTS[n]
+		if b[0] != last:
+			if lv:
+				lv.free()
+			last = b[0]
+			lv = LevelBuilder.build(b[0])
+			add_child(lv)
+			LevelBuilder.apply_preset(lv, b[1])
+			pop = Population.add_to(lv)
+			pop.spawn_all()
+		for c in pop.data.cameras:
+			if c.name == b[2]:
+				cam.fov = c.fov
+				cam.look_at_from_position(LevelBuilder.v3(c.pos), LevelBuilder.v3(c.target))
+		cam.current = true
+		for i in 4:
+			await get_tree().process_frame
+		var at := Vector3.INF
+		if b[5] != null:
+			for q in pop.beasts:
+				if q.name.begins_with("ZONE_" + b[2]):
+					at = CreatureVisuals.of(q).weak_position() if b[5] == "beast" else q.global_position + cam.global_basis.x * 0.9 + Vector3.UP * 0.1
+					break
+		if b[3].begins_with("drop:"):
+			pop.drop(b[3].get_slice(":", 1), at)
+		else:
+			pop.trigger(b[3], at)
+		for i in int(b[4]):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://shots/%s_burst_%d.png" % [tag, n])
+		print("SHOT burst ", b[3])
 
 
 func map() -> void:
@@ -99,13 +193,13 @@ func fail(s: String) -> void:
 	print("FAIL ", s)
 
 
-func capsule_free(p: Vector3) -> String:
+func capsule_free(p: Vector3, size := [0.32, 1.6]) -> String:
 	var q := PhysicsShapeQueryParameters3D.new()
 	var c := CapsuleShape3D.new()
-	c.radius = 0.32
-	c.height = 1.6
+	c.radius = size[0]
+	c.height = maxf(size[1], size[0] * 2.0)
 	q.shape = c
-	q.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * 0.95)
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * (c.height / 2.0 + 0.15))
 	var r := get_world_3d().direct_space_state.intersect_shape(q, 4)
 	return ", ".join(r.map(func(h): return str(h.collider.get_parent().name) + "/" + str(h.collider.name)))
 
@@ -200,18 +294,94 @@ func walk(f: PackedStringArray) -> void:
 	print("WALK ", "FAILED %d" % fails if fails else "OK")
 
 
+## Body sizes: radius, height.
+const BODIES := {"felix": [0.14, 0.34], "hare": [0.18, 0.45], "squirrel": [0.13, 0.3], "hedgehog": [0.15, 0.3], "fox": [0.26, 0.65], "wolf": [0.34, 0.95],
+	"boar": [0.36, 0.95], "bear": [0.6, 1.5]}
+
+
+func pop_check() -> void:
+	for id in IDS:
+		var lv := LevelBuilder.build(id)
+		add_child(lv)
+		LevelBuilder.apply_preset(lv, "night")
+		var pop := Population.add_to(lv)
+		for i in 3:
+			await get_tree().physics_frame
+		var systems := lv.find_children("*", "GPUParticles3D", true, false)
+		var n := 0
+		for p in systems:
+			n += p.amount if p.is_visible_in_tree() and p.emitting else 0
+			if not p.process_material or not p.draw_pass_1.material.albedo_texture:
+				fail("%s %s: effect without material" % [id, p.name])
+		print("LEVEL %s: %d particle systems, %d particles at night, %d halos" % [id, systems.size(), n, lv.find_children("FXL_halo*", "MeshInstance3D", true, false).size()])
+		for t in pop.data.triggers:
+			if not Effects.has(t.kind):
+				fail("%s trigger %s: no effect %s" % [id, t.on, t.kind])
+		var clips: Dictionary = CreatureVisuals.data("felix").clips
+		for a in pop.data.actors:
+			var b := Population.behaviour(a.behaviour)
+			for c in b.clips + b.get("extra", []) + [a.clip]:
+				if not clips.has(c):
+					fail("%s %s: Felix has no clip %s" % [id, a.name, c])
+			var p := LevelBuilder.v3(a.pos)
+			var on: Dictionary = {}
+			for m in lv.get_meta("layout").markers:
+				if m.name == a.get("marker", ""):
+					on = m
+			if not on.has("surface"):
+				if absf(floor_y(p) - p.y) > 0.06:
+					fail("%s %s: floor at %.2f, post at %.2f" % [id, a.name, floor_y(p), p.y])
+				var hit := capsule_free(p, BODIES.felix)
+				if hit != "":
+					fail("%s %s: blocked by %s" % [id, a.name, hit])
+			if a.has("path"):
+				await _route(id, [a.name] + a.path + [a.path[0]], BODIES.felix)
+		for z in pop.data.get("zones", []):
+			var size: Array = BODIES[z.who]
+			var info: Dictionary = CreatureVisuals.data(z.who).clips
+			for bn in [z.behaviour, z.dawn.behaviour]:
+				var b := Population.behaviour(bn)
+				var used: Array = b.get("clips", []).duplicate()
+				for q in ["curl_clip", "windup_clip", "charge_clip", "stun_clip"]:
+					if b.has(q):
+						used.append(b[q])
+				if b.has("roar"):
+					used.append(b.roar.clip)
+				for c in used:
+					if not info.has(c):
+						fail("%s: %s has no clip %s" % [z.name, z.who, c])
+			if z.members.size() != int(z.count):
+				fail("%s: %d places for %d beasts" % [z.name, z.members.size(), z.count])
+			for m in z.members:
+				var p := LevelBuilder.v3(m.pos)
+				var y := floor_y(p)
+				if absf(y - p.y) > 0.25:
+					fail("%s: ground at %.2f, place at %.2f" % [z.name, y, p.y])
+				var hit := capsule_free(Vector3(p.x, maxf(y, p.y) + 0.1, p.z), size)
+				if hit != "":
+					fail("%s: place %s blocked by %s" % [z.name, p, hit])
+				await _route(id, [z.name + " joins", m.pos, z.wander[0]], size)
+			await _route(id, [z.name + " walks"] + z.wander + [z.wander[0]], size)
+			for q in z.get("flee_to", []):
+				await _route(id, [z.name + " flees", z.pos, q], size)
+		lv.free()
+		for i in 2:
+			await get_tree().physics_frame
+	print("POP ", "FAILED %d" % fails if fails else "OK")
+
+
 static func _near(b: AABB, p: Vector3) -> float:
 	return p.distance_to(p.clamp(b.position, b.end))
 
 
-func _body(p: Vector3) -> CharacterBody3D:
+func _body(p: Vector3, size := [0.32, 1.75]) -> CharacterBody3D:
 	var b := CharacterBody3D.new()
 	var s := CollisionShape3D.new()
 	var c := CapsuleShape3D.new()
-	c.radius = 0.32
-	c.height = 1.75
+	c.radius = size[0]
+	c.height = maxf(size[1], size[0] * 2.0)
 	s.shape = c
-	s.position.y = 0.875
+	s.position.y = c.height / 2.0
 	b.add_child(s)
 	b.floor_max_angle = deg_to_rad(50)
 	b.floor_snap_length = 0.4
@@ -221,7 +391,7 @@ func _body(p: Vector3) -> CharacterBody3D:
 
 
 ## Walks along the points; only x and z steer, gravity and ramps do the rest. The height is compared at the last point.
-func _route(id: String, r0: Array) -> void:
+func _route(id: String, r0: Array, size := [0.32, 1.75]) -> void:
 	var r := []
 	for q in r0:                              # a spiral stair as points on its walking line, radius 1.3
 		if q is String and q in ["spiral", "spiral2"]:
@@ -230,7 +400,7 @@ func _route(id: String, r0: Array) -> void:
 				r.append([-4 - 1.3 * cos(a), 0, -1 + 1.3 * sin(a)] if q == "spiral" else [4 + 1.3 * cos(a), 0, 1 - 1.3 * sin(a)])
 		else:
 			r.append(q)
-	var b := _body(Vector3(r[1][0], r[1][1] + (0.3 if id == "outside" else 0.0), r[1][2]))
+	var b := _body(Vector3(r[1][0], r[1][1] + (0.3 if id == "outside" else 0.0), r[1][2]), size)
 	var low := INF
 	for k in range(2, r.size()):
 		var t := Vector2(r[k][0], r[k][2])

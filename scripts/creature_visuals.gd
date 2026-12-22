@@ -119,7 +119,7 @@ func _setup(root: Node3D, kind: String) -> void:
 		star = MeshInstance3D.new()
 		star.name = "FX_weak_star"
 		var q := QuadMesh.new()
-		q.size = Vector2.ONE * r * 4.6
+		q.size = Vector2.ONE * r * 3.8
 		star.mesh = q
 		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		star.extra_cull_margin = r * 4.0
@@ -142,7 +142,7 @@ func _make(src: BaseMaterial3D, kind: String) -> ShaderMaterial:
 		m.set_shader_parameter("roughness", 1.0)
 		m.set_shader_parameter("metallic", 1.0)
 	# the same light gives a darker picture on Compatibility
-	m.set_shader_parameter("darken", 0.66 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 0.80)
+	m.set_shader_parameter("darken", 0.78 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 0.89)
 	if kind == "hedgehog": # burning quills, as in the concept art
 		m.set_shader_parameter("rim_energy", 0.9)
 		m.set_shader_parameter("rim_power", 1.9)

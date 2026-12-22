@@ -43,11 +43,11 @@
      0.05
     ],
     "ambient": [
-     0.42,
-     0.42,
-     0.62
+     0.4,
+     0.41,
+     0.66
     ],
-    "ambient_energy": 0.34,
+    "ambient_energy": 0.32,
     "exposure": 1.0,
     "warm": [
      1.0,
@@ -57,10 +57,10 @@
     "glow": 0.45,
     "saturation": 1.08,
     "contrast": 1.06,
-    "beams": 0.3,
+    "beams": 0.17,
     "gain": {
-     "fire": 1.1,
-     "candle": 1.1,
+     "fire": 0.8,
+     "candle": 1.2,
      "moon": 2.0,
      "magic": 1.5
     }
@@ -87,10 +87,10 @@
     "glow": 0.45,
     "saturation": 0.92,
     "contrast": 1.06,
-    "beams": 0.34,
+    "beams": 0.2,
     "gain": {
-     "fire": 1.1,
-     "candle": 1.1,
+     "fire": 0.8,
+     "candle": 1.2,
      "moon": 2.5,
      "magic": 1.5
     }
@@ -107,7 +107,7 @@
      0.5,
      0.46
     ],
-    "ambient_energy": 0.4590000000000001,
+    "ambient_energy": 0.43200000000000005,
     "exposure": 1.0,
     "warm": [
      1.0,
@@ -117,10 +117,10 @@
     "glow": 0.45,
     "saturation": 1.12,
     "contrast": 1.06,
-    "beams": 0.24,
+    "beams": 0.14,
     "gain": {
-     "fire": 1.1,
-     "candle": 1.1,
+     "fire": 0.8,
+     "candle": 1.2,
      "moon": 2.0,
      "magic": 1.5
     }

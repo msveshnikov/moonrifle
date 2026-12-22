@@ -5,7 +5,7 @@ render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabl
 
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0, 0.62, 0.26, 1.0);
-uniform float energy = 1.8;
+uniform float energy = 1.35;
 uniform float fps = 9.0;
 uniform float lit : hint_range(0.0, 1.0) = 1.0;
 

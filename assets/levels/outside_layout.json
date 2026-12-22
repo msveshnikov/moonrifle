@@ -121,7 +121,7 @@
       0.68,
       1.0
      ],
-     "energy": 1.3,
+     "energy": 1.12,
      "shadow": true
     },
     "fill": {
@@ -146,7 +146,7 @@
     },
     "moat": {
      "moon_strength": 1.6,
-     "glow_strength": 1.6
+     "glow_strength": 1.2
     },
     "warm": [
      1.0,
@@ -257,7 +257,7 @@
  },
  "instances": [
   {"asset": "castle_hill", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "castle_hill"},
-  {"asset": "castle_facade", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "castle_facade", "light": "base"},
+  {"asset": "castle_facade", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "castle_facade", "light": "base", "gain": 2.6},
   {"asset": "castle_gate", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "castle_gate"},
   {"asset": "bridge", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "bridge"},
   {"asset": "outside_terrain", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "id": "outside_terrain"},
