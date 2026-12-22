@@ -11,7 +11,7 @@ A third-person dark-fantasy action game, a compact metroidvania made with Godot 
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
 
-### [▶ Play in the browser](https://maxims.top/moonrifle/) &nbsp;·&nbsp; [⬇ Windows and Android](https://github.com/msveshnikov/moonrifle/releases/latest)
+### [▶ Play in the browser](https://maxims.top/moonrifle/) &nbsp;·&nbsp; [⬇ Windows and Android](https://github.com/msveshnikov/moonrifle/releases/latest) &nbsp;·&nbsp; [🎬 Trailer](https://youtu.be/KUqiTLMTb-g)
 
 ![The great hall with its braziers lit](renders/previews/game/hall_lit.jpg)
 
