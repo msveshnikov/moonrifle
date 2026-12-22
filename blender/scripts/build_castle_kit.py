@@ -512,8 +512,12 @@ def ring_ramp(name, r0, r1, a0, a1, rise, n, o, rails):
     f, w = [], []
     for i in range(n):
         z0, z1 = rise * i / n, rise * (i + 1) / n
+        # a tight spiral is split into rings: one twisted quad had a triangle of 56 degrees and stopped a walking body
+        rs = [r0, r1] if r0 > 1 else [r0, .7, 1.0, 1.3, 1.65, r1]
+        for a, b in zip(rs[:-1], rs[1:]):
+            f.append([P(a, i, z0), P(b, i, z0), P(b, i + 1, z1), P(a, i + 1, z1)])
         q = [P(r0, i, z0), P(r1, i, z0), P(r1, i + 1, z1), P(r0, i + 1, z1)]
-        f += [q, [(x, y, z - .35) for x, y, z in q][::-1]]
+        f.append([(x, y, z - .35) for x, y, z in q][::-1])
         for r in rails:
             v = [P(r, i, z0), P(r, i + 1, z1), P(r, i + 1, z1 + 1.15), P(r, i, z0 + 1.15)]
             w += [v, v[::-1]]
@@ -539,7 +543,7 @@ def stairs_spiral():
     A.balustrade(g, A.curve_line(1.88, math.radians(8), a1, 4 - .09, n, .09), stone=False, posts=(True, True))
     o = g.obj()
     ring_ramp("stairs_spiral", .3, 2.0, -.08, a1 - .08, 4, 22, o, (1.88,))
-    G.col_cyl("stairs_spiral_newel", 0, 0, .34, 0, 5, parent=o)
+    G.col_cyl("stairs_spiral_newel", 0, 0, .68, 0, 5, parent=o)        # wider than the post: keeps bodies off the steep inner steps
     G.empty("MARK_stair_bottom", (1.15, -.8, 0), math.pi, o)
     G.empty("MARK_stair_top", (1.15 * math.cos(a1 + .3), 1.15 * math.sin(a1 + .3), 4), a1 + math.pi, o)
     return [o]
@@ -801,6 +805,163 @@ def brazier():
     G.flames("FLAME_brazier", [(0, 0, .92, .95), (.13, .08, .9, .6), (-.12, -.05, .9, .65)], parent=o)
     G.lamp("brazier", (0, 0, 1.45), 130, (1, .55, .22), 10, False, 0, o)
     G.col_cyl("brazier", 0, 0, .42, 0, 1.05, parent=o)
+    return [o]
+
+
+# ---------------------------------------------------------------- added in task3: pieces the level layouts needed
+def wall_arch_wide(name, m):
+    """4 m wall with a round passage 3.4 m wide and 3.65 m high: the third-person camera fits through."""
+    g = GB(name)
+    w, h, ow = 4, 4, 3.4
+    pts = round_pts(ow, 1.95, 12)
+    A.wall_open(g, -w / 2, w / 2, 0, h, 0, T, pts, 0, m, off=((w / 2) % 2, 0))
+    path = [(ow / 2, 0)] + pts + [(-ow / 2, 0)]
+    A.arch_frame(g, path, .24, 0, .09, seed=14)
+    A.arch_frame(g, path, .24, T, .07, seed=15, back=True)
+    g.box((-ow / 2, 0, 0), (ow / 2, T, .015), "stone_trim", skip="z")
+    o = g.obj()
+    G.col_box(name + "_l", (-w / 2, 0, 0), (-ow / 2, T, h), parent=o)
+    G.col_box(name + "_r", (ow / 2, 0, 0), (w / 2, T, h), parent=o)
+    G.col_box(name + "_t", (-ow / 2, 0, 3.4), (ow / 2, T, h), parent=o)
+    return [o]
+
+
+make("wall_arch_wide_4x4", "hall", lambda: wall_arch_wide("wall_arch_wide_4x4", "stone_wall"))
+make("wall_arch_wide_cellar_4x4", "forge", lambda: wall_arch_wide("wall_arch_wide_cellar_4x4", "stone_cellar"))
+
+
+def vault_ab(name, a, b, rise, m, pointed, n, rib_w):
+    g = GB(name)
+    A.cross_vault(g, a, b, rise, m, pointed=pointed, rib_w=rib_w, n=n)
+    return [g.obj()]
+
+
+make("vault_24x6", "hall", lambda: vault_ab("vault_24x6", 24, 6, 4.0, "stone_wall", True, 16, .34), az=-30, el=-28)
+make("cellar_vault_8x4", "forge", lambda: vault_ab("cellar_vault_8x4", 8, 4, 1.7, "stone_cellar", False, 12, .24), az=-30, el=-28)
+make("gallery_1", "hall", lambda: gallery("gallery_1", 1), el=-12)
+
+
+@asset("hall", az=-30)
+def gallery_end_2_left():
+    """gallery_end_2 mirrored: the closing rail is on the left (local -X)."""
+    objs = gallery("gallery_end_2_left", 2, corner=True)
+    from mathutils import Matrix
+    for o in [objs[0]] + list(objs[0].children):
+        o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+        o.data.flip_normals()
+    return objs
+
+
+make("stairs_4x2_cellar", "forge", lambda: stairs("stairs_4x2_cellar", 4, 2, 3.5, 12, rails=False, m="stone_cellar"), az=-40, el=18)
+
+
+@asset("hall", az=-20, el=28)
+def hall_landing():
+    """Landing between the two grand stairs (centres at x = +-4, y = -0.0 here). Origin = middle of the back edge, floor level;
+    it touches the gallery behind it (back edge y = 0) and hangs over the cellar passage. Deck to y = -2.45."""
+    g = GB("hall_landing")
+    cx, cy = 4.0, -5.4                       # centre of the right staircase; the outer radius touches y = 0
+    a = math.radians(100)
+    p0 = (cx + 3.0 * math.cos(a), cy + 3.0 * math.sin(a))
+    p1 = (cx + 5.4 * math.cos(a), cy + 5.4 * math.sin(a))
+    P = [(-p0[0], p0[1]), (p0[0], p0[1]), (p1[0], p1[1]), (cx, 0), (-cx, 0), (-p1[0], p1[1])]
+    g.prism(P, "z", -.34, 0, "stone_trim")
+    e = .006
+    g.face([(x, y, e) for x, y in P], "floor_checker")
+    A.balustrade(g, [(-p0[0] + .15, p0[1] + .14, 0), (p0[0] - .15, p0[1] + .14, 0)], stone=True, posts=(False, False))
+    for s in (-1, 1):                        # square piers under the front corners, corbelled
+        x = s * (p0[0] - .55)
+        y = p0[1] + .45
+        g.box((x - .42, y - .42, -4), (x + .42, y + .42, -3.6), "stone_trim", skip="z")
+        g.box((x - .32, y - .32, -3.6), (x + .32, y + .32, -.75), "stone_wall", skip="zZ")
+        g.box((x - .40, y - .40, -.75), (x + .40, y + .40, -.55), "stone_trim")
+        g.box((x - .48, y - .48, -.55), (x + .48, y + .48, -.34), "stone_trim", skip="Z")
+    o = g.obj()
+    G.col_faces("hall_landing", [[(x, y, 0) for x, y in P], [(x, y, -.34) for x, y in P][::-1]], parent=o)
+    G.col_box("hall_landing_rail", (-p0[0], p0[1], 0), (p0[0], p0[1] + .25, 1.15), parent=o)
+    for s, nm in ((-1, "l"), (1, "r")):
+        x = s * (p0[0] - .55)
+        G.col_box("hall_landing_pier_" + nm, (x - .4, p0[1] + .05, -4), (x + .4, p0[1] + .85, -.34), parent=o)
+    return [o]
+
+
+@asset("library", az=-60, el=25)
+def spiral_landing():
+    """Joins the top of stairs_spiral (same origin and yaw, placed at the base + 4 m) to a deck edge at local x = 2."""
+    g = GB("spiral_landing")
+    a = math.radians(330)
+    P = [(.30, 1.0), (.30, -.17), (1.95 * math.cos(a), 1.95 * math.sin(a)), (2.0, -1.0), (2.0, 1.0)]
+    g.prism(P, "z", -.14, 0, "wood_dark")
+    g.face([(x, y, .004) for x, y in P], "wood_plank")
+    A.balustrade(g, [(.42, .92, 0), (1.92, .92, 0)], stone=False, posts=(True, True))
+    A.balustrade(g, [(.40, .10, 0), (.40, .85, 0)], stone=False, posts=(False, False))
+    o = g.obj()
+    G.col_faces("spiral_landing", [[(x, y, 0) for x, y in P], [(x, y, -.14) for x, y in P][::-1]], parent=o)
+    G.col_box("spiral_landing_rail", (.3, .84, 0), (2.0, 1.0, 1.15), parent=o)
+    G.col_box("spiral_landing_rail2", (.3, .05, 0), (.45, 1.0, 1.15), parent=o)
+    return [o]
+
+
+@asset("forge", az=0, el=30)
+def hearth_ring():
+    """Low stone ring with embers for the big cauldron (inner radius 1.0)."""
+    import random
+    rnd = random.Random(9)
+    g = GB("hearth_ring")
+    n = 16
+    for i in range(n):
+        a0, a1 = 2 * math.pi * (i + .03) / n, 2 * math.pi * (i + .97) / n
+        h = .2 + rnd.uniform(-.02, .03)
+        r0, r1 = 1.0 + rnd.uniform(-.03, .03), 1.42 + rnd.uniform(-.04, .04)
+        P = [(r0 * math.cos(a0), r0 * math.sin(a0)), (r1 * math.cos(a0), r1 * math.sin(a0)),
+             (r1 * math.cos(a1), r1 * math.sin(a1)), (r0 * math.cos(a1), r0 * math.sin(a1))]
+        g.prism(P, "z", 0, h, "stone_trim", caps=(True, False))
+    g.face([(1.02 * math.cos(2 * math.pi * k / 16), 1.02 * math.sin(2 * math.pi * k / 16), .03) for k in range(16)], "black")
+    coal = G.tex_material("M_coal", color=(.02, .015, .015), rough=1)
+    ember = G.tex_material("M_ember", color=(.10, .02, .01), rough=1)
+    b = G.principled(ember)
+    b.inputs["Emission Color"].default_value = (1.0, .22, .03, 1)
+    b.inputs["Emission Strength"].default_value = 2.2
+    for i in range(60):
+        r, a = rnd.uniform(.45, .95), rnd.uniform(0, 6.28)
+        g.push((r * math.cos(a), r * math.sin(a), .07), rz=a, rx=rnd.uniform(-.5, .5))
+        s = rnd.uniform(.05, .11)
+        g.box((-s, -s, -s * .7), (s, s, s * .7), coal if rnd.random() < .6 else ember)
+        g.pop()
+    o = g.obj()
+    G.col_cyl("hearth_ring", 0, 0, 1.42, 0, .2, seg=12, parent=o)
+    return [o]
+
+
+@asset("hall", az=0, el=5)
+def rune_seal():
+    """Glowing seal in front of a locked door (door 1.6 x 2.75 m). Origin = the wall module's origin; hide it when the door opens."""
+    g = GB("ANIM_seal_rune")
+    m = G.tex_material("M_rune_seal", color=(.01, .02, .05), rough=1, double=True)
+    b = G.principled(m)
+    b.inputs["Emission Color"].default_value = (.22, .55, 1.0, 1)
+    b.inputs["Emission Strength"].default_value = 3.0
+    y, cz = -.17, 1.5
+    C = lambda r, k, n, p=0: (r * math.cos(2 * math.pi * k / n + p), cz + r * math.sin(2 * math.pi * k / n + p))
+    for r, w in ((.66, .035), (.50, .02)):
+        A.bar_path(g, [C(r, k, 28) for k in range(28)][::-1], w, y - .008, y + .008, m, closed=True)
+    for sq in (0, 1):                        # eight-pointed star and a crescent moon inside it
+        q = [C(.49, k, 4, sq * math.pi / 4) for k in range(4)]
+        A.bar_path(g, q[::-1], .022, y - .006, y + .006, m, closed=True)
+    A.bar_path(g, [(.19 * math.cos(t), cz + .19 * math.sin(t)) for t in [math.radians(60 + 24 * k) for k in range(11)]][::-1], .03,
+               y - .006, y + .006, m)
+    A.bar_path(g, [(.09 + .15 * math.cos(t), cz + .15 * math.sin(t)) for t in [math.radians(90 + 18 * k) for k in range(11)]][::-1], .02,
+               y - .006, y + .006, m)
+    glyph = [[(-.5, -1), (-.5, 1), (.5, .3)], [(0, -1), (0, 1)], [(-.5, 1), (.5, 0), (-.5, -1)], [(-.5, -1), (0, 1), (.5, -1)],
+             [(-.5, 1), (.5, 1), (-.5, -1), (.5, -1)], [(.5, 1), (-.4, .2), (.5, -.2), (-.4, -1)]]
+    for k in range(12):
+        p = 2 * math.pi * k / 12
+        cxr, czr = C(.58, k, 12)
+        pts = [(cxr + .045 * (u * math.sin(p) + v * math.cos(p) * .8), czr + .045 * (-u * math.cos(p) + v * math.sin(p) * .8))
+               for u, v in glyph[k % 6]]
+        A.bar_path(g, pts, .012, y - .006, y + .006, m)
+    o = g.obj()
+    G.lamp("seal", (0, -.55, cz), 16, (.35, .62, 1), 3.5, False, 0, o)
     return [o]
 
 

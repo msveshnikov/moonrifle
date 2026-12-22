@@ -30,3 +30,17 @@
 - Seven Blender EEVEE renders at once hung on the integrated GPU: render the strips one after another.
 - Eyes do not close (no eyelids): the sleeping hare, squirrel and hedgehog sit with open eyes. The old `jump` lands with the hind paws a few cm in the air.
 - `lunge_m`: hare and squirrel leap ahead inside `attack` and come back, so keep the collision body where it is during the clip.
+
+## Task 3
+- **No real GPU, no Android, no browser.** Everything was rendered on a Linux server with a software renderer (Mobile and Compatibility), so the
+  **frame rate is unknown**. Worst views at 1280 × 720: 375 draw calls (hall, Compatibility) and 825 000 primitives (outside, forest camera).
+- **More than 8 lamps on a mesh** with everything lit: 11 meshes in the hall (worst: `stairs_grand_right`, 12), 2 forge vaults, 1 library window. Godot drops
+  the extra lamps there, so light may pop when the player lights a brazier. Shorten a `range` in `build_levels.py` if it shows.
+- **Nothing is baked.** Lights are flagged, but levels are built from JSON at run time and a LightmapGI needs a scene saved in the editor.
+- The walk check moves a capsule along fixed routes. The third-person camera itself was not tested, only room sizes; the spirals of the library are the tightest place.
+- The vaults have no collision; invisible boxes at ceiling height stop the camera and the player.
+- Moonbeams are fainter in Compatibility than in Mobile. The crimson mist needed its own brightness there (`mist_wall.gdshader`).
+- At dawn the sun stands behind the ring 2 mist and shines through the gaps between the trees.
+- The .blend files show the default preset only and approximately: no fog, no sky, lamp strength by eye, no water or flame shaders.
+- Built with Blender 5.0.1 (the README names 5.2). Task 1 modules other than `stairs_spiral` were not rebuilt.
+- Godot 4.8 under xvfb hung on exit after the window was resized; the map is drawn in a SubViewport for that reason.

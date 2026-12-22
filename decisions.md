@@ -88,3 +88,57 @@
 - Tripo offers one quadruped motion (walk), so no Tripo motion is used for Felix or the boar.
 - Textures: Selena 2048, everyone else 1024. Godot has no size per platform at import: see issues.md for mobile.
 - HP 1 for all beasts (README: one precise shot). Damage and sight are first guesses.
+
+# Task 3: levels
+
+## Layout plans
+Godot coordinates, metres; −Z is the back wall as seen from the entrance of the hall and the outside gate looks at +Z. All numbers live in
+`blender/scripts/build_levels.py`. Every ceiling is at least 4 m, except under the galleries (floor at 4 m, their brackets reach lower at the wall) and at the springing of the
+cellar vaults along the walls of the forge (2.3 m).
+
+- **hall**, 24 × 30 × 12, x −12…12, z −15…15. Main gate in the front wall (0, 0, 15), a red carpet from it over the medallion to the grand stairs.
+  Two mirrored flights rise along the back to a landing at y 4: door to the bedroom (0, 4, −15). From the landing galleries run along both side
+  walls: library (12, 4, 0), sealed doors at (±12, 4, −6). Below the landing an arch leads down to a cellar passage and the forge door
+  (0, −2, −23). Greenhouse door on the ground floor, (12, 0, 0). Fireplace with armchairs on the west side. The middle stays empty for the camera.
+- **bedroom**, round, 9 m. Door in the east, fireplace next to it, bed against the west side between the windows, desk, map and wardrobe along the back
+  wall, rifle brackets above the wardrobe, rug in the free middle.
+- **forge**, 16 × 12, vault 4 m. The hall door is at y 2 at the top of a staircase at the back right (6, 2, −14), behind a 3.4 m arch. Cauldron on a round
+  hearth in the middle of the wide nave, rune anvil front right, trophies and potions left, workbench right.
+- **greenhouse**, round, 14 m. Door at the front (0, 0, 7), fountain behind the middle, workbench and fire flowers left, burst pods right.
+- **library**, 16 × 12 × 12, tiers at 0, 4 and 8 m. Door front (−2, 0, 6), tall window and lectern at the back, rune bench right. Spiral 1 goes to
+  tier 2 on the left, spiral 2 from tier 2 to tier 3 on the right.
+- **outside**, 130 × 160 with the playable forest x −52…52, z 25…97. Gate at the origin, bridge to z 25, one winding path to the barrier at
+  z 96 and three side paths: wolves west, foxes east, bear south-east.
+
+## Format of `assets/levels/<id>_layout.json`
+| Field | Meaning |
+|---|---|
+| `rect`, `size`, `kill_y`, `music` | bounds in x and z, nominal size, fall height, `castle` or `forest` |
+| `instances` | `asset`, `lib` (architecture / props), `pos`, `yaw` (degrees around +Y), `scale`, `group`, `id`; `light` = lamp group (`always`, `base`, `INT_light_*`), `gain` and `range` of its lamp, `no_light` = flame without a lamp |
+| `markers` | `MARK_*`; beasts also have `kind`, `radius`, `count`, `band` (near / mid / far), `distance` from the gate |
+| `doors` | `target`, `kind` (door / gate / fade), `locked`, `cost`, `sealed`, `instance` (node name), `spawn`, `use` + `use_radius` (where the player stands) |
+| `stations` | `stand` + `stand_yaw` (where Selena works), `radius`, `fx` (point for effects), `ammo` |
+| `lights` | the `INT_light_*` groups the player lights |
+| `areas`, `colliders` | boxes `min` / `max`; colliders are invisible ceilings |
+| `fx` | `mist_wall` with an `amount` per preset |
+| `cameras` | `concept` picture, `pos`, `target`, **horizontal** `fov` |
+| `lighting` | `default` and `presets`: background or sky, ambient, fog, sun, `gain` per class of lamp (fire, candle, moon, magic), `warm` tint, `lit` |
+| outside only | `play`, `water_y`, `path`, `branches`, `clearings`, `multimesh` + `multimesh_cell` |
+
+`LevelBuilder.build(id)`, `apply_preset(level, preset)` and `set_lit(level, group, on)` in `scripts/level_builder.gd` read it.
+
+## Choices made in task3
+- **Presets:** `night` = everyday light (`base` lamps), `dark_room` = only moon, plants, runes and the cauldron, `lit_room` = every group lit; outside `night` and `dawn`.
+  `night` is the default of hall, bedroom, forge and outside. Greenhouse and library start in `dark_room`, as they are locked and unlit at first.
+- **Bake:** `LIGHT_S_*` gets `BAKE_STATIC`, `LIGHT_D_*` gets `BAKE_DYNAMIC`. This follows from the node name, the JSON has no separate flag.
+- **Two grand stairs** stand for the "two spiral stairs" of the hall: the art shows wide sweeping flights, and the camera cannot follow into a 3 m spiral. The library has two real spirals.
+- **Two sealed doors** in the hall (`target` null, a rune seal on them) wait for later rooms.
+- **Forge 16 × 12** instead of 14 × 12: the kit is a 4 m grid. The middle vault is 8 m wide without pillars, for the camera.
+- **Costs of the locked doors are provisional** (greenhouse 3 moon essence; library 5 moon essence and 4 trophies). Task 4 owns the economy.
+- **Ring 2 mist stays at dawn**: it needs a new ammunition, not a cleared ring. To open it: free `ring2_barrier` and hide `FX_ring2_mist`.
+- **Eight lamps per mesh:** lamp ranges are cut, pieces above `high_y` sit on render layer 2 which small lamps skip, chandeliers sit on layer 3 (mask 4) which their own lamp skips.
+- **MultiMesh** outside per asset and 26 m cell, with one merged collision shape per cell.
+- **Level .blend files** are a view, the JSON is the source. They link `blender/levels/_assets.blend`, which holds each asset once.
+- **Rune seal** is an eight-pointed star with a crescent. The first version was a hexagram and read as a Star of David.
+- `stairs_spiral` got a wider invisible core and a finer collision ramp: a walking body got stuck on it.
+- **Map:** `assets/levels/outside_map.png`, 1040 × 1280, 8 px per metre, north (castle) up: `px = (x + 65) * 8`, `py = (z + 55) * 8`.

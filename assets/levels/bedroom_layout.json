@@ -1,0 +1,169 @@
+{
+ "id": "bedroom",
+ "title": "Selena's bedroom",
+ "format": 1,
+ "note": "Godot coordinates, metres. yaw = degrees around +Y, front = +Z at yaw 0.",
+ "rect": {"x": [-4.6, 4.6], "z": [-4.6, 4.6]},
+ "size": [9, 9, 7],
+ "kill_y": -4.0,
+ "music": "castle",
+ "markers": [
+  {"name": "MARK_spawn_from_hall", "pos": [3.0, 0, 0.0], "yaw": 270},
+  {"name": "MARK_respawn", "pos": [-1.433, 0, -2.698], "yaw": 150, "note": "stands up on the window side of the bed", "bed": "bed"},
+  {"name": "MARK_spawn", "pos": [3.0, 0, 0.0], "yaw": 270},
+  {"name": "MARK_felix_bed", "pos": [-2.083, 0.92, -1.572], "yaw": 95, "note": "on the blanket", "surface": "bed"},
+  {"name": "MARK_felix_bedside", "pos": [-0.683, 0, -2.148], "yaw": 300, "note": "after a death: beside her, 'Again?'"},
+  {"name": "MARK_rifle", "pos": [3.759, 3.15, -2.17], "yaw": 300}
+ ],
+ "doors": [
+  {"name": "INT_door_hall", "target": "hall", "kind": "door", "instance": "INT_door_hall", "pos": [4.5, 0, 0.0], "yaw": 270, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [3.4, 0, 0.0], "use_radius": 1.6}
+ ],
+ "stations": [],
+ "lights": [
+  {"name": "INT_light_bedroom_1", "pos": [-3.948, 0.7, 0.138], "yaw": 92, "title": "candles by the bed", "instances": 1},
+  {"name": "INT_light_bedroom_2", "pos": [1.9, 1.6, 3.35], "yaw": 200, "title": "candelabrum", "instances": 1}
+ ],
+ "areas": [],
+ "colliders": [
+  {"name": "ceiling", "min": [-4.6, 5.6, -4.6], "max": [4.6, 6.0, 4.6]}
+ ],
+ "fx": [],
+ "cameras": [
+  {"name": "concept", "concept": "bedroom", "pos": [-0.35, 2.05, 4.05], "target": [0.1, 1.4, -2.0], "fov": 90},
+  {"name": "from_bed", "concept": null, "pos": [-0.7, 2.1, -3.7], "target": [1.3, 1.0, 1.6], "fov": 84}
+ ],
+ "lighting": {
+  "default": "night",
+  "presets": {
+   "night": {
+    "lit": "base",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.42,
+     0.42,
+     0.62
+    ],
+    "ambient_energy": 0.34,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "beams": 0.3,
+    "gain": {
+     "fire": 1.1,
+     "candle": 1.1,
+     "moon": 2.0,
+     "magic": 1.5
+    }
+   },
+   "dark_room": {
+    "lit": "none",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.26,
+     0.36,
+     0.74
+    ],
+    "ambient_energy": 0.55,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 0.92,
+    "contrast": 1.06,
+    "beams": 0.34,
+    "gain": {
+     "fire": 1.1,
+     "candle": 1.1,
+     "moon": 2.5,
+     "magic": 1.5
+    }
+   },
+   "lit_room": {
+    "lit": "all",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.62,
+     0.5,
+     0.46
+    ],
+    "ambient_energy": 0.4590000000000001,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.12,
+    "contrast": 1.06,
+    "beams": 0.24,
+    "gain": {
+     "fire": 1.1,
+     "candle": 1.1,
+     "moon": 2.0,
+     "magic": 1.5
+    }
+   }
+  }
+ },
+ "instances": [
+  {"asset": "floor_round9", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "roof_round9", "lib": "architecture", "pos": [0, 4, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "wall_r9_window", "lib": "architecture", "pos": [0.0, 0, -4.5], "yaw": 0, "group": "structure", "light": "always"},
+  {"asset": "wall_r9_window", "lib": "architecture", "pos": [-2.25, 0, -3.897], "yaw": 30, "group": "structure", "light": "always"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-3.897, 0, -2.25], "yaw": 60, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-4.5, 0, -0.0], "yaw": 90, "group": "structure"},
+  {"asset": "wall_r9_window", "lib": "architecture", "pos": [-3.897, 0, 2.25], "yaw": 120, "group": "structure", "light": "always"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-2.25, 0, 3.897], "yaw": 150, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-0.0, 0, 4.5], "yaw": 180, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [2.25, 0, 3.897], "yaw": 210, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [3.897, 0, 2.25], "yaw": 240, "group": "structure"},
+  {"asset": "wall_r9_door", "lib": "architecture", "pos": [4.5, 0, 0.0], "yaw": 270, "group": "structure", "id": "INT_door_hall"},
+  {"asset": "door_passage", "lib": "architecture", "pos": [5.0, 0, 0.0], "yaw": 270, "group": "structure", "no_light": true},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [3.897, 0, -2.25], "yaw": 300, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [2.25, 0, -3.897], "yaw": 330, "group": "structure"},
+  {"asset": "rug_round", "lib": "architecture", "pos": [0.9, 0.003, 1.0], "yaw": 0.0, "scale": 1.12, "group": "structure"},
+  {"asset": "bed", "lib": "props", "pos": [-2.719, 0, -1.57], "yaw": 60, "group": "dressing", "id": "bed"},
+  {"asset": "nightstand", "lib": "props", "pos": [-3.948, 0, 0.138], "yaw": 92, "group": "dressing"},
+  {"asset": "candle_trio", "lib": "props", "pos": [-3.948, 0.68, 0.138], "yaw": 92, "scale": 1.2, "group": "dressing", "light": "base"},
+  {"asset": "chest", "lib": "props", "pos": [-3.18, 0, 1.987], "yaw": 110, "group": "dressing"},
+  {"asset": "candelabrum", "lib": "props", "pos": [-1.283, 0, -3.738], "yaw": 0, "group": "dressing", "light": "INT_light_bedroom_1", "no_light": true},
+  {"asset": "armillary", "lib": "props", "pos": [0.55, 0, -3.78], "yaw": 20, "scale": 0.95, "group": "dressing"},
+  {"asset": "desk", "lib": "props", "pos": [1.96, 0, -3.395], "yaw": 330, "scale": 1.12, "group": "dressing", "light": "base"},
+  {"asset": "chair", "lib": "props", "pos": [1.488, 0, -2.778], "yaw": 175, "group": "dressing"},
+  {"asset": "map_forest", "lib": "architecture", "pos": [2.24, 2.35, -3.88], "yaw": 330, "group": "structure"},
+  {"asset": "wardrobe", "lib": "props", "pos": [3.533, 0, -2.04], "yaw": 300, "group": "dressing"},
+  {"asset": "rifle_brackets", "lib": "architecture", "pos": [3.88, 3.15, -2.24], "yaw": 300, "scale": 1.25, "group": "structure"},
+  {"asset": "fireplace", "lib": "props", "pos": [3.036, 0, 1.897], "yaw": 238, "group": "dressing", "light": "base"},
+  {"asset": "armchair", "lib": "props", "pos": [1.69, 0, 2.894], "yaw": 280, "group": "dressing"},
+  {"asset": "wardrobe_narrow", "lib": "props", "pos": [-2.07, 0, 3.585], "yaw": 150, "group": "dressing"},
+  {"asset": "portrait_lady", "lib": "props", "pos": [-0.0, 2.3, 4.47], "yaw": 180, "group": "dressing"},
+  {"asset": "banner", "lib": "props", "pos": [1.123, 3.7, -4.192], "yaw": 345, "scale": 0.56, "group": "dressing"},
+  {"asset": "banner", "lib": "props", "pos": [-3.069, 3.7, -3.069], "yaw": 45, "scale": 0.56, "group": "dressing"},
+  {"asset": "candelabrum", "lib": "props", "pos": [1.95, 0, 3.5], "yaw": 200, "group": "dressing", "light": "INT_light_bedroom_2"},
+  {"asset": "chain_2", "lib": "architecture", "pos": [0, 6.55, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "chandelier", "lib": "props", "pos": [0.1, 5.55, 0.1], "yaw": 15, "scale": 1.12, "group": "dressing", "light": "base"},
+  {"asset": "crystal_cluster", "lib": "props", "pos": [3.286, 2.52, 1.818], "yaw": 20, "scale": 0.9, "group": "dressing", "light": "always"}
+ ]
+}

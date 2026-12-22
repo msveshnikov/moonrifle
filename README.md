@@ -17,8 +17,8 @@ A third-person dark-fantasy action game, a compact metroidvania made with Godot 
 
 </div>
 
-> **There is no playable build yet.** The world and the characters are modelled; levels and the game code
-> come next. What you read below is the design of stage 1, a single-player vertical slice.
+> **There is no playable build yet.** The world, the characters and the empty levels are done; loot, effects and the
+> game code come next. What you read below is the design of stage 1, a single-player vertical slice.
 
 ## The story
 
@@ -44,14 +44,16 @@ Planned for Windows, the browser and Android: mouse, gamepad, or touch with gyro
 
 ## The world so far
 
-Models from this repository, rendered in Blender and Godot, before the final layout and lighting.
+Models from this repository, rendered in Godot.
 
 | | |
 |---|---|
-| ![Castle gate](renders/previews/exterior/outside_gate.png) | ![Forest edge](renders/previews/exterior/outside_forest_edge.png) |
-| **The gate** | **The forest edge** |
-| ![Great hall](renders/previews/godot/mobile_hall2.jpg) | ![Library](renders/previews/godot/mobile_library.jpg) |
-| **Great hall**, test assembly in Godot | **Library**, test assembly in Godot |
+| ![Castle at night](renders/previews/levels/outside_exterior_night.jpg) | ![The bridge](renders/previews/levels/outside_bridge_night.jpg) |
+| **The castle** from the forest edge | **The bridge**, and the crimson mist far behind |
+| ![Great hall](renders/previews/levels/hall_from_gate_night.jpg) | ![Library](renders/previews/levels/library_concept_night.jpg) |
+| **Great hall** | **Library** |
+| ![Forge](renders/previews/levels/forge_concept_night.jpg) | ![Greenhouse](renders/previews/levels/greenhouse_concept_lit_room.jpg) |
+| **Forge** | **Greenhouse**, lit |
 | ![Cursed beasts](renders/previews/godot/mobile_pack_night.jpg) | ![The same beasts at dawn](renders/previews/godot/mobile_pack_dawn.jpg) |
 | **Cursed beasts** at night, in Godot | **The same beasts** at dawn |
 
@@ -72,7 +74,7 @@ Models from this repository, rendered in Blender and Godot, before the final lay
 - [x] Design document and concept art
 - [x] [Task 1](task1.md): castle kit, 65 props, moat, bridge and the first forest ring ([report](report_task1.md))
 - [x] [Task 2](task2.md): Selena, Felix and the cursed beasts ([report](report_task2.md))
-- [ ] [Task 3](task3.md): levels and lighting
+- [x] [Task 3](task3.md): six levels and their lighting ([report](report_task3.md))
 - [ ] [Task 4](task4.md): population, loot and effects
 - [ ] [Task 5](task5.md): the game itself, with builds for Windows, web and Android
 
@@ -95,6 +97,7 @@ problem is written down in [decisions.md](decisions.md) and [issues.md](issues.m
 ## Tools
 - Godot 4.8: `%USERPROFILE%\OneDrive\Рабочий стол\Godot_v4.8-stable_win64.exe` (export templates 4.8 installed)
 - Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` (headless, `-b --factory-startup -P`)
+- Linux: `godot` 4.8 and `blender` 5.0.1 from the PATH work too, under `xvfb-run -a` on a machine without a screen.
 - Tripo AI (Tripo MCP, personal Studio account): characters, furniture, props, trees. Task ids in
   `blender/tripo/tripo_jobs.json`, raw downloads in `blender/tripo/raw/`.
 - Concept art: ChatGPT in the Claude desktop built-in browser (or Gemini in AI Studio by hand), `concept/`.
@@ -138,6 +141,15 @@ python blender/scripts/creatures_sheet.py [folder] && python blender/scripts/cha
 ```
 Raw input: `blender/tripo/raw/{selena,felix,boar}_rigged.glb`, `rifle.glb`, `assets/characters/animals/*.glb`. Shared code: `lib_anim.py`
 (poses, IK, export), `lib_beast.py` (four-legged gaits, masks), `beast_clips.py` (attack, hurt, death).
+
+### Task 3: levels
+```
+python blender/scripts/build_levels.py [ids]                              # assets/levels/<id>_layout.json
+bash tools/level_check/run.sh [folder] [walk] [map] [shots [levels [preset [camera]]]]   # RENDERERS="mobile gl_compatibility"
+"$B" -b --factory-startup -P blender/scripts/build_level_blends.py -- --assets   # blender/levels/*.blend (--render: check pictures, slow)
+python blender/scripts/level_sheets.py <folder>                           # renders/previews/levels, assets/levels/outside_map.png
+```
+On Linux set `B=blender`.
 
 In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.

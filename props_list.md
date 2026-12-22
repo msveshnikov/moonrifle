@@ -191,6 +191,17 @@ Sizes, triangles, pivots, collisions and lights of every file are in the tables 
 | rifle_brackets | bedroom | 1.10 × 0.24 × 0.24 | 118 | MARK_rifle |
 | pedestal | hall | 1.50 × 1.50 × 1.10 | 40 | MARK_pedestal |
 | brazier | hall | 0.88 × 0.88 × 1.88 | 528 | INT_light_brazier, FLAME_brazier, LIGHT_D_brazier_0 |
+| wall_arch_wide_4x4 | hall | 4.00 × 0.69 × 4.00 | 540 | – |
+| wall_arch_wide_cellar_4x4 | forge | 4.00 × 0.69 × 4.00 | 540 | – |
+| vault_24x6 | hall | 24.34 × 6.34 × 4.31 | 1032 | – |
+| cellar_vault_8x4 | forge | 8.24 × 4.24 × 1.92 | 808 | – |
+| gallery_1 | hall | 1.13 × 2.06 × 2.90 | 476 | – |
+| gallery_end_2_left | hall | 2.26 × 2.06 × 2.90 | 1232 | – |
+| stairs_4x2_cellar | forge | 4.00 × 3.54 × 2.01 | 170 | MARK_stair_bottom, MARK_stair_top |
+| hall_landing | hall | 8.00 × 2.48 × 5.00 | 1808 | – |
+| spiral_landing | library | 1.76 × 2.05 × 1.44 | 767 | – |
+| hearth_ring | forge | 2.89 × 2.89 × 0.27 | 894 | – |
+| rune_seal | hall | 1.36 × 0.02 × 1.36 | 880 | ANIM_seal_rune, LIGHT_D_seal_0 |
 | castle_facade | outside | 85.00 × 44.10 × 67.20 | 33158 | LIGHT_S_facade_warm_0, LIGHT_S_gate_glow_0, LIGHT_S_observatory_0, MARK_banner_L, MARK_banner_R, MARK_gargoyle_L, MARK_gargoyle_R, MARK_torch_L, MARK_torch_R |
 | castle_gate | outside | 5.40 × 0.30 × 7.50 | 1092 | INT_gate, INT_gateleaf_L, INT_gateleaf_R, MARK_felix_gate, MARK_gate_in, MARK_gate_out |
 | bridge | outside | 8.20 × 25.30 × 11.20 | 3152 | MARK_lantern_L0, MARK_lantern_L1, MARK_lantern_L2, MARK_lantern_R0, MARK_lantern_R1, MARK_lantern_R2 |

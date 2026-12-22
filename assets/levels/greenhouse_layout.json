@@ -1,0 +1,327 @@
+{
+ "id": "greenhouse",
+ "title": "Greenhouse",
+ "format": 1,
+ "note": "Godot coordinates, metres. yaw = degrees around +Y, front = +Z at yaw 0.",
+ "rect": {"x": [-7.2, 7.2], "z": [-7.2, 7.2]},
+ "size": [14, 14, 11],
+ "kill_y": -4.0,
+ "music": "castle",
+ "light_range": 0.85,
+ "markers": [
+  {"name": "MARK_spawn_from_hall", "pos": [0, 0, 5.2], "yaw": 180},
+  {"name": "MARK_spawn", "pos": [0, 0, 5.2], "yaw": 180},
+  {"name": "MARK_felix_greenhouse", "pos": [1.6, 0, 1.4], "yaw": 200}
+ ],
+ "doors": [
+  {"name": "INT_door_hall", "target": "hall", "kind": "fade", "instance": "INT_door_hall", "pos": [0, 0, 7], "yaw": 180, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [0, 0, 5.9], "use_radius": 1.6}
+ ],
+ "stations": [
+  {"name": "INT_station_fireflower", "instance": "fireflower", "pos": [-2.79, 0, -1.972], "yaw": 200, "radius": 1.7, "stand": [-2.79, 0, -1.972], "stand_yaw": 200, "ammo": "fire", "fx": [-3.2, 1.1, -3.1]},
+  {"name": "INT_station_burstpod", "instance": "burstpod", "pos": [3.662, 0, -1.617], "yaw": 145, "radius": 1.7, "stand": [3.662, 0, -1.617], "stand_yaw": 145, "ammo": "burst", "fx": [4.35, 1.2, -2.6]}
+ ],
+ "lights": [
+  {"name": "INT_light_greenhouse_1", "pos": [-4.3, 1.2, 1.0], "yaw": 90, "title": "lantern over the workbench", "instances": 3},
+  {"name": "INT_light_greenhouse_2", "pos": [4.9, 1.2, 0.6], "yaw": 270, "title": "candelabrum", "instances": 2},
+  {"name": "INT_light_greenhouse_3", "pos": [-0.8, 1.0, -5.0], "yaw": 0, "title": "brazier", "instances": 2}
+ ],
+ "areas": [],
+ "colliders": [
+  {"name": "dome", "min": [-7, 10.5, -7], "max": [7, 10.8, 7]}
+ ],
+ "fx": [],
+ "cameras": [
+  {"name": "concept", "concept": "greenhouse", "pos": [-0.6, 2.0, 5.7], "target": [-0.35, 2.35, -3.0], "fov": 88},
+  {"name": "back", "concept": null, "pos": [2.4, 2.3, -5.4], "target": [-1.6, 1.4, 2.5], "fov": 78}
+ ],
+ "lighting": {
+  "default": "dark_room",
+  "presets": {
+   "night": {
+    "lit": [
+     "INT_light_greenhouse_1"
+    ],
+    "background": "sky",
+    "ambient": [
+     0.36,
+     0.46,
+     0.74
+    ],
+    "ambient_energy": 0.58,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "beams": 0.3,
+    "gain": {
+     "fire": 2.0,
+     "candle": 2.3,
+     "moon": 0.55,
+     "magic": 2.2
+    },
+    "sky": {
+     "top": [
+      0.006,
+      0.014,
+      0.055
+     ],
+     "horizon": [
+      0.01,
+      0.02,
+      0.075
+     ],
+     "haze": [
+      0.016,
+      0.014,
+      0.046
+     ],
+     "moon_dir": [
+      0.3,
+      0.235,
+      -0.92
+     ],
+     "moon_size": 0.062,
+     "clouds": 0.35,
+     "stars": 0.5,
+     "moon_color": [
+      0.42,
+      0.47,
+      0.58
+     ]
+    },
+    "sun": {
+     "dir": [
+      0.17,
+      0.47,
+      -0.87
+     ],
+     "color": [
+      0.55,
+      0.68,
+      1.0
+     ],
+     "energy": 0.55,
+     "shadow": true
+    }
+   },
+   "dark_room": {
+    "lit": "none",
+    "background": "sky",
+    "ambient": [
+     0.26,
+     0.36,
+     0.74
+    ],
+    "ambient_energy": 0.5,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 0.92,
+    "contrast": 1.06,
+    "beams": 0.34,
+    "gain": {
+     "fire": 2.0,
+     "candle": 2.3,
+     "moon": 0.6875,
+     "magic": 2.2
+    },
+    "sky": {
+     "top": [
+      0.006,
+      0.014,
+      0.055
+     ],
+     "horizon": [
+      0.01,
+      0.02,
+      0.075
+     ],
+     "haze": [
+      0.016,
+      0.014,
+      0.046
+     ],
+     "moon_dir": [
+      0.3,
+      0.235,
+      -0.92
+     ],
+     "moon_size": 0.062,
+     "clouds": 0.35,
+     "stars": 0.5,
+     "moon_color": [
+      0.42,
+      0.47,
+      0.58
+     ]
+    },
+    "sun": {
+     "dir": [
+      0.17,
+      0.47,
+      -0.87
+     ],
+     "color": [
+      0.55,
+      0.68,
+      1.0
+     ],
+     "energy": 0.55,
+     "shadow": true
+    }
+   },
+   "lit_room": {
+    "lit": "all",
+    "background": "sky",
+    "ambient": [
+     0.55,
+     0.5,
+     0.55
+    ],
+    "ambient_energy": 0.783,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.12,
+    "contrast": 1.06,
+    "beams": 0.24,
+    "gain": {
+     "fire": 2.0,
+     "candle": 2.3,
+     "moon": 0.55,
+     "magic": 2.2
+    },
+    "sky": {
+     "top": [
+      0.006,
+      0.014,
+      0.055
+     ],
+     "horizon": [
+      0.01,
+      0.02,
+      0.075
+     ],
+     "haze": [
+      0.016,
+      0.014,
+      0.046
+     ],
+     "moon_dir": [
+      0.3,
+      0.235,
+      -0.92
+     ],
+     "moon_size": 0.062,
+     "clouds": 0.35,
+     "stars": 0.5,
+     "moon_color": [
+      0.42,
+      0.47,
+      0.58
+     ]
+    },
+    "sun": {
+     "dir": [
+      0.17,
+      0.47,
+      -0.87
+     ],
+     "color": [
+      0.55,
+      0.68,
+      1.0
+     ],
+     "energy": 0.55,
+     "shadow": true
+    }
+   }
+  }
+ },
+ "instances": [
+  {"asset": "floor_round14", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "greenhouse_shell", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "light": "always"},
+  {"asset": "door_leaf", "lib": "props", "pos": [0, 0.02, 6.98], "yaw": 180, "group": "dressing", "id": "INT_door_hall"},
+  {"asset": "rug_round", "lib": "architecture", "pos": [-0.3, 0.003, 2.9], "yaw": 0.0, "scale": 1.15, "group": "structure"},
+  {"asset": "fountain", "lib": "props", "pos": [1.0, 0, -1.7], "yaw": 0, "scale": 1.15, "group": "dressing"},
+  {"asset": "workbench", "lib": "props", "pos": [-5.55, 0, 1.3], "yaw": 100, "scale": 1.05, "group": "dressing"},
+  {"asset": "table", "lib": "props", "pos": [-5.3, 0, -0.75], "yaw": 82, "group": "dressing"},
+  {"asset": "clay_pots", "lib": "props", "pos": [-5.35, 0.82, -0.5], "yaw": 82, "scale": 0.8, "group": "dressing"},
+  {"asset": "candle_trio", "lib": "props", "pos": [-5.0, 0.82, -1.2], "yaw": 82, "group": "dressing", "light": "INT_light_greenhouse_1", "no_light": true},
+  {"asset": "lantern_hanging", "lib": "props", "pos": [-4.2, 4.3, 0.4], "yaw": 10, "scale": 1.5, "group": "dressing", "light": "INT_light_greenhouse_1"},
+  {"asset": "chain_2", "lib": "architecture", "pos": [-4.2, 6.3, 0.4], "yaw": 0.0, "group": "structure"},
+  {"asset": "candelabrum", "lib": "props", "pos": [-4.55, 0, -2.0], "yaw": 70, "group": "dressing", "light": "INT_light_greenhouse_1"},
+  {"asset": "chest", "lib": "props", "pos": [-4.6, 0, 3.7], "yaw": 125, "group": "dressing"},
+  {"asset": "barrel", "lib": "props", "pos": [-5.6, 0, 2.95], "yaw": 0, "scale": 0.85, "group": "dressing"},
+  {"asset": "fire_plant", "lib": "props", "pos": [-3.2, 0, -3.1], "yaw": 45, "scale": 1.35, "group": "dressing", "light": "always", "id": "fireflower"},
+  {"asset": "fire_plant", "lib": "props", "pos": [-4.6, 0, -3.5], "yaw": 10, "group": "dressing", "light": "always", "no_light": true},
+  {"asset": "fire_plant", "lib": "props", "pos": [-2.5, 0, -4.7], "yaw": 80, "scale": 0.9, "group": "dressing", "light": "always", "no_light": true},
+  {"asset": "burst_pod", "lib": "props", "pos": [4.35, 0, -2.6], "yaw": 300, "scale": 1.4, "group": "dressing", "light": "always", "id": "burstpod"},
+  {"asset": "burst_pod", "lib": "props", "pos": [5.3, 0, -1.3], "yaw": 270, "group": "dressing", "light": "always", "no_light": true},
+  {"asset": "burst_pod", "lib": "props", "pos": [3.5, 0, -4.3], "yaw": 340, "scale": 1.05, "group": "dressing", "light": "always", "no_light": true},
+  {"asset": "candelabrum", "lib": "props", "pos": [5.5, 0, 0.45], "yaw": 270, "group": "dressing", "light": "INT_light_greenhouse_2"},
+  {"asset": "lantern_hanging", "lib": "props", "pos": [4.0, 4.3, 2.0], "yaw": 0, "scale": 1.3, "group": "dressing", "light": "INT_light_greenhouse_2"},
+  {"asset": "chain_2", "lib": "architecture", "pos": [4.0, 6.3, 2.0], "yaw": 0.0, "group": "structure"},
+  {"asset": "brazier", "lib": "architecture", "pos": [-0.8, 0, -5.3], "yaw": 0.0, "group": "structure", "light": "INT_light_greenhouse_3"},
+  {"asset": "lantern_hanging", "lib": "props", "pos": [0.2, 6.6, -4.2], "yaw": 0, "scale": 1.3, "group": "dressing", "light": "INT_light_greenhouse_3", "no_light": true},
+  {"asset": "planter_box", "lib": "props", "pos": [5.209, 0, -2.77], "yaw": 298, "group": "dressing"},
+  {"asset": "planter_box", "lib": "props", "pos": [-2.84, 0, -5.342], "yaw": 28, "scale": 1.05, "group": "dressing"},
+  {"asset": "planter_box", "lib": "props", "pos": [2.44, 0, -5.481], "yaw": 336, "group": "dressing"},
+  {"asset": "planter_box", "lib": "props", "pos": [4.492, 0, 3.509], "yaw": 232, "group": "dressing"},
+  {"asset": "planter_box", "lib": "props", "pos": [-3.728, 0, 4.443], "yaw": 140, "scale": 0.95, "group": "dressing"},
+  {"asset": "planter_box", "lib": "props", "pos": [-5.386, 0, -2.864], "yaw": 62, "scale": 0.9, "group": "dressing"},
+  {"asset": "fern_red", "lib": "props", "pos": [4.533, 0, -4.082], "yaw": 336, "scale": 1.3, "group": "plants"},
+  {"asset": "bush", "lib": "props", "pos": [5.409, 0, -1.449], "yaw": 165, "scale": 0.8, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [5.843, 0, 0.821], "yaw": 326, "scale": 1.5, "group": "plants"},
+  {"asset": "clay_pots", "lib": "props", "pos": [5.041, 0, 1.638], "yaw": 36, "scale": 1.1, "group": "plants"},
+  {"asset": "bush", "lib": "props", "pos": [5.386, 0, 2.864], "yaw": 106, "scale": 0.9, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [3.37, 0, 4.472], "yaw": 281, "scale": 1.4, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [-1.847, 0, -5.074], "yaw": 220, "scale": 1.2, "group": "plants"},
+  {"asset": "bush", "lib": "props", "pos": [1.289, 0, -6.065], "yaw": 84, "scale": 0.8, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [3.174, 0, -4.369], "yaw": 252, "scale": 1.3, "group": "plants"},
+  {"asset": "bush", "lib": "props", "pos": [-4.607, 0, -4.149], "yaw": 24, "scale": 0.75, "group": "plants"},
+  {"asset": "fern_red", "lib": "props", "pos": [-4.533, 0, 4.082], "yaw": 156, "scale": 1.2, "group": "plants"},
+  {"asset": "clay_pots", "lib": "props", "pos": [-2.77, 0, 5.209], "yaw": 16, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [-5.749, 0, 2.323], "yaw": 296, "scale": 1.2, "group": "plants"},
+  {"asset": "fern_red", "lib": "props", "pos": [2.536, 0, 5.438], "yaw": 5, "scale": 1.1, "group": "plants"},
+  {"asset": "fern_red", "lib": "props", "pos": [4.682, 0, -0.41], "yaw": 235, "scale": 0.9, "group": "plants"},
+  {"asset": "fern", "lib": "props", "pos": [-3.078, 0, -3.94], "yaw": 94, "group": "plants"},
+  {"asset": "clay_pots", "lib": "props", "pos": [2.7, 0, -3.217], "yaw": 280, "scale": 0.9, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [1.807, 4.25, -6.742], "yaw": 345, "scale": 1.15, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [4.936, 4.25, -4.936], "yaw": 315, "scale": 0.95, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [3.42, 4.3, -5.924], "yaw": 330, "scale": 0.62, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [6.742, 4.25, -1.807], "yaw": 285, "scale": 1.3, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [6.742, 4.25, 1.807], "yaw": 255, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [6.84, 4.3, -0.0], "yaw": 270, "scale": 0.62, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [4.936, 4.25, 4.936], "yaw": 225, "scale": 1.15, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-4.936, 4.25, 4.936], "yaw": 135, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-3.42, 4.3, 5.924], "yaw": 150, "scale": 0.62, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-6.742, 4.25, 1.807], "yaw": 105, "scale": 1.15, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-6.742, 4.25, -1.807], "yaw": 75, "scale": 0.95, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-6.84, 4.3, 0.0], "yaw": 90, "scale": 0.62, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-4.936, 4.25, -4.936], "yaw": 45, "scale": 1.3, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-1.807, 4.25, -6.742], "yaw": 15, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-3.42, 4.3, -5.924], "yaw": 30, "scale": 0.62, "group": "plants"},
+  {"asset": "tree_pine_low", "lib": "props", "pos": [-20.284, -8.5, -5.435], "yaw": 135, "group": "backdrop"},
+  {"asset": "tree_fir_low", "lib": "props", "pos": [-18.385, -8.5, -15.427], "yaw": 210, "scale": 1.15, "group": "backdrop"},
+  {"asset": "tree_fir_low", "lib": "props", "pos": [-9.74, -8.5, -24.107], "yaw": 294, "group": "backdrop"},
+  {"asset": "tree_pine_low", "lib": "props", "pos": [11.737, -8.5, -22.074], "yaw": 84, "scale": 1.1, "group": "backdrop"},
+  {"asset": "tree_fir_low", "lib": "props", "pos": [18.021, -8.5, -12.619], "yaw": 165, "group": "backdrop"},
+  {"asset": "tree_fir_low", "lib": "props", "pos": [23.766, -8.5, -3.34], "yaw": 246, "scale": 1.2, "group": "backdrop"},
+  {"asset": "tree_pine_low", "lib": "props", "pos": [19.734, -8.5, 7.182], "yaw": 330, "group": "backdrop"},
+  {"asset": "tree_fir_low", "lib": "props", "pos": [-22.216, -8.5, 5.953], "yaw": 45, "scale": 1.1, "group": "backdrop"}
+ ]
+}
