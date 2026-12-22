@@ -79,7 +79,35 @@ charges on the anvil, then break the seals of the greenhouse and the library.
 
 </details>
 
+## Coming next: Leo and a second player
+
+> In development. None of this is in version 0.2 yet.
+
+<div align="center">
+
+![Leo and his sword](concept/characters/leo.jpg)
+
+<sub>Leo and his moon sword, the source models before rigging</sub>
+
+</div>
+
+**Leo** is Selena's brother. She shoots from afar, he fights up close: a three-hit combo, a heavy blow, a parry that
+opens the weak spot of a beast, and a dodge.
+
+- 🤝 **Two heroes, nobody else.** If somebody is playing alone when you start, the game asks whether you want to join
+  them as Leo. Say no, and you play your own game as Selena. For a friend there is a link or a code.
+- 🛡️ **Harder together.** More beasts, tougher beasts, and some with a shell over the weak spot: Leo breaks it, Selena
+  takes the shot.
+- 🧪 **Potions** to drink or to throw to your partner, and a hand to help them up when they fall.
+- 🌲 **Three more rings:** the Thicket, the Swamp and the Heart of the forest, each with new beasts and a boss.
+- 🗝️ **More castle:** observatory, armory, potion room, family gallery, and one locked door on the top floor.
+
+The goal is a complete game of two to three hours that can still be finished alone. The full plan is
+[in Russian](Moonrifle%20—%20stage%202.md) and contains spoilers.
+
 ## Progress
+
+**Stage 1: the first ring, released as 0.2**
 
 - [x] Design document and concept art
 - [x] [Task 1](task1.md): castle kit, 65 props, moat, bridge and the first forest ring ([report](report_task1.md))
@@ -87,6 +115,14 @@ charges on the anvil, then break the seals of the greenhouse and the library.
 - [x] [Task 3](task3.md): six levels and their lighting ([report](report_task3.md))
 - [x] [Task 4](task4.md): population, loot and effects ([report](report_task4.md))
 - [x] [Task 5](task5.md): the game itself, with builds for Windows, web and Android ([report](report_task5.md))
+
+**Stage 2: two heroes and the whole forest**
+
+- [ ] [Task 6](task6.md): Leo and sword fighting (in progress)
+- [ ] [Task 7](task7.md): playing together, potions, release 0.3
+- [ ] [Task 8](task8.md): new beasts, bosses and props
+- [ ] [Task 9](task9.md): rings 2 to 4 and the new rooms
+- [ ] [Task 10](task10.md): story, balance, release 1.0
 
 ## How it is made
 
