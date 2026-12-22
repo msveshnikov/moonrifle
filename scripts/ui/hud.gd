@@ -1,0 +1,407 @@
+class_name Hud
+extends CanvasLayer
+## Everything over the picture during play: health, charges, crosshair, prompt, messages, Felix, fades.
+
+var world: Node3D
+var root: Control
+var _bar: Bar
+var _ammo: HBoxContainer
+var _cross: Crosshair
+var _prompt: PanelContainer
+var _prompt_text: Label
+var _prompt_key: Label
+var _prompt_cost: HBoxContainer
+var _toasts: VBoxContainer
+var _goal: Label
+var _ring: Label
+var _speech: UiKit.Frame
+var _speech_text: Label
+var _speech_t := 0.0
+var _banner: Label
+var _big: VBoxContainer
+var _vignette: ColorRect
+var _fade: ColorRect
+var _flash: ColorRect
+var _load: Control
+var _load_bar: ProgressBar
+var _load_text: Label
+var _hurt := 0.0
+var _use_id := ""
+var _death := 0.0
+
+
+func _ready() -> void:
+	layer = 5
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root = Control.new()
+	root.theme = UiKit.theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_vignette = _rect(Color.WHITE)
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = "shader_type canvas_item; uniform vec4 tint : source_color = vec4(0.5,0.02,0.05,1.0); uniform float power = 0.0; void fragment(){ float d = length((UV - 0.5) * vec2(1.25, 1.15)); COLOR = vec4(tint.rgb, smoothstep(0.32, 0.78, d) * power); }"
+	_vignette.material = m
+	_cross = Crosshair.new()
+	_cross.set_anchors_preset(Control.PRESET_CENTER)
+	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_cross)
+	_corner()
+	_middle()
+	_fade = _rect(Color(0.01, 0.01, 0.025, 0.0))
+	_flash = _rect(Color(1, 0.9, 0.7, 0.0))
+	_big = VBoxContainer.new()
+	_big.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_big.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_big.offset_top = 150
+	_big.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_big.modulate.a = 0.0
+	root.add_child(_big)
+	_loading_screen()
+	Game.changed.connect(_refresh)
+	Game.toast.connect(toast)
+	_refresh()
+
+
+func _rect(c: Color) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = c
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(r)
+	return r
+
+
+func _corner() -> void:
+	var left := VBoxContainer.new()
+	left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	left.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	left.offset_left = 28
+	left.offset_bottom = -24
+	left.offset_top = -24
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_theme_constant_override("separation", 10)
+	left.name = "Corner"
+	root.add_child(left)
+	_ammo = HBoxContainer.new()
+	_ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ammo.add_theme_constant_override("separation", 16)
+	left.add_child(_ammo)
+	_bar = Bar.new()
+	_bar.custom_minimum_size = Vector2(270, 18)
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(_bar)
+	var top := VBoxContainer.new()
+	top.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	top.offset_left = 28
+	top.offset_top = 22
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top)
+	_ring = UiKit.shadowed(UiKit.label("", 19, UiKit.GOLD, "bold"))
+	_goal = UiKit.shadowed(UiKit.label("", 18, UiKit.TEXT))
+	top.add_child(_goal)
+	top.add_child(_ring)
+
+
+func _middle() -> void:
+	_banner = UiKit.shadowed(UiKit.label("", 34, UiKit.GOLD, "title"))
+	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner.offset_top = 74
+	_banner.modulate.a = 0.0
+	root.add_child(_banner)
+	_toasts = VBoxContainer.new()
+	_toasts.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_toasts.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_toasts.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_toasts.offset_right = -28
+	_toasts.offset_top = -120
+	_toasts.offset_bottom = -120
+	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toasts.alignment = BoxContainer.ALIGNMENT_END
+	root.add_child(_toasts)
+	var low := VBoxContainer.new()
+	low.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	low.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	low.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	low.offset_bottom = -34
+	low.offset_top = -34
+	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	low.add_theme_constant_override("separation", 14)
+	root.add_child(low)
+	_prompt = PanelContainer.new()
+	_prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_prompt.add_theme_stylebox_override("panel", UiKit.box(Color(0.04, 0.04, 0.09, 0.82), Color(UiKit.BRASS, 0.8), 1, 14))
+	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt.add_child(h)
+	_prompt_key = UiKit.label("E", 19, UiKit.NIGHT, "bold")
+	_prompt_key.add_theme_stylebox_override("normal", UiKit.box(UiKit.GOLD, UiKit.GOLD, 0, 9, 4))
+	h.add_child(_prompt_key)
+	_prompt_text = UiKit.label("", 21)
+	h.add_child(_prompt_text)
+	_prompt_cost = HBoxContainer.new()
+	_prompt_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(_prompt_cost)
+	_prompt.anchor_left = 0.59                   # beside her, not over her
+	_prompt.anchor_right = 0.59
+	_prompt.anchor_top = 0.6
+	_prompt.anchor_bottom = 0.6
+	root.add_child(_prompt)
+	_speech = UiKit.Frame.new(18)
+	_speech.alpha = 0.86
+	_speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_speech.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_speech.add_child(v)
+	v.add_child(UiKit.label(Tx.t("felix"), 17, UiKit.GOLD, "title"))
+	_speech_text = UiKit.label("", 22)
+	_speech_text.custom_minimum_size = Vector2(470 if Game.touch else 560, 0)
+	_speech_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_speech_text)
+	low.add_child(_speech)
+	_speech.visible = false
+
+
+func _loading_screen() -> void:
+	_load = ColorRect.new()
+	_load.color = UiKit.NIGHT
+	_load.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_load)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER)
+	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	v.add_theme_constant_override("separation", 18)
+	_load.add_child(v)
+	_load_text = UiKit.label("", 30, UiKit.GOLD, "title")
+	_load_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_load_text)
+	_load_bar = ProgressBar.new()
+	_load_bar.custom_minimum_size = Vector2(420, 10)
+	_load_bar.max_value = 1.0
+	_load_bar.show_percentage = false
+	_load_bar.add_theme_stylebox_override("background", UiKit.box(Color(0.1, 0.1, 0.18), UiKit.BRASS, 1, 0))
+	_load_bar.add_theme_stylebox_override("fill", UiKit.box(UiKit.MOON, UiKit.MOON, 0, 0))
+	v.add_child(_load_bar)
+	_load.visible = false
+
+
+# ------------------------------------------------------------------ state
+func _refresh() -> void:
+	if not is_inside_tree():
+		return
+	for c in _ammo.get_children():
+		_ammo.remove_child(c)
+		c.queue_free()
+	for a in Game.AMMO:
+		if not Game.ammo_known(a):
+			continue
+		var on: bool = a == Game.s.ammo
+		var h := HBoxContainer.new()
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_theme_constant_override("separation", 6)
+		h.add_child(UiKit.icon(a, 50 if on else 32))
+		var n := Game.count(a)
+		h.add_child(UiKit.shadowed(UiKit.label(str(n), 32 if on else 19, (UiKit.TEXT if n > 0 else UiKit.BAD) if on else UiKit.DIM, "bold")))
+		h.modulate.a = 1.0 if on else 0.75
+		_ammo.add_child(h)
+	_use_id = ""
+	if world:
+		_goal.text = world.objective()
+		var ring: bool = world.level_id == "outside" and not Game.s.ring1
+		_ring.visible = ring
+		if ring:
+			_ring.text = "%s: %d/12%s" % [Tx.t("ring"), mini(int(Game.s.kills), 12), "" if Game.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")]
+
+
+func _process(dt: float) -> void:
+	var h: Hero = world.hero
+	if not h or not is_instance_valid(h) or not visible:
+		return
+	var rdt := dt / maxf(Engine.time_scale, 0.01)
+	_bar.value = move_toward(_bar.value, h.health / h.max_health, rdt * 1.2)
+	_bar.shove = 1.0 - h.shove_t / Hero.SHOVE_COOLDOWN
+	_bar.visible = world.level_id == "outside" or h.health < h.max_health
+	_ammo.visible = world.level_id == "outside" or world.level_id == "forge"
+	_bar.queue_redraw()
+	_cross.hero = h
+	_cross.visible = h.aim_blend > 0.3 and h.alive and not world.menus.is_open()
+	_cross.step(rdt)
+	_hurt = move_toward(_hurt, 0.0, rdt * 1.2)
+	var low := clampf(1.0 - h.health / 45.0, 0.0, 1.0) * (0.55 + 0.2 * sin(Time.get_ticks_msec() * 0.006))
+	(_vignette.material as ShaderMaterial).set_shader_parameter("power", maxf(maxf(_hurt, low), _death))
+	_speech_t -= rdt
+	_speech.visible = _speech_t > 0.0 and not world.menus.is_open()
+	_use(world.use)
+
+
+func _use(u: Dictionary) -> void:
+	_prompt.visible = not u.is_empty() and not world.menus.is_open()
+	if u.is_empty():
+		return
+	var id := "%s|%s|%s|%s" % [u.kind, u.data.name, u.text, Game.last_device]
+	if id == _use_id:
+		return
+	_use_id = id
+	_prompt_text.text = u.text
+	_prompt_text.add_theme_color_override("font_color", UiKit.TEXT if u.ok else UiKit.DIM)
+	_prompt_key.visible = not Game.touch
+	_prompt_key.text = Game.key_label("interact")
+	for c in _prompt_cost.get_children():
+		c.queue_free()
+	if u.has("cost"):
+		_prompt_cost.add_child(UiKit.cost_row(u.cost))
+	_prompt.reset_size()
+
+
+# ------------------------------------------------------------------ messages
+func toast(text: String, color := UiKit.TEXT) -> void:
+	_push(UiKit.shadowed(UiKit.label(text, 21, color, "bold")))
+
+
+func item_toast(item: String, n: int) -> void:
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.size_flags_horizontal = Control.SIZE_SHRINK_END
+	h.add_child(UiKit.icon(item, 40))
+	h.add_child(UiKit.shadowed(UiKit.label("%s  +%d" % [Game.item_name(item), n], 21, Game.item_color(item).lerp(Color.WHITE, 0.45), "bold")))
+	_push(h)
+
+
+func _push(c: Control) -> void:
+	c.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_toasts.add_child(c)
+	while _toasts.get_child_count() > 6:
+		var o := _toasts.get_child(0)
+		_toasts.remove_child(o)
+		o.queue_free()
+	c.modulate.a = 0.0
+	var tw := c.create_tween().set_ignore_time_scale(true)
+	tw.tween_property(c, "modulate:a", 1.0, 0.15)
+	tw.tween_interval(2.6)
+	tw.tween_property(c, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(c.queue_free)
+
+
+func felix_says(text: String, seconds: float) -> void:
+	_speech_text.text = "«%s»" % text if Game.lang() == "ru" else "“%s”" % text
+	_speech_t = seconds
+	_speech.reset_size()
+
+
+func banner(text: String, seconds: float) -> void:
+	_banner.text = text
+	_banner.reset_size()
+	var tw := create_tween()
+	tw.tween_property(_banner, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(seconds)
+	tw.tween_property(_banner, "modulate:a", 0.0, 0.8)
+
+
+func big_title(title: String, text: String) -> void:
+	for c in _big.get_children():
+		_big.remove_child(c)
+		c.queue_free()
+	var a := UiKit.shadowed(UiKit.label(title, 62, UiKit.GOLD, "title"))
+	var b := UiKit.shadowed(UiKit.label(text, 23, UiKit.TEXT))
+	for l: Label in [a, b]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_big.add_child(l)
+	_big.reset_size()
+	var tw := create_tween()
+	tw.tween_property(_big, "modulate:a", 1.0, 0.7)
+	tw.tween_interval(4.5)
+	tw.tween_property(_big, "modulate:a", 0.0, 1.2)
+
+
+func hurt(amount: float) -> void:
+	_hurt = clampf(0.45 + amount * 0.012, 0.0, 0.95)
+
+
+func hit_marker(weak: bool) -> void:
+	_cross.hit = 1.0
+	_cross.hit_weak = weak
+
+
+func death() -> void:
+	create_tween().tween_property(self, "_death", 1.0, 1.5)
+
+
+func death_over() -> void:
+	_death = 0.0
+	_hurt = 0.0
+
+
+func fade(to: float, seconds: float) -> void:
+	var tw := create_tween().set_ignore_time_scale(true)
+	tw.tween_property(_fade, "color:a", to, seconds)
+	await tw.finished
+
+
+func flash_to(c: Color, seconds: float) -> void:
+	_flash.color = Color(c, 0.0)
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 1.0, seconds)
+	await tw.finished
+
+
+func flash_from(seconds: float) -> void:
+	create_tween().tween_property(_flash, "color:a", 0.0, seconds)
+
+
+func loading(on: bool, part := 0.0, text := "") -> void:
+	_load.visible = on
+	_load_bar.value = part
+	if text != "":
+		_load_text.text = text
+
+
+# ------------------------------------------------------------------ drawn parts
+class Bar extends Control:
+	var value := 1.0
+	var shove := 1.0
+	func _draw() -> void:
+		var r := Rect2(0, 0, size.x, 14)
+		draw_rect(r.grow(2), Color(0.02, 0.02, 0.05, 0.8))
+		var c := Color(0.78, 0.16, 0.2).lerp(Color(0.86, 0.3, 0.28), value)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * value, r.size.y)), c)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * value, 5)), Color(1, 1, 1, 0.16))
+		draw_rect(r.grow(2), UiKit.BRASS, false, 1.5)
+		draw_rect(Rect2(0, 19, size.x * clampf(shove, 0, 1), 3), Color(UiKit.MOON, 0.9 if shove >= 1.0 else 0.5))
+
+
+class Crosshair extends Control:
+	var hero: Hero
+	var hit := 0.0
+	var hit_weak := false
+	var _on := 0.0
+	func step(dt: float) -> void:
+		hit = move_toward(hit, 0.0, dt * 2.2)
+		_on = move_toward(_on, 1.0 if hero and hero.target else 0.0, dt * 9.0)
+		queue_redraw()
+	func _draw() -> void:
+		if not hero:
+			return
+		var a := clampf((hero.aim_blend - 0.3) / 0.5, 0.0, 1.0)
+		var c := Color(0.88, 0.93, 1.0, a).lerp(Color(1.0, 0.25, 0.2, a), _on)
+		var r := lerpf(17.0, 12.0, _on) + (1.0 - a) * 24.0 + hero.shot_t * 14.0
+		draw_arc(Vector2.ZERO, r, 0, TAU, 40, Color(0, 0, 0, 0.45 * a), 3.5, true)
+		draw_arc(Vector2.ZERO, r, 0, TAU, 40, c, 1.6, true)
+		draw_circle(Vector2.ZERO, 3.0, Color(0, 0, 0, 0.45 * a))
+		draw_circle(Vector2.ZERO, 1.9, c)
+		for k in 4:
+			var d := Vector2.RIGHT.rotated(k * PI / 2.0)
+			draw_line(d * (r + 3), d * (r + 9), c, 1.6, true)
+		if hero.shot_t > 0.0:
+			draw_arc(Vector2.ZERO, r + 13, -PI / 2, -PI / 2 + TAU * (1.0 - hero.shot_t / Hero.SHOT_COOLDOWN), 32, Color(c, 0.5 * a), 2.0, true)
+		if hit > 0.0:
+			var h := Color(1.0, 0.8, 0.4, hit) if hit_weak else Color(1, 1, 1, hit * 0.8)
+			var o := 10.0 + (1.0 - hit) * (26.0 if hit_weak else 8.0)
+			for k in 4:
+				var d := Vector2.RIGHT.rotated(PI / 4 + k * PI / 2.0)
+				draw_line(d * o, d * (o + (14.0 if hit_weak else 8.0)), h, 3.0, true)

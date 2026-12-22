@@ -1,0 +1,349 @@
+{
+ "intro": [
+  {
+   "id": "intro_1",
+   "ru": "Проснулась. Луна на месте, лес на месте, еды нет. Ружьё — у тебя за спиной, ворота — внизу.",
+   "en": "You're up. The moon is there, the forest is there, the food is not. The rifle is on your back, the gate is downstairs."
+  }
+ ],
+ "again": [
+  {
+   "id": "again_1",
+   "ru": "Опять?",
+   "en": "Again?"
+  },
+  {
+   "id": "again_2",
+   "ru": "Опять? Я только пригрел это одеяло.",
+   "en": "Again? I had just warmed that blanket."
+  },
+  {
+   "id": "again_3",
+   "ru": "С возвращением. Стрелять надо было в то, что светится.",
+   "en": "Welcome back. You were supposed to shoot the glowing part."
+  },
+  {
+   "id": "again_4",
+   "ru": "Девять жизней — это у меня. А у тебя, похоже, абонемент.",
+   "en": "Nine lives are my thing. You seem to have a subscription."
+  },
+  {
+   "id": "again_5",
+   "ru": "Нет, я не волновался. Я просто сидел у двери и смотрел в темноту.",
+   "en": "No, I wasn't worried. I just sat by the door and stared into the dark."
+  }
+ ],
+ "again_cache": [
+  {
+   "id": "again_cache_1",
+   "ru": "Твои трофеи остались там, где ты упала. Светятся. Красиво, но не дома.",
+   "en": "Your trophies are where you fell. Glowing. Pretty, but not at home."
+  }
+ ],
+ "gate_leave": [
+  {
+   "id": "gate_leave_1",
+   "ru": "Иди-иди. Я посторожу мост. Лёжа.",
+   "en": "Go on. I'll guard the bridge. Lying down."
+  },
+  {
+   "id": "gate_leave_2",
+   "ru": "Если встретишь мышь — она моя.",
+   "en": "If you meet a mouse, it's mine."
+  },
+  {
+   "id": "gate_leave_3",
+   "ru": "Стреляй один раз. Два раза стреляют те, кто промазал.",
+   "en": "Shoot once. Shooting twice is for people who missed."
+  },
+  {
+   "id": "gate_leave_4",
+   "ru": "Дальше моста я не хожу. Из принципа. И из-за волков.",
+   "en": "I don't go past the bridge. On principle. And because of the wolves."
+  },
+  {
+   "id": "gate_leave_5",
+   "ru": "Ночь тихая. Мне это не нравится. Впрочем, мне мало что нравится.",
+   "en": "Quiet night. I don't like it. Then again, I don't like much."
+  }
+ ],
+ "gate_back": [
+  {
+   "id": "gate_back_1",
+   "ru": "Вернулась. И даже целиком.",
+   "en": "You're back. In one piece, even."
+  },
+  {
+   "id": "gate_back_2",
+   "ru": "От тебя пахнет волком. Не обнимай меня.",
+   "en": "You smell of wolf. Do not hug me."
+  },
+  {
+   "id": "gate_back_3",
+   "ru": "Я считал секунды. Потом надоело, и я уснул.",
+   "en": "I was counting the seconds. Then I got bored and fell asleep."
+  },
+  {
+   "id": "gate_back_4",
+   "ru": "Полный мешок клыков. А рыбы, конечно, нет.",
+   "en": "A bag full of fangs. And no fish, naturally."
+  }
+ ],
+ "gate_empty": [
+  {
+   "id": "gate_empty_1",
+   "ru": "Пустые руки. Зато какой был вид, когда ты уходила.",
+   "en": "Empty hands. But you looked so good leaving."
+  },
+  {
+   "id": "gate_empty_2",
+   "ru": "Ничего не принесла? Прогулка — это тоже полезно.",
+   "en": "Nothing? Well, a walk is healthy too."
+  }
+ ],
+ "gate_dawn": [
+  {
+   "id": "gate_dawn_1",
+   "ru": "Солнце. Надо же. Я уже забыл, какое оно назойливое.",
+   "en": "The sun. Well, well. I forgot how pushy it is."
+  },
+  {
+   "id": "gate_dawn_2",
+   "ru": "Зайцы опять просто зайцы. Скучно. Мне нравится.",
+   "en": "The hares are just hares again. Boring. I like it."
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "bedroom_1",
+   "ru": "Тише. Одеяло занято.",
+   "en": "Hush. The blanket is taken."
+  },
+  {
+   "id": "bedroom_2",
+   "ru": "Кровать большая. Мне почти хватает.",
+   "en": "It's a big bed. Almost enough for me."
+  },
+  {
+   "id": "bedroom_3",
+   "ru": "Ты спала четырнадцать часов. Любительница.",
+   "en": "You slept fourteen hours. Amateur."
+  }
+ ],
+ "hall": [
+  {
+   "id": "hall_1",
+   "ru": "Замок внутри больше, чем снаружи. Уборка — тоже.",
+   "en": "The castle is bigger on the inside. So is the cleaning."
+  },
+  {
+   "id": "hall_2",
+   "ru": "Портреты опять смотрят. Я смотрю в ответ. Пока ничья.",
+   "en": "The portraits are staring again. I stare back. So far it's a draw."
+  },
+  {
+   "id": "hall_3",
+   "ru": "Те две двери наверху? Запечатаны до лучших времён. Или до худших.",
+   "en": "Those two doors upstairs? Sealed until better times. Or worse ones."
+  }
+ ],
+ "forge": [
+  {
+   "id": "forge_1",
+   "ru": "Котёл — для трофеев, наковальня — для пуль. Не перепутай: лапы у тебя одни.",
+   "en": "The cauldron is for trophies, the anvil is for charges. Don't mix them up."
+  },
+  {
+   "id": "forge_2",
+   "ru": "Здесь тепло и пахнет серой. Почти уютно.",
+   "en": "It's warm here and smells of sulphur. Almost cosy."
+  },
+  {
+   "id": "forge_3",
+   "ru": "Не лей в котёл молоко. Я проверял.",
+   "en": "Don't put milk in the cauldron. I tried."
+  }
+ ],
+ "greenhouse": [
+  {
+   "id": "greenhouse_1",
+   "ru": "Красные жгутся, лиловые взрываются. Ничего не нюхай.",
+   "en": "The red ones burn, the purple ones explode. Sniff nothing."
+  },
+  {
+   "id": "greenhouse_2",
+   "ru": "Я здесь только ради фонтана. В нём когда-то жила рыба.",
+   "en": "I'm only here for the fountain. A fish used to live in it."
+  }
+ ],
+ "lore": [
+  {
+   "id": "lore_1",
+   "ru": "Проклятие началось с выстрела. С плохого выстрела. Поэтому я и ворчу, когда ты мажешь.",
+   "en": "The curse began with a shot. A bad one. That's why I grumble when you miss."
+  },
+  {
+   "id": "lore_2",
+   "ru": "Первая хозяйка ружья хотела подстрелить луну. Не спрашивай. Почти попала.",
+   "en": "The rifle's first owner tried to shoot the moon. Don't ask. She nearly did."
+  },
+  {
+   "id": "lore_3",
+   "ru": "За багровым туманом есть второе кольцо леса. И то, что туман выдыхает.",
+   "en": "Beyond the crimson mist there is a second ring. And the thing that breathes the mist out."
+  },
+  {
+   "id": "lore_4",
+   "ru": "Раньше я был не котом. Библиотекарем. Разницы почти никакой.",
+   "en": "I wasn't always a cat. I was the librarian. There's hardly a difference."
+  },
+  {
+   "id": "lore_5",
+   "ru": "Звери не злые. Они просто больны ночью. Попадёшь в звезду — и ночь уходит.",
+   "en": "The beasts aren't evil. They're ill with the night. Hit the star and the night goes away."
+  }
+ ],
+ "pet": [
+  {
+   "id": "pet_1",
+   "ru": "Мр-р. Это не удовольствие. Это предупреждение.",
+   "en": "Purr. That is not pleasure. That is a warning.",
+   "sound": "purr"
+  },
+  {
+   "id": "pet_2",
+   "ru": "Левее. Ещё левее. Ладно, можешь идти.",
+   "en": "Left. More left. Fine, you may go.",
+   "sound": "purr"
+  }
+ ],
+ "hint_hunt": [
+  {
+   "id": "hint_hunt_1",
+   "ru": "Нам нужны трофеи. Лес за мостом. Целься в звезду, а не в совесть.",
+   "en": "We need trophies. The forest is past the bridge. Aim for the star, not for your conscience."
+  },
+  {
+   "id": "hint_hunt_2",
+   "ru": "Начни с зайцев у самого моста. Они кусаются, но хотя бы стыдятся этого.",
+   "en": "Start with the hares by the bridge. They bite, but at least they're ashamed of it."
+  }
+ ],
+ "hint_cauldron": [
+  {
+   "id": "hint_cauldron_1",
+   "ru": "У тебя полные карманы шерсти. В котёл её, пока я не начал чихать.",
+   "en": "Your pockets are full of fur. Into the cauldron with it, before I start sneezing."
+  }
+ ],
+ "hint_anvil": [
+  {
+   "id": "hint_anvil_1",
+   "ru": "Зарядов почти нет, а эссенция есть. Наковальня в подвале, если ты забыла.",
+   "en": "Hardly any charges left, and you have essence. The anvil is in the cellar, in case you forgot."
+  }
+ ],
+ "hint_greenhouse_open": [
+  {
+   "id": "hint_greenhouse_open_1",
+   "ru": "Трёх лунных эссенций хватит на дверь оранжереи. Первый этаж, справа от ворот — нет, с другого права.",
+   "en": "Three moon essences will open the greenhouse. Ground floor, on the right. No, the other right."
+  }
+ ],
+ "hint_library_open": [
+  {
+   "id": "hint_library_open_1",
+   "ru": "На библиотеку уже хватает. Вторая галерея. Книги скучали, я — нет.",
+   "en": "You can afford the library now. Upper gallery. The books missed you. I didn't."
+  }
+ ],
+ "hint_greenhouse_light": [
+  {
+   "id": "hint_greenhouse_light_1",
+   "ru": "В оранжерее темно, как у меня внутри. Зажги лампы, тогда и поговорим о цветах.",
+   "en": "The greenhouse is as dark as my soul. Light the lamps, then we'll talk about flowers."
+  }
+ ],
+ "hint_library_light": [
+  {
+   "id": "hint_library_light_1",
+   "ru": "Читать в темноте вредно. Зажги свечи в библиотеке.",
+   "en": "Reading in the dark is bad for you. Light the candles in the library."
+  }
+ ],
+ "hint_flowers": [
+  {
+   "id": "hint_flowers_1",
+   "ru": "Сорви огнецвет в оранжерее. Из него выходят очень убедительные пули.",
+   "en": "Pick a fire flower in the greenhouse. It makes very persuasive charges."
+  }
+ ],
+ "hint_bear": [
+  {
+   "id": "hint_bear_1",
+   "ru": "Остался медведь. Он открывает грудь, только когда ревёт или бьёт. Вежливо подожди — и стреляй.",
+   "en": "Only the bear is left. He opens his chest only when he roars or swipes. Wait politely, then shoot."
+  }
+ ],
+ "hint_cache": [
+  {
+   "id": "hint_cache_1",
+   "ru": "Сначала забери своё. Светится красным там, где ты падала в последний раз.",
+   "en": "Get your things first. It glows red where you last fell over."
+  }
+ ],
+ "hint_dawn": [
+  {
+   "id": "hint_dawn_1",
+   "ru": "Первое кольцо проснулось. За туманом — второе, но туда нам пока не с чем идти.",
+   "en": "The first ring is awake. The second is behind the mist, but we have nothing to go there with yet."
+  }
+ ],
+ "stuck": [
+  {
+   "id": "stuck_1",
+   "ru": "Подсказать, или ты гордая?",
+   "en": "Shall I give you a hint, or are you proud?"
+  }
+ ],
+ "poor": [
+  {
+   "id": "poor_1",
+   "ru": "Дверь не верит в долг. Я тоже.",
+   "en": "The door doesn't give credit. Neither do I."
+  }
+ ],
+ "open_greenhouse": [
+  {
+   "id": "open_greenhouse_1",
+   "ru": "Оранжерея открыта. Если что-то тикает — не поливай.",
+   "en": "The greenhouse is open. If something ticks, don't water it."
+  }
+ ],
+ "open_library": [
+  {
+   "id": "open_library_1",
+   "ru": "Библиотека. Наконец-то есть где спать культурно.",
+   "en": "The library. Finally, somewhere to sleep with culture."
+  }
+ ],
+ "room_lit": [
+  {
+   "id": "room_lit_1",
+   "ru": "Стало светлее. И пыль видно.",
+   "en": "It's brighter now. So is the dust."
+  },
+  {
+   "id": "room_lit_2",
+   "ru": "Свет. Теперь видно, где ты не убирала.",
+   "en": "Light. Now I can see where you didn't clean."
+  }
+ ],
+ "dawn": [
+  {
+   "id": "dawn_1",
+   "ru": "Рассвет. Я не плачу, это пыльца.",
+   "en": "Dawn. I'm not crying, it's the pollen."
+  }
+ ]
+}

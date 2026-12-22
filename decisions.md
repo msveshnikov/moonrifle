@@ -165,3 +165,36 @@ cellar vaults along the walls of the forge (2.3 m).
 - Flames deeper orange; brew, anvil runes and burst pods no longer burn white; ivy dark green (`KitMaterials.TUNE`).
 - Hall and bedroom darker with warm pools, bedroom moonbeams half as strong, night ground less white, sky around the moon and over the greenhouse darker.
 - Beasts black earlier in the curse, smaller star of the weak spot. Moat reflections are soft vertical strokes instead of specks.
+
+## Task 5: the game
+
+### Structure
+- `scenes/game.tscn` + `scripts/world.gd` run everything. Levels are built from the JSON layouts at run time, one at a time, behind a short fade.
+  State, inventory, saves, settings and the input map live in the autoload `Game`, sounds in the autoload `Sfx`.
+- **Selena reads a `HeroInput`**, never the keyboard. Local devices, the test bot and, in stage 2, the network fill the same object.
+- Hero, camera and beasts move in `_process` with the real frame time taken into account, so slow motion stays smooth.
+
+### Rules
+- **The rifle is on her back in the castle and in her hands outside.** She can aim outside only.
+- **Weak spot** = a sphere around the bone socket, plus a check of the facing from `creatures.json`; it is tested before the body. The bear shows his
+  chest only while he roars or swipes, a hedgehog shows the belly in the attack or after a shove.
+- **Notice:** 0.65 of the normal sight when she stands or walks slowly.
+- **Death:** the trophies of this trip stay in one cache where she fell. A second death adds to the same cache and moves it. What is already at home is safe.
+- **Saves** are written on the return to the castle, after crafting and upgrades, and on quit. A saved game goes on in the great hall and the trip counts as brought home.
+- **Rooms wake their stations:** the fire flowers need lamp 1 of the greenhouse, burst pods lamp 2, the lectern lamp 2 of the library, the rune bench lamp 3.
+  One page of the library lore comes free, one more per lamp, the last one after dawn.
+- Crafting panels do not pause the game: the cauldron and the anvil show their effect behind them.
+- **Aim assist** only for gamepad and touch: 1.5 × radius of the weak spot and a slower camera near it. It can be switched off.
+
+### Look and speed
+- `quality` 0 / 1 / 2: phones in the browser / Android and browser / desktop. It sets the 3D resolution (0.65 / 0.85 / 1), glow, shadows and particles.
+- MSAA is off on Android only (project setting and a check at run time for every viewport).
+- **The red outline of the beasts grows with the distance** (`rim_far` in `creature.gdshader`), because a black wolf in a black forest could not be seen in time. A brightness slider is in the settings.
+- **Textures:** every 3D texture has mipmaps and GPU compression now (tasks 1–4 left them uncompressed and without mipmaps). `tools/textures.py` holds three
+  profiles; the committed state is `desktop`. Web uses Basis Universal at 512 px, so one download serves desktop and phone browsers.
+
+### Sound
+- Felix's voice was designed on ElevenLabs. Out of three samples the lowest and huskiest one was taken **by measurement** (144 Hz), not by ear.
+- 19 lines per language are spoken, the others are text only. They were cut from four long takes by the word times that ElevenLabs returns.
+- Music: the Suno tracks can only be downloaded by the owner of the account, so the game ships with synthesized stand-ins and takes the real files as soon as they are there.
+- kenney.nl refuses automatic downloads; the five Kenney sounds come from an earlier project of the author.

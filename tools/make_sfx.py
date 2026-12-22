@@ -1,0 +1,239 @@
+"""Synthesizes the sounds that need no recording into assets/audio/sfx/*.ogg (numpy + ffmpeg).
+python tools/make_sfx.py [names]     Files from ElevenLabs and Kenney are not touched, see assets/audio/CREDITS.md."""
+import subprocess, sys, os
+import numpy as np
+R = 44100
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "audio", "sfx")
+rng = np.random.default_rng(4)
+T = lambda s: np.arange(int(s * R)) / R
+noise = lambda s: rng.standard_normal(int(s * R))
+
+
+def band(x, lo, hi, soft=0.3):
+    """Band-pass by FFT with soft edges (works on loops without a click)."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    g = 1 / (1 + (lo / np.maximum(f, 1)) ** (2 / soft)) / (1 + (f / hi) ** (2 / soft))
+    return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+
+
+def env(n, a=0.004, d=0.2, p=1.0):
+    t = np.arange(n) / R
+    return np.minimum(t / a, 1) * np.exp(-np.maximum(t - a, 0) / d) ** p
+
+
+def sweep(f0, f1, s, curve=1.0):
+    t = np.linspace(0, 1, int(s * R)) ** curve
+    return np.sin(2 * np.pi * np.cumsum(f0 * (f1 / f0) ** t) / R)
+
+
+def modes(freqs, decays, amps, s):
+    t = T(s)
+    return sum(a * np.sin(2 * np.pi * f * t + i) * np.exp(-t / d) for i, (f, d, a) in enumerate(zip(freqs, decays, amps)))
+
+
+def chime(notes, s, gap=0.07, d=0.7):
+    out = np.zeros(int(s * R))
+    for i, f in enumerate(notes):
+        x = modes([f, f * 2.01, f * 3.02, f * 5.4], [d, d * .6, d * .35, d * .12], [1, .4, .18, .12], s - i * gap)
+        x *= np.minimum(np.arange(len(x)) / 200, 1)
+        k = int(i * gap * R); out[k:k + len(x)] += x[:len(out) - k]
+    return out
+
+
+def fit(x, s):
+    """Exactly s seconds: cut or padded with silence."""
+    n = int(s * R)
+    return np.concatenate([x, np.zeros(max(0, n - len(x)))])[:n]
+
+
+def room(x, s=0.5, wet=0.25, lo=200, hi=5000):
+    n = int(s * R)
+    ir = band(rng.standard_normal(n) * np.exp(-np.arange(n) / R / (s * 0.28)), lo, hi)
+    ir /= np.sqrt((ir ** 2).sum())
+    m = len(x) + n
+    w = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)
+    return np.concatenate([x, np.zeros(n)]) + wet * w
+
+
+def scatter(s, rate, make):
+    """A loop full of small events; what runs over the end comes back at the start."""
+    n = int(s * R); out = np.zeros(n)
+    for _ in range(int(s * rate)):
+        e = make(); k = rng.integers(n)
+        idx = (k + np.arange(len(e))) % n
+        np.add.at(out, idx, e)
+    return out
+
+
+def slow(n, k, lo=0.4, hi=1.0):
+    """A periodic slow curve for loops."""
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    x = sum(np.sin(t * (i + 1) + rng.uniform(0, 6.3)) / (i + 1) for i in range(k))
+    x = (x - x.min()) / (x.max() - x.min())
+    return lo + (hi - lo) * x
+
+
+def pop():
+    f = rng.uniform(260, 900); s = rng.uniform(0.03, 0.09)
+    x = sweep(f, f * rng.uniform(1.3, 2.2), s)
+    return x * np.hanning(len(x)) * rng.uniform(0.15, 1.0)
+
+
+def crack():
+    s = rng.uniform(0.004, 0.02)
+    return band(noise(0.05), 900, rng.uniform(3000, 9000))[:int(s * R)] * env(int(s * R), 0.0005, s / 3) * rng.uniform(0.2, 1.5) ** 2
+
+
+def step(soft):
+    s = 0.22
+    heel = band(noise(s), 90, 900 if soft else 1700) * env(int(s * R), 0.003, 0.022)
+    toe = np.roll(band(noise(s), 200, 2600) * env(int(s * R), 0.004, 0.028), int(0.055 * R)) * 0.5
+    body = sweep(140, 70, s) * env(int(s * R), 0.002, 0.03) * 0.8
+    x = heel + toe + body * 0.4
+    if soft:   # leaves and needles
+        x = x * 0.7 + sum(np.roll(band(noise(s), 2200, 9000) * env(int(s * R), 0.004, rng.uniform(0.008, 0.03)), int(rng.uniform(0, 0.11) * R)) for _ in range(6)) * 0.35
+        return x
+    return room(x, 0.35, 0.22)
+
+
+def explosion():
+    s = 1.8
+    x = band(noise(s), 25, 420) * env(int(s * R), 0.002, 0.42) * 2.2 + sweep(130, 32, s, 0.4) * env(int(s * R), 0.002, 0.33) * 1.5
+    x += band(noise(s), 800, 7000) * env(int(s * R), 0.001, 0.05)
+    x += 0.10 * fit(np.concatenate([np.zeros(int(.4 * R)), chime([1760, 2217, 2637, 3520], 1.4, 0.05, 0.35)]), s)
+    return np.tanh(x * 1.4)
+
+
+def shove():
+    s = 0.75; n = int(s * R); t = np.linspace(0, 1, n)
+    return band(noise(s), 140, 1500) * np.sin(np.pi * t ** 0.45) ** 2 * 1.4 + sweep(95, 38, s, 0.5) * env(n, 0.01, 0.16) * 1.3
+
+
+def burst_shot():
+    s = 0.9; n = int(s * R)
+    x = sweep(260, 55, s, 0.45) * env(n, 0.001, 0.13) * 1.6 + band(noise(s), 200, 3500) * env(n, 0.001, 0.06) * 1.2
+    return room(np.tanh(x * 1.5), 0.7, 0.35)
+
+
+def shatter():
+    x = np.zeros(int(1.3 * R))
+    for _ in range(26):
+        f = rng.uniform(1800, 7800); d = rng.uniform(0.03, 0.22); k = int(rng.exponential(0.09) * R)
+        y = modes([f, f * 1.51, f * 2.32], [d, d * .6, d * .4], [1, .5, .3], 0.5) * rng.uniform(0.1, 0.6)
+        x[k:k + len(y)] += y[:max(0, len(x) - k)]
+    n = len(x)
+    return x * 0.5 + sweep(180, 60, 1.3, 0.3) * env(n, 0.001, 0.07) * 1.2 + 0.35 * chime([880, 1318], 1.3, 0.05, 0.4)
+
+
+def lift():
+    s = 1.7; n = int(s * R); t = np.linspace(0, 1, n)
+    return band(noise(s), 500, 3800) * np.sin(np.pi * t ** 0.6) ** 2 * 0.35 + 0.35 * chime([523, 659, 784, 988, 1318], s, 0.13, 0.5)
+
+
+def anvil():
+    out = np.zeros(int(2.4 * R))
+    for i in range(3):
+        x = modes([587, 1423, 2310, 3190, 4470, 6120], [.55, .4, .28, .2, .12, .07], [.6, 1, .8, .5, .4, .3], 1.2) + band(noise(1.2), 1500, 9000) * env(int(1.2 * R), .0005, .012) * 1.5
+        k = int(i * 0.55 * R); out[k:k + len(x)] += x * (0.8 + 0.1 * i)
+    return room(out, 0.6, 0.2)
+
+
+def ignite():
+    s = 1.1; n = int(s * R); t = np.linspace(0, 1, n)
+    x = band(noise(s), 90, 1400) * np.sin(np.pi * t ** 0.35) ** 2 * 1.6
+    for _ in range(30):
+        c = crack(); k = rng.integers(int(0.15 * n), n - len(c)); x[k:k + len(c)] += c * 0.8
+    return x
+
+
+def page():
+    s = 0.5; n = int(s * R); t = np.linspace(0, 1, n)
+    return band(noise(s), 1500, 8000) * (np.sin(np.pi * t) ** 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * t * t)) * 0.8
+
+
+def brew():
+    s = 1.7
+    x = np.zeros(int(s * R))
+    for _ in range(38):
+        p = pop(); k = int(rng.beta(1.3, 3) * (len(x) - len(p))); x[k:k + len(p)] += p * 0.7
+    return x + 0.4 * chime([440, 554, 659, 880, 1108], s, 0.1, 0.5)
+
+
+def unseal():
+    s = 2.2; n = int(s * R); t = np.linspace(0, 1, n)
+    x = 0.35 * chime([220, 277, 330, 440, 554, 659, 880], s, 0.14, 0.8) + band(noise(s), 60, 500) * np.sin(np.pi * t ** 0.7) ** 2 * 0.8
+    k = int(1.25 * R); y = sweep(120, 40, 0.8, 0.4) * env(int(.8 * R), 0.002, 0.18) * 1.4
+    x[k:k + len(y)] += y
+    return room(x, 0.9, 0.3)
+
+
+def sealed():
+    return room(modes([147, 220, 233, 440, 466], [.8, .6, .6, .3, .3], [1, .6, .6, .3, .3], 1.4) + band(noise(1.4), 60, 300) * env(int(1.4 * R), .003, .06) * 2, 0.7, 0.3)
+
+
+def castle():
+    s = 24; n = int(s * R)
+    wind = band(noise(s), 90, 420, 0.8) * slow(n, 4, 0.15, 1.0) * 1.6 + band(noise(s), 500, 760, 0.2) * slow(n, 5, 0.0, 0.5)
+    drip = lambda: (lambda x: x * env(len(x), .001, .05))(sweep(rng.uniform(1100, 1700), rng.uniform(1800, 2600), .16)) * .35
+    return wind + scatter(s, 0.14, lambda: room(drip(), 1.4, 0.6))
+
+
+def dawn_sting():
+    s = 6.0; out = np.zeros(int(s * R)); t = T(s)
+    for i, f in enumerate([146.8, 220, 293.7, 370, 440, 587.3, 740]):
+        a = np.clip((t - i * 0.32) / 1.4, 0, 1) * np.clip((s - t) / 2.4, 0, 1)
+        out += a * sum(np.sin(2 * np.pi * f * h * t * (1 + 0.0008 * k) + k) / h ** 1.6 for h in (1, 2, 3, 4) for k in (-1, 1)) * 0.12
+    out += 0.25 * fit(np.concatenate([np.zeros(int(1.6 * R)), chime([1174, 1480, 1760, 2349, 2960], 4.4, 0.22, 1.0)]), s)
+    return room(out, 1.4, 0.35, 300, 6000)
+
+
+LOOPS = {
+    "fire_loop": lambda: scatter(9, 34, crack) * 1.0 + band(noise(9), 60, 420, 0.6) * slow(9 * R, 9, 0.5, 1.0) * 0.55,
+    "cauldron_loop": lambda: scatter(9, 11, pop) * 0.55 + band(noise(9), 70, 380, 0.6) * slow(9 * R, 6, 0.5, 1.0) * 0.4 + scatter(9, 9, crack) * 0.4,
+    "fountain_loop": lambda: band(noise(9), 700, 6500, 0.7) * slow(9 * R, 7, 0.75, 1.0) * 0.35 + scatter(9, 26, pop) * 0.35,
+    "amb_castle": castle,
+}
+ONE = {
+    "shot_burst": burst_shot, "explosion": explosion, "hit_weak": shatter, "curse_lift": lift, "shove": shove, "ignite": ignite, "page": page,
+    "brew": brew, "unseal": unseal, "sealed": sealed, "anvil": anvil, "dawn": dawn_sting,
+    "hit_body": lambda: sweep(210, 70, .25, .4) * env(int(.25 * R), .001, .05) * 1.4 + band(noise(.25), 200, 1800) * env(int(.25 * R), .001, .03),
+    "thud": lambda: sweep(120, 42, .5, .4) * env(int(.5 * R), .001, .1) * 1.6 + band(noise(.5), 80, 900) * env(int(.5 * R), .001, .06) + 0.6 * fit(np.concatenate([np.zeros(int(.06 * R)), band(noise(.4), 1500, 6000) * env(int(.4 * R), .01, .08)]), .5),
+    "jump": lambda: band(noise(.22), 300, 2200) * np.hanning(int(.22 * R)) * 0.6,
+    "land": lambda: step(True) + fit(sweep(110, 55, .2) * env(int(.2 * R), .002, .04), .22),
+    "pickup": lambda: chime([784, 1046, 1568], 0.9, 0.06, 0.3), "recharge": lambda: chime([1318, 1760], 1.0, 0.1, 0.45),
+    "harvest": lambda: page() * 0.7 + fit(0.5 * chime([659, 988], 0.45, 0.05, 0.2), .5),
+    "dry": lambda: modes([1900, 3100, 4700], [.02, .015, .01], [1, .7, .5], .15) + band(noise(.15), 1500, 6000) * env(int(.15 * R), .0005, .008),
+    "room_lit": lambda: room(0.5 * chime([392, 494, 587, 784, 988, 1175], 2.4, 0.11, 0.9), 1.0, 0.3),
+}
+for i in range(1, 5):
+    ONE["step_stone_%d" % i] = lambda: step(False)
+    ONE["step_forest_%d" % i] = lambda: step(True)
+
+
+def save(name, x, loop):
+    x = x - x.mean()
+    if not loop:
+        k = min(len(x) // 4, int(0.02 * R)); x[-k:] *= np.linspace(1, 0, k)
+    x = x / np.abs(x).max() * (0.55 if loop else 0.85)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", os.path.join(OUT, name + ".ogg")],
+                   input=x.astype(np.float32).tobytes(), check=True)
+
+
+def derived():
+    """Sounds made from recorded ones: (source, filter)."""
+    for n, src, f in (("squeak", "meow_1", "asetrate=44100*2.1,aresample=44100,atrim=0:0.55,afade=t=out:st=0.35:d=0.2"),
+                      ("gate", "door", "asetrate=44100*0.6,aresample=44100,bass=g=9:f=110,aecho=0.8:0.7:70|130:0.35|0.2,alimiter=limit=0.85"),
+                      ("hero_death", "hurt", "asetrate=44100*0.86,aresample=44100,atempo=0.75,aecho=0.8:0.6:90|210:0.3|0.18")):
+        if len(sys.argv) < 2 or n in sys.argv[1:]:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(OUT, src + ".ogg"), "-af", f, "-ac", "1", "-c:a", "libvorbis", "-q:a", "4",
+                            os.path.join(OUT, n + ".ogg")], check=True)
+            print(n, end=" ")
+
+
+if __name__ == "__main__":
+    for d, loop in ((LOOPS, True), (ONE, False)):
+        for n, f in d.items():
+            if len(sys.argv) < 2 or any(n.startswith(a) for a in sys.argv[1:]):
+                save(n, f(), loop); print(n, end=" ", flush=True)
+    derived()
+    print()

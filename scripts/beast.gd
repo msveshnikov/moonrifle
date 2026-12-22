@@ -1,0 +1,759 @@
+class_name Beast
+extends CharacterBody3D
+## One beast of ring 1: senses, wanders, flees, circles, charges or swipes as its `behaviour` in behaviours.json says.
+## The numbers come from creatures.json, behaviours.json and the zone in outside_population.json.
+
+signal killed(beast: Beast, weak: bool)
+
+enum { WANDER, ALERT, FLEE, CIRCLE, LUNGE, ATTACK, RETREAT, WINDUP, CHARGE, STUN, CHASE, ROAR, REST, RETURN, CURL, STAGGER, DEAD }
+
+const SLEEP_AT := 62.0                     ## farther from every hero nothing thinks or moves
+const FIGHT := [CIRCLE, LUNGE, ATTACK, RETREAT, WINDUP, CHARGE, CHASE, ROAR, REST]
+
+var zone := {}
+var kind := ""
+var id := ""
+var info := {}
+var b := {}                                ## the behaviour
+var b_name := ""
+var look: CreatureVisuals
+var model: Node3D
+var state := WANDER
+var hp := 1.0
+var home := Vector3.ZERO
+var hero: Hero                             ## whom it watches
+var min_z := 25.0                          ## beasts turn back at the bridge
+var burn_t := 0.0
+var bites := 0                             ## statistics for the autotest
+
+var _t := 0.0                              ## time in the state
+var _for := 0.0                            ## planned length of the state
+var _goal := Vector3.ZERO
+var _yaw := 0.0
+var _vel := Vector3.ZERO
+var _vy := 0.0
+var _side := 1.0
+var _blocked := 0.0
+var _dodge := 0.0
+var _dodge_dir := 1.0
+var _hit_done := false
+var _swipes := 0
+var _roar_t := 0.0
+var _calm := 0.0
+var _bites_left := 1
+var _next := WANDER
+var _asleep := false
+var _voice_t := 0.0
+var _dir := Vector3.FORWARD
+var _normals := []                         ## [skeleton, bone, normal of the weak spot in bone space]
+var _rng := RandomNumberGenerator.new()
+var _fire_fx: Node3D
+
+
+static func make(pop: Population, z: Dictionary, i: int) -> Beast:
+	var x := Beast.new()
+	x.zone = z
+	x.kind = z.who
+	x.id = "%s_%d" % [z.name, i + 1]
+	x.name = "Beast_" + x.id
+	x.info = CreatureVisuals.data(z.who)
+	x.model = pop.spawn_beast(z, i)
+	pop.beasts.clear()                     # Population.apply_preset() would replace them with a still picture
+	x.home = LevelBuilder.v3(z.members[i].pos)
+	pop.add_child(x)
+	x.global_position = x.home + Vector3.UP * 0.05
+	x._yaw = x.model.rotation.y
+	x.model.reparent(x, false)
+	x.model.transform = Transform3D.IDENTITY
+	x.look = CreatureVisuals.of(x.model)
+	x.rotation.y = x._yaw
+	x.set_mood(pop.preset == "dawn")
+	return x
+
+
+func _ready() -> void:
+	add_to_group("beasts")
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_rng.randomize()
+	if Game.flags.has("autotest"):
+		_rng.seed = hash(id)
+	collision_layer = 0
+	collision_mask = Hero.LAYER_WORLD
+	floor_max_angle = deg_to_rad(55)
+	floor_snap_length = 0.4
+	var s: Array = info.size_m
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = clampf(float(s[0]) * 0.5, 0.12, 0.5)
+	cap.height = maxf(cap.radius * 2.0, float(s[1]) * 0.9)
+	cs.shape = cap
+	cs.position.y = cap.height / 2.0
+	add_child(cs)
+	var hit := Area3D.new()
+	hit.collision_layer = Hero.LAYER_BEAST
+	hit.collision_mask = 0
+	hit.monitoring = false
+	hit.set_meta("beast", self)
+	var hs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(float(s[0]) * 0.85, float(s[1]) * 0.85, float(s[2]) * 0.9)
+	hs.shape = box
+	hs.position.y = float(s[1]) * 0.5
+	hit.add_child(hs)
+	add_child(hit)
+	_voice_t = _rng.randf_range(3, 12)
+	_weak_normal()
+	_pause()
+
+
+## The direction the weak spot faces, kept in the space of its bone, so that a shot from behind does not count.
+func _weak_normal() -> void:
+	var sk := model.find_children("*", "Skeleton3D", true, false)
+	if sk.is_empty():
+		return
+	var bone := (sk[0] as Skeleton3D).find_bone(info.weak_spot.bone)
+	if bone < 0:
+		return
+	var to_model := LevelBuilder._to_root(sk[0], model)
+	to_model = model.transform.affine_inverse() * to_model
+	var rest := (to_model * (sk[0] as Skeleton3D).get_bone_global_rest(bone)).basis.orthonormalized()
+	_normals = [sk[0], bone, rest.inverse() * LevelBuilder.v3(info.weak_spot.normal)]
+
+
+func weak_facing() -> Vector3:
+	if _normals.is_empty():
+		return global_basis.z
+	var sk: Skeleton3D = _normals[0]
+	return ((sk.global_transform * sk.get_bone_global_pose(_normals[1])).basis.orthonormalized() * (_normals[2] as Vector3)).normalized()
+
+
+func weak_visible(from: Vector3) -> bool:
+	if look.weak_glow < 0.35 or look.curse < 0.15:
+		return false
+	return weak_facing().dot((from - look.weak_position()).normalized()) > -0.25
+
+
+func weak_radius() -> float:
+	return maxf(0.085, info.weak_spot.radius)
+
+
+func reach() -> float:
+	return float(info.size_m[2]) * 0.4
+
+
+func can_be_hit() -> bool:
+	return state != DEAD and not peaceful()
+
+
+func peaceful() -> bool:
+	return b_name == "peaceful"
+
+
+func fighting() -> bool:
+	return state in FIGHT and hero != null
+
+
+func set_mood(dawn: bool) -> void:
+	b_name = zone.dawn.behaviour if dawn else zone.behaviour
+	b = Population.behaviour(b_name)
+	if dawn:
+		look.weak_glow = 0.0
+		hero = null
+		if state != DEAD:
+			_pause()
+	elif b.get("weak_only_open", false):
+		look.weak_glow = 0.0
+
+
+# ------------------------------------------------------------------ hits
+## One shot. A weak-spot hit kills at once, the body takes little.
+func hit(ammo: Dictionary, weak: bool, from: Vector3) -> void:
+	if state == DEAD:
+		return
+	look.hit_flash()
+	hp -= float(ammo.damage_weak if weak else ammo.damage_body)
+	if weak or hp <= 0.0:
+		die(weak)
+		return
+	if ammo.has("burn"):
+		ignite(float(ammo.burn.seconds))
+	_voice("hurt")
+	_provoke(from)
+
+
+func damage(amount: float, from: Vector3) -> void:
+	if state == DEAD or peaceful():
+		return
+	hp -= amount
+	look.hit_flash()
+	if hp <= 0.0:
+		die(false)
+	else:
+		_provoke(from)
+
+
+func ignite(seconds: float) -> void:
+	burn_t = seconds
+	if not _fire_fx:
+		_fire_fx = Effects.make("fire_sparks", {"amount": 1.5, "scale": clampf(float(info.shoulder_m), 0.4, 1.4)})
+		_fire_fx.position.y = float(info.shoulder_m) * 0.7
+		add_child(_fire_fx)
+
+
+## A shot nearby or a wound wakes it up.
+func _provoke(from: Vector3) -> void:
+	hero = Hero.nearest(get_tree(), from)
+	if state in [WANDER, RETURN, CURL, ALERT]:
+		match b_name:
+			"skittish", "curl_up":
+				_flee()
+			"circle_lunge", "hit_and_run":
+				_go(CIRCLE, _r(b.circle_time))
+			"charge":
+				_go(WINDUP, b.windup)
+			"heavy":
+				_start_roar()
+
+
+func hear(at: Vector3, radius: float) -> void:
+	if state in [WANDER, RETURN] and not peaceful() and not _asleep and global_position.distance_to(at) < radius:
+		_provoke(at)
+
+
+func shoved(dir: Vector3) -> void:
+	var heavy: float = clampf(float(info.shoulder_m) / 0.9, 0.35, 2.0)
+	_vel = dir * (9.0 / maxf(0.7, heavy))
+	_vy = 2.2 / maxf(0.8, heavy)
+	_voice("hurt")
+	if kind == "hedgehog":                 # it rolls over: the belly is open
+		_clip("attack", 0.1, 1.0, true)
+		look.player.seek(0.5, true)
+		look.player.pause()
+		_go(STAGGER, 2.2)
+	else:
+		_clip("hurt", 0.05, 0.6, true)
+		_go(STAGGER, 1.3 if kind != "bear" else 0.8)
+
+
+func die(weak: bool) -> void:
+	state = DEAD
+	remove_from_group("beasts")
+	hero = null
+	_clip("death", 0.08, 1.0, true)
+	look.weak_glow = 0.0
+	look.fade_curse(0.0, 1.6)
+	if _fire_fx:
+		_fire_fx.queue_free()
+	for f in model.get_children():
+		if f is GPUParticles3D:
+			f.emitting = false
+	_voice("die")
+	killed.emit(self, weak)
+	await get_tree().create_timer(7.0, false).timeout
+	var tw := create_tween()
+	tw.tween_property(model, "position:y", -1.2 * float(info.shoulder_m) - 0.4, 2.5)
+	tw.tween_callback(queue_free)
+
+
+# ------------------------------------------------------------------ states
+func _go(st: int, seconds := 0.0) -> void:
+	state = st
+	_t = 0.0
+	_for = seconds
+	_blocked = 0.0
+	_hit_done = false
+
+
+func _pause() -> void:
+	_go(WANDER, _r(b.get("wander_pause", [2, 6])))
+	_goal = Vector3.INF
+	var c := "idle"
+	if peaceful():
+		c = ["idle", "eat", "eat"][_rng.randi() % 3]
+	elif _rng.randf() < 0.3:
+		c = "eat"
+	if look:
+		_clip(c, 0.3)
+
+
+func _r(a: Array) -> float:
+	return _rng.randf_range(a[0], a[1])
+
+
+func _process(dt: float) -> void:
+	if state == DEAD:
+		_gravity(dt)
+		return
+	var near := Hero.nearest(get_tree(), global_position)
+	var d := near.global_position.distance_to(global_position) if near else 999.0
+	if (d > SLEEP_AT) != _asleep:
+		_asleep = not _asleep
+		model.visible = not _asleep
+		look.player.active = not _asleep
+	if _asleep:
+		if state != WANDER:
+			_pause()
+		return
+	dt = minf(dt, 0.1)
+	_t += dt
+	_roar_t += dt
+	_voice_t -= dt
+	if burn_t > 0.0:
+		burn_t -= dt
+		hp -= 0.12 * dt
+		if hp <= 0.0:
+			die(false)
+			return
+		if burn_t <= 0.0 and _fire_fx:
+			_fire_fx.queue_free()
+			_fire_fx = null
+	if not hero or not hero.alive or not is_instance_valid(hero):
+		hero = null
+		if state in FIGHT or state in [FLEE, CURL, ALERT]:
+			_go(RETURN)
+	_think(dt, near, d)
+	_weak_window(dt)
+	_gravity(dt)
+	rotation.y = _yaw
+
+
+func _think(dt: float, near: Hero, d: float) -> void:
+	match state:
+		WANDER:
+			_wander(dt)
+			_sense(near, d)
+		ALERT:
+			_stop(dt)
+			_face(hero.global_position, dt, 260)
+			if _t > float(b.get("alert", 0.6)):
+				match b_name:
+					"circle_lunge", "hit_and_run":
+						_go(CIRCLE, _r(b.circle_time))
+						_side = 1.0 if _rng.randf() < 0.5 else -1.0
+					"charge":
+						_go(WINDUP, b.windup)
+					"heavy":
+						_start_roar()
+					_:
+						_flee()
+		FLEE:
+			_run_away(dt)
+		CURL:
+			_stop(dt)
+			_face(hero.global_position, dt, 120)
+			var hd := _hero_dist()
+			if hd < float(b.cornered.distance) + 0.3 and _t > 0.5:
+				_attack()
+				_next = CURL
+			elif hd > float(b.curl_at) + 3.0:
+				_go(RETURN)
+			elif _t > 6.0:
+				_flee()
+		CIRCLE:
+			_circle(dt)
+		LUNGE:
+			_face(hero.global_position, dt, 400)
+			_run(hero.global_position, float(info.run_speed) * float(b.lunge_speed), dt)
+			if _hero_dist() < 1.15 + reach():
+				_attack()
+				_next = RETREAT
+			elif _t > 3.5 or _lost():
+				_go(RETREAT, 1.2)
+		ATTACK:
+			_attacking(dt)
+		RETREAT:
+			var away := global_position + (global_position - hero.global_position).normalized() * 4.0
+			_run(away, float(info.run_speed) * 0.55, dt)
+			if _hero_dist() > float(b.get("retreat", 4.0)) + 1.0 or _t > maxf(_for, 1.8):
+				_go(CIRCLE, _r(b.circle_time))
+				_side = -_side
+		WINDUP:
+			_stop(dt)
+			_face(hero.global_position, dt, 200)
+			_clip(b.windup_clip, 0.1, 2.4)
+			if _hero_dist() < float(b.charge_from[0]) * 0.5 and _t > 0.4:
+				_attack()
+				_next = REST
+			elif _t > _for:
+				if _hero_dist() > float(b.charge_from[1]) + 3.0:
+					_run(hero.global_position, float(info.run_speed) * 0.7, dt)
+					if _t > _for + 4.0 or _lost():
+						_go(RETURN)
+				else:
+					_go(CHARGE, 5.0)
+					_dir = _flat(hero.global_position - global_position).normalized()
+					_voice("attack")
+		CHARGE:
+			_charge(dt)
+		STUN, STAGGER:
+			_slide(dt)
+			if _t > _for:
+				if look.player.assigned_animation == "attack":
+					look.player.play("idle", 0.3)
+				_after_stagger()
+		REST:
+			_stop(dt)
+			_clip("idle", 0.25)
+			_face(hero.global_position, dt, 90)
+			if _t > _for:
+				if _lost():
+					_go(RETURN)
+				else:
+					_go(WINDUP, b.windup) if b_name == "charge" else _go(CHASE)
+		ROAR:
+			_stop(dt)
+			_face(hero.global_position, dt, 160)
+			if _t > _clip_len("roar"):
+				_go(CHASE)
+		CHASE:
+			_run(hero.global_position, float(info.run_speed) * float(b.get("chase_speed", 1.0)), dt)
+			if _lost():
+				_go(RETURN)
+			elif _hero_dist() < float(b.get("swipe_from", 2.0)):
+				_swipes = _rng.randi_range(int(b.swipes[0]), int(b.swipes[1]))
+				_attack()
+				_next = REST
+			elif _roar_t > float(b.roar.every):
+				_start_roar()
+		RETURN:
+			_run(home, float(info.run_speed) * 0.5, dt)
+			if _flat(home - global_position).length() < 1.5 or _t > 20.0:
+				hp = 1.0
+				_bites_left = 1
+				_pause()
+			elif _t > 1.5:
+				_sense(near, d)
+
+
+func _hero_dist() -> float:
+	return _flat(hero.global_position - global_position).length() if hero else 999.0
+
+
+## She got away: too far, too far from home, or on the bridge.
+func _lost() -> bool:
+	return hero == null or not hero.alive or _hero_dist() > float(b.get("give_up", 24)) or hero.global_position.z < min_z - 0.5 \
+		or _flat(home - global_position).length() > float(zone.leash) * 1.25
+
+
+func _sense(near: Hero, d: float) -> void:
+	if near == null or peaceful() or near.global_position.z < min_z:
+		return
+	var sight := float(info.sight_m) * float(b.notice)
+	if near.input.move.length() < 0.45 and not near.input.sprint:
+		sight *= 0.65                       # standing or sneaking
+	var ahead := global_basis.z.dot(_flat(near.global_position - global_position).normalized())
+	if ahead < -0.2:
+		sight *= 0.75
+	if d > sight:
+		return
+	hero = near
+	match b_name:
+		"skittish":
+			if d < float(info.sight_m) * float(b.flee_at):
+				_flee()
+			else:
+				_stop(0.016)
+				_clip("idle", 0.2)
+				_go(ALERT)
+		"curl_up":
+			_clip("idle", 0.2)
+			_go(CURL)
+		_:
+			_go(ALERT)
+			_clip("idle", 0.2)
+			_voice("alert")
+			if b.has("howl") and _rng.randf() < float(b.howl.chance):
+				Sfx.play_at("wolf_howl", global_position, 0.0)
+			if zone.get("pack"):
+				for o: Beast in get_tree().get_nodes_in_group("beasts"):
+					if o != self and o.zone.get("pack") == zone.pack and o.state in [WANDER, RETURN]:
+						o.hero = near
+						o._go(ALERT)
+
+
+func _wander(dt: float) -> void:
+	if _goal == Vector3.INF:
+		_stop(dt)
+		if peaceful():
+			var near := Hero.nearest(get_tree(), global_position)
+			if near and near.global_position.distance_to(global_position) < float(b.step_aside):
+				_for = 0.0
+		if _t > _for:
+			var w: Array = zone.wander
+			_goal = LevelBuilder.v3(w[_rng.randi() % w.size()])
+			_t = 0.0
+		return
+	_run(_goal, float(info.walk_speed) * (1.6 if kind == "hedgehog" else 1.0), dt)
+	if _flat(_goal - global_position).length() < 0.6 or _t > 16.0 or _blocked > 1.5:
+		_pause()
+
+
+func _flee() -> void:
+	if not zone.has("flee_to"):
+		_go(CIRCLE, 1.0)
+		return
+	_go(FLEE)
+	_calm = 0.0
+	_voice("alert")
+	var from := hero.global_position if hero else global_position
+	var best := -1.0
+	for q in zone.flee_to:
+		var p := LevelBuilder.v3(q)
+		var to := _flat(p - global_position)
+		# far from her, and not through her
+		var score := _flat(p - from).length() - 6.0 * maxf(0.0, to.normalized().dot(_flat(from - global_position).normalized()))
+		if score > best:
+			best = score
+			_goal = p
+	var al: Dictionary = b.get("alarm", {})
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):
+		if al and o != self and o.kind in al.kinds and o.state == WANDER and o.global_position.distance_to(global_position) < float(al.radius):
+			o.hero = hero
+			o._go(ALERT)
+
+
+func _run_away(dt: float) -> void:
+	var hd := _hero_dist()
+	if _flat(_goal - global_position).length() < 1.0:
+		_stop(dt)
+		_clip("idle", 0.2)
+		if hd < 6.0 and _t > 0.6:
+			_flee()
+	else:
+		_run(_goal, float(info.run_speed) * float(b.flee_speed), dt)
+	if hd > float(b.get("calm_distance", 12)):
+		_calm += dt
+		if _calm > float(b.get("calm_after", 6)):
+			_go(RETURN)
+	else:
+		_calm = 0.0
+	if hd < float(b.cornered.distance) and _blocked > float(b.cornered.blocked_for) and _bites_left > 0:
+		_bites_left -= 1
+		_attack()
+		_next = FLEE
+
+
+func _circle(dt: float) -> void:
+	if _lost():
+		_go(RETURN)
+		return
+	var to := _flat(global_position - hero.global_position)
+	var r: float = (float(b.circle_radius[0]) + float(b.circle_radius[1])) * 0.5
+	var a := atan2(to.x, to.z) + _side * 0.55
+	var goal := hero.global_position + Vector3(sin(a), 0, cos(a)) * r
+	var far := to.length() > r + 5.0
+	_run(goal, float(info.run_speed) * (0.95 if far else float(b.circle_speed)), dt)
+	if _blocked > 0.5:
+		_side = -_side
+		_blocked = 0.0
+	if _t > _for and to.length() < float(b.lunge_from) + 3.0:
+		var busy := 0
+		for o: Beast in get_tree().get_nodes_in_group("beasts"):
+			if o != self and o.hero == hero and o.state in [LUNGE, ATTACK] and o.b_name == b_name:
+				busy += 1
+		if busy < int(b.max_attackers):
+			_go(LUNGE)
+			_voice("attack")
+		else:
+			_go(CIRCLE, _r(b.circle_time) * 0.6)
+
+
+func _attack() -> void:
+	_go(ATTACK, _clip_len("attack"))
+	_clip("attack", 0.08, 1.0, true)
+	if kind == "bear":
+		_voice("attack")
+
+
+func _attacking(dt: float) -> void:
+	var w: Array = info.clips.attack.hit_window
+	if _t < float(w[0]) and hero:
+		_face(hero.global_position, dt, 220 if kind != "bear" else 110)
+	_stop(dt)
+	if not _hit_done and _t >= float(w[0]) and hero:
+		var to := hero.global_position - global_position
+		var front := _flat(to).normalized().dot(global_basis.z)
+		if _flat(to).length() < 0.95 + reach() + float(info.clips.attack.get("lunge_m", 0.1)) and front > 0.25 and absf(to.y) < 1.4:
+			_hit_done = true
+			bites += 1
+			hero.hurt(float(info.damage), global_position)
+			Sfx.play_at("bite", global_position, 0.0 if kind in ["wolf", "bear", "boar"] else -6.0)
+		elif _t > float(w[1]):
+			_hit_done = true
+	if _t > _for:
+		_swipes -= 1
+		if kind == "bear" and _swipes > 0 and hero and _hero_dist() < 3.2:
+			_attack()
+		elif hero:
+			_go(_next, float(b.get("rest", 1.2)))
+		else:
+			_go(RETURN)
+
+
+func _charge(dt: float) -> void:
+	var speed := float(info.run_speed) * float(b.charge_speed)
+	var want := _flat(hero.global_position - global_position)
+	if want.dot(_dir) > 0.0:                 # it hardly turns, and never back
+		var a := clampf(_dir.signed_angle_to(want.normalized(), Vector3.UP), -deg_to_rad(b.turn_deg_s) * dt, deg_to_rad(b.turn_deg_s) * dt)
+		_dir = _dir.rotated(Vector3.UP, a)
+		_goal = Vector3.INF
+	elif _goal == Vector3.INF:               # past her: runs on for a while
+		_goal = global_position
+	_yaw = lerp_angle(_yaw, atan2(_dir.x, _dir.z), 1.0 - exp(-dt * 14.0))
+	_vel = _vel.move_toward(_dir * speed, dt * 16.0)
+	_clip(b.charge_clip, 0.12, _vel.length() / float(info.clips[b.charge_clip].speed))
+	if not _hit_done and want.length() < 0.75 + reach() and want.normalized().dot(_dir) > 0.3:
+		_hit_done = true
+		bites += 1
+		hero.hurt(float(info.damage), global_position)
+		Sfx.play_at("bite", global_position)
+	if _t > 0.4 and is_on_wall() and get_wall_normal().dot(_dir) < -0.6:
+		_vel = -_dir * 1.5
+		_clip(b.stun_clip, 0.05, 0.5, true)
+		Sfx.play_at("thud", global_position)
+		_voice("hurt")
+		_next = REST
+		_go(STUN, b.stun_on_tree)
+	elif _t > _for or (_goal != Vector3.INF and _goal.distance_to(global_position) > float(b.overrun)) or global_position.z < min_z + 1.0:
+		_go(REST, b.rest)
+
+
+func _start_roar() -> void:
+	_roar_t = 0.0
+	_go(ROAR)
+	_clip("roar", 0.15, 1.0, true)
+	Sfx.play_at("bear_roar", global_position, 3.0)
+	Game.shake = maxf(Game.shake, 0.4)
+
+
+func _after_stagger() -> void:
+	if hero == null:
+		hero = Hero.nearest(get_tree(), global_position)
+	if hero == null or _lost():
+		_go(RETURN)
+		return
+	match b_name:
+		"skittish", "curl_up":
+			_flee()
+		"circle_lunge", "hit_and_run":
+			_go(CIRCLE, _r(b.circle_time))
+		_:
+			_go(REST, 0.5)
+
+
+## The bear opens its chest only in `weak_open` of a clip, everyone else always shows the star.
+func _weak_window(dt: float) -> void:
+	if peaceful() or not b.get("weak_only_open", false):
+		return
+	var open := false
+	var c := look.player.current_animation
+	if c != "" and info.clips[c].has("weak_open"):
+		var at := look.player.current_animation_position
+		var w: Array = info.clips[c].weak_open
+		open = at > float(w[0]) - 0.1 and at < float(w[1]) + 0.15
+	open = open or state in [STAGGER, STUN]
+	look.weak_glow = move_toward(look.weak_glow, 1.0 if open else 0.0, dt * 7.0)
+
+
+# ------------------------------------------------------------------ body
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
+
+
+func _clip_len(c: String) -> float:
+	return float(info.clips[c].length)
+
+
+func _clip(c: String, blend := 0.2, speed := 1.0, restart := false) -> void:
+	var p := look.player
+	if not p.has_animation(c):
+		return
+	if restart:
+		p.stop(true)
+	if p.current_animation != c:
+		p.play(c, blend)
+	p.speed_scale = speed
+
+
+func _face(at: Vector3, dt: float, deg_s: float) -> void:
+	var d := _flat(at - global_position)
+	if d.length() > 0.1:
+		_yaw = rotate_toward(_yaw, atan2(d.x, d.z), deg_to_rad(deg_s) * dt)
+
+
+func _stop(dt: float) -> void:
+	_vel = _vel.move_toward(Vector3.ZERO, dt * 14.0)
+
+
+func _slide(dt: float) -> void:
+	_vel = _vel.move_toward(Vector3.ZERO, dt * 11.0)
+
+
+## Runs towards a point; blocked by something, it goes sideways around it for a moment.
+func _run(to: Vector3, speed: float, dt: float) -> void:
+	var d := _flat(to - global_position)
+	if d.length() < 0.15:
+		_stop(dt)
+		return
+	d = d.normalized()
+	if _dodge > 0.0:
+		_dodge -= dt
+		d = d.rotated(Vector3.UP, _dodge_dir * 1.25)
+	elif is_on_wall():
+		var n := _flat(get_wall_normal()).normalized()
+		if n.dot(d) < -0.35:
+			_dodge = 0.55
+			_dodge_dir = signf(n.cross(d).y) if absf(n.cross(d).y) > 0.05 else (1.0 if _rng.randf() < 0.5 else -1.0)
+			_dodge_dir = -_dodge_dir if _blocked > 1.0 else _dodge_dir
+	if _flat(get_real_velocity()).length() < speed * 0.3:
+		_blocked += dt
+	else:
+		_blocked = maxf(0.0, _blocked - dt * 2.0)
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):      # nobody stands inside another
+		if o != self:
+			var a := _flat(global_position - o.global_position)
+			if a.length() < 1.2 and a.length() > 0.01:
+				d += a.normalized() * (1.2 - a.length())
+	if global_position.z < min_z + 1.0 and d.z < 0.0:
+		d.z = 0.3
+	d = d.normalized()
+	_vel = _vel.move_toward(d * speed, dt * maxf(9.0, speed * 4.0))
+	if _vel.length() > 0.1:
+		_yaw = rotate_toward(_yaw, atan2(_vel.x, _vel.z), deg_to_rad(420) * dt)
+	var v := _vel.length()
+	var walk := float(info.walk_speed)
+	var run := float(info.run_speed)
+	if v > (walk + run) * 0.32:
+		_clip("run", 0.15, clampf(v / run, 0.55, 2.2))
+	else:
+		_clip("walk", 0.2, clampf(v / walk, 0.5, 2.6))
+
+
+func _gravity(dt: float) -> void:
+	if is_on_floor():
+		_vy = maxf(_vy, -0.5) if _vy > 0.0 else -0.5
+	else:
+		_vy -= 16.0 * dt
+	if state == DEAD:
+		_slide(dt)
+		if is_on_floor() and _vel.length() < 0.05:
+			return
+	velocity = _vel + Vector3.UP * _vy
+	move_and_slide()
+	if global_position.y < -12.0:
+		global_position = home + Vector3.UP * 0.3
+		_vy = 0.0
+
+
+# ------------------------------------------------------------------ voice
+func _voice(what: String) -> void:
+	if _voice_t > 0.0 and what == "alert":
+		return
+	_voice_t = 4.0
+	var n := {"wolf": "wolf_growl", "fox": "fox", "bear": "bear_growl", "boar": "boar"}.get(kind, "squeak") as String
+	if what == "die" and kind == "wolf":
+		n = "wolf_yelp"
+	var pitch: float = {"hare": 1.0, "squirrel": 1.35, "hedgehog": 0.75}.get(kind, 1.0)
+	if what in ["hurt", "die"]:
+		pitch *= 1.12
+	Sfx.play_at(n, global_position, 0.0, pitch)

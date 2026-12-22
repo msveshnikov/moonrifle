@@ -1,0 +1,203 @@
+extends Node
+## Autoload "Sfx": sounds, Felix's voice, ambience and music. Files are found by name: assets/audio/sfx/<name>[_1.._9].(ogg|mp3|wav);
+## several takes are chosen at random. Music: assets/audio/music/<theme>[_n].(mp3|ogg), themes menu, castle, forest, fight, dawn.
+
+const DIR := "res://assets/audio/"
+const EXT := ["mp3", "ogg", "wav"]
+
+var streams := {}                          ## name -> [AudioStream]
+var music := {}                            ## theme -> [path]
+var theme := ""
+var _pool: Array[AudioStreamPlayer] = []
+var _pool3: Array[AudioStreamPlayer3D] = []
+var _mus: Array[AudioStreamPlayer] = []
+var _cur := 0
+var _amb: AudioStreamPlayer
+var _amb_name := ""
+var _voice: AudioStreamPlayer
+var _loops := {}
+var missing := {}
+var played := {}                           ## counts, for the autotest
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b in ["Music", "SFX", "Voice"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_pool.append(p)
+	for i in 18:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = "SFX"
+		p.unit_size = 7.0
+		p.max_distance = 60.0
+		p.attenuation_filter_cutoff_hz = 8000
+		add_child(p)
+		_pool3.append(p)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Music"
+		p.volume_db = -60.0
+		add_child(p)
+		_mus.append(p)
+		p.finished.connect(_music_end.bind(i))
+	_amb = AudioStreamPlayer.new()
+	_amb.bus = "SFX"
+	add_child(_amb)
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = "Voice"
+	add_child(_voice)
+	for f in ResourceLoader.list_directory(DIR + "sfx"):
+		if f.get_extension() in EXT:
+			streams.get_or_add(_base(f), []).append(load(DIR + "sfx/" + f))
+	for f in ResourceLoader.list_directory(DIR + "music"):
+		if f.get_extension() in EXT:
+			music.get_or_add(_base(f), []).append(DIR + "music/" + f)
+	for t in music:                                  # <theme>_0 is the synthesized stand-in, recorded tracks replace it
+		var real: Array = music[t].filter(func(x: String): return not x.get_basename().ends_with("_0"))
+		if not real.is_empty():
+			music[t] = real
+	Game.settings_changed.connect(_volumes)
+	_volumes()
+
+
+static func _base(f: String) -> String:
+	var b := f.get_basename()
+	var cut := b.rfind("_")
+	return b.left(cut) if cut > 0 and b.substr(cut + 1).is_valid_int() else b
+
+
+func _volumes() -> void:
+	for k in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"], ["Voice", "voice"]]:
+		var v: float = Game.settings[k[1]]
+		var i := AudioServer.get_bus_index(k[0])
+		AudioServer.set_bus_mute(i, v < 0.01)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.01)))
+
+
+func pick(n: String) -> AudioStream:
+	played[n] = int(played.get(n, 0)) + 1
+	if not streams.has(n):
+		if not missing.has(n):
+			missing[n] = true
+			push_warning("no sound: " + n)
+		return null
+	var l: Array = streams[n]
+	return l[randi() % l.size()]
+
+
+func play(n: String, db := 0.0, pitch := 1.0) -> void:
+	var st := pick(n)
+	if st == null:
+		return
+	for p in _pool:
+		if not p.playing:
+			p.stream = st
+			p.volume_db = db
+			p.pitch_scale = pitch
+			p.play()
+			return
+
+
+func play_at(n: String, at: Vector3, db := 0.0, pitch := 1.0) -> void:
+	var st := pick(n)
+	if st == null:
+		return
+	for p in _pool3:
+		if not p.playing:
+			p.stream = st
+			p.global_position = at + Vector3.UP
+			p.volume_db = db
+			p.pitch_scale = pitch * randf_range(0.95, 1.05)
+			p.play()
+			return
+
+
+func step(at: Vector3, world: Node, speed: float) -> void:
+	var ground: String = world.get("ground") if "ground" in world else "stone"
+	play_at("step_" + ground, at, -12.0 + minf(speed, 6.0), randf_range(0.92, 1.08))
+
+
+## A looping sound that belongs to a node (the cauldron, a hearth); it goes away with the node.
+func loop_on(node: Node3D, n: String, db := 0.0, reach := 14.0) -> void:
+	var st := pick(n)
+	if st == null:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = looped(st)
+	p.bus = "SFX"
+	p.volume_db = db
+	p.unit_size = 3.0
+	p.max_distance = reach
+	p.autoplay = true
+	node.add_child(p)
+
+
+static func looped(st: AudioStream) -> AudioStream:
+	st = st.duplicate()
+	if st is AudioStreamMP3 or st is AudioStreamOggVorbis:
+		st.loop = true
+	elif st is AudioStreamWAV:
+		st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		st.loop_end = int(st.get_length() * st.mix_rate)
+	return st
+
+
+func ambience(n: String, db := -8.0) -> void:
+	if n == _amb_name:
+		return
+	_amb_name = n
+	_amb.stop()
+	if n == "":
+		return
+	var st := pick(n)
+	if st:
+		_amb.stream = looped(st)
+		_amb.volume_db = db
+		_amb.play()
+
+
+## Felix's recording of a line, its length in seconds or 0.
+func voice(id: String) -> float:
+	var p := DIR + "voice/%s/%s.mp3" % [Game.lang(), id]
+	if not ResourceLoader.exists(p):
+		return 0.0
+	_voice.stream = load(p)
+	_voice.play()
+	return _voice.stream.get_length()
+
+
+# ------------------------------------------------------------------ music
+func set_theme(t: String) -> void:
+	if t == theme:
+		return
+	theme = t
+	_next_track(1.6 if t == "fight" else 3.0)
+
+
+func _next_track(fade: float) -> void:
+	var list: Array = music.get(theme, music.get("forest" if theme == "dawn" else "castle", []))
+	var old := _mus[_cur]
+	create_tween().tween_property(old, "volume_db", -60.0, fade)
+	get_tree().create_timer(fade, true, false, true).timeout.connect(func():
+		if old != _mus[_cur]:
+			old.stop())
+	_cur = 1 - _cur
+	var p := _mus[_cur]
+	p.stop()
+	if list.is_empty():
+		return
+	var path: String = list[randi() % list.size()]
+	p.stream = load(path)
+	p.volume_db = -40.0
+	p.play()
+	create_tween().tween_property(p, "volume_db", -6.0, fade * 0.6)
+
+
+func _music_end(i: int) -> void:
+	if i == _cur:
+		_next_track(1.0)

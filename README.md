@@ -6,19 +6,16 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Status: in development](https://img.shields.io/badge/status-in%20development-c0392b?style=for-the-badge)
+![Status: playable](https://img.shields.io/badge/status-0.1%20playable-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
 
-![The castle at night, concept art](concept/locations/castle_exterior_night.png)
+### [▶ Play in the browser](https://maxims.top/moonrifle/) &nbsp;·&nbsp; [⬇ Windows and Android](https://github.com/msveshnikov/moonrifle/releases/latest)
 
-<sub>Concept art: the castle, seen from the cursed forest</sub>
+![The great hall with its braziers lit](renders/previews/game/hall_lit.jpg)
 
 </div>
-
-> **There is no playable build yet.** The world, the characters, the levels with their beasts and effects are
-> done; the game code comes next. What you read below is the design of stage 1, a single-player vertical slice.
 
 ## The story
 
@@ -40,24 +37,33 @@ you: *"Again?"*
 | 🐺 **Cursed forest** | Hares, squirrels, hedgehogs, foxes, wolves and boars, and a bear at the far end. |
 | 🌅 **Dawn** | A cleared ring of the forest comes back to life. |
 
-Planned for Windows, the browser and Android: mouse, gamepad, or touch with gyro aiming.
+For Windows, the browser and Android; in Russian and English.
 
-## The world so far
+### Controls
 
-Models from this repository, rendered in Godot.
+| | Mouse and keyboard | Gamepad | Phone |
+|---|---|---|---|
+| Walk, run | `W A S D`, `Shift` | left stick, press it to run | floating stick on the left, push it to the edge to run |
+| Look | mouse | right stick | drag on the right, tilt the phone while aiming |
+| Aim, fire | right button, left button | `LT`, `RT` | round buttons |
+| Change the charge | wheel, `Q` or `1` `2` `3` | `LB` `RB` | cartridge button |
+| Magic shove | `F` | `B` | wave button |
+| Use, talk to the cat | `E` | `X` | hand button |
+| Jump | `Space` | `A` | arrow button |
+| Pause | `Esc` | `Start` | top right corner |
+
+The settings have a large interface for the TV, aim assist, gyroscope, brightness and three graphics levels.
+
+**First steps:** leave through the big gate of the hall, shoot what glows, bring the trophies home. Brew them in the cauldron in the cellar, forge
+charges on the anvil, then break the seals of the greenhouse and the library.
+
+## Pictures from the game
 
 | | |
 |---|---|
-| ![Castle at night](renders/previews/levels/outside_exterior_night.jpg) | ![The bridge](renders/previews/levels/outside_bridge_night.jpg) |
-| **The castle** from the forest edge | **The bridge**, and the crimson mist far behind |
-| ![Great hall](renders/previews/levels/hall_from_gate_night.jpg) | ![Library](renders/previews/levels/library_concept_night.jpg) |
-| **Great hall** | **Library** |
-| ![Forge](renders/previews/levels/forge_concept_night.jpg) | ![Greenhouse](renders/previews/levels/greenhouse_concept_lit_room.jpg) |
-| **Forge** | **Greenhouse**, lit |
-| ![Beasts in the forest](renders/previews/levels/population_beasts.jpg) | ![Felix and the stations](renders/previews/levels/population_rooms.jpg) |
-| **Ring 1** with its beasts, night and dawn | **Felix at his posts**, cauldron and anvil |
-| ![Cursed beasts](renders/previews/godot/mobile_pack_night.jpg) | ![The same beasts at dawn](renders/previews/godot/mobile_pack_dawn.jpg) |
-| **Cursed beasts** at night, in Godot | **The same beasts** at dawn |
+| ![In the bedroom](renders/previews/game/bedroom.jpg) | ![In the cursed forest](renders/previews/game/forest.jpg) |
+| ![The greenhouse](renders/previews/game/greenhouse.jpg) | ![The library](renders/previews/game/library.jpg) |
+| ![The castle from the forest](renders/previews/game/castle.jpg) | ![Dawn over ring 1](renders/previews/game/dawn.jpg) |
 
 <details>
 <summary><b>More concept art</b></summary>
@@ -78,7 +84,7 @@ Models from this repository, rendered in Godot.
 - [x] [Task 2](task2.md): Selena, Felix and the cursed beasts ([report](report_task2.md))
 - [x] [Task 3](task3.md): six levels and their lighting ([report](report_task3.md))
 - [x] [Task 4](task4.md): population, loot and effects ([report](report_task4.md))
-- [ ] [Task 5](task5.md): the game itself, with builds for Windows, web and Android
+- [x] [Task 5](task5.md): the game itself, with builds for Windows, web and Android ([report](report_task5.md))
 
 ## How it is made
 
@@ -87,7 +93,7 @@ The game is built by [Claude Code](https://claude.com/claude-code) with the
 own session.
 
 **Concept art** (ChatGPT, Gemini) → **models and rigs** (Tripo AI) → **castle, terrain and processing** (Python in
-headless Blender) → **levels assembled from JSON** (Godot)
+headless Blender) → **levels assembled from JSON** (Godot) → **voice and sounds** (ElevenLabs, numpy)
 
 The design document is [in Russian](Moonrifle%20—%20concept%20art%20and%20tasks.md). Every decision and every known
 problem is written down in [decisions.md](decisions.md) and [issues.md](issues.md).
@@ -103,8 +109,8 @@ problem is written down in [decisions.md](decisions.md) and [issues.md](issues.m
 - Tripo AI (Tripo MCP, personal Studio account): characters, furniture, props, trees. Task ids in
   `blender/tripo/tripo_jobs.json`, raw downloads in `blender/tripo/raw/`.
 - Concept art: ChatGPT in the Claude desktop built-in browser (or Gemini in AI Studio by hand), `concept/`.
-- Deploy: `scp build/web/* build/android/Moonrifle.apk ubuntu@severance.lol:/var/www/maxims/moonrifle/` →
-  https://maxims.top/moonrifle/
+- Deploy: `scp build/web/* build/android/Moonrifle.apk build/windows/Moonrifle.exe ubuntu@severance.lol:/var/www/maxims/moonrifle/` →
+  https://maxims.top/moonrifle/ (on the server itself: `cp`)
 
 ## Layout
 ```
@@ -160,6 +166,18 @@ python blender/scripts/build_population.py                                # <id>
 bash tools/level_check/run.sh [folder] pop sweep bursts shots             # posts and walks, "room lights up", one shots, every camera
 python blender/scripts/level_sheets.py <folder>                           # population_*.jpg, effects.jpg, light_sweep.jpg
 ```
+
+### Task 5: the game
+```
+python tools/make_sfx.py && python tools/make_music.py                    # synthesized sounds and stand-in music
+python tools/textures.py desktop && godot --headless --import             # texture profile that is committed
+bash tools/autotest.sh                                                    # a bot plays the whole loop, headless, 15 s; log in autotest.log
+bash tools/autotest.sh shots                                              # the same with pictures in renders/game (RENDERER, RES, QUALITY, FPS)
+godot --path . -- --tour="hall;outside:0,0.6,30,0" --lit --nohud           # pictures of chosen places (level:x,y,z,yaw)
+bash tools/build.sh [windows] [android] [web]                             # build/<target>; Android and web get lighter textures
+```
+Flags after `--`: `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
+New music: put `menu_1.mp3`, `castle_1.mp3`, `forest_1.mp3`, `fight_1.mp3`, `dawn_1.mp3` into `assets/audio/music/` and build again. Licences: `assets/audio/CREDITS.md`.
 
 In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.

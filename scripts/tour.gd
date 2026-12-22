@@ -1,0 +1,42 @@
+extends Node
+## --tour=<level>:<x>,<y>,<z>,<yaw>[,<pitch>][;...]   screenshots behind her back at given places, renders/game/tour_*.png
+##   --lit   every lamp of the rooms burns        --dawn   ring 1 is cleared        --nohud
+
+var world: Node3D
+
+
+func _ready() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://renders/game"))
+	Game.s = Game.fresh()
+	Game.s.intro = true
+	Game.s.doors = {"INT_door_greenhouse": true, "INT_door_library": true}
+	Game.s.ring1 = Game.flags.has("dawn")
+	if Game.flags.has("lit"):
+		for l in Game.LEVELS:
+			for g in LevelBuilder.load_layout(l).lights:
+				Game.set_lit(l, g.name)
+	var n := 0
+	for stop in str(Game.flags.tour).split(";"):
+		var id := stop.get_slice(":", 0)
+		var a := stop.get_slice(":", 1).split_floats(",") if ":" in stop else PackedFloat64Array()
+		if world.level_id != id or not world.playing:
+			if world.playing:
+				await world.go(id, "MARK_spawn")
+			else:
+				await world.start(id, "MARK_spawn")
+		if a.size() >= 4:
+			world.hero.teleport(Vector3(a[0], a[1], a[2]), a[3])
+			if a.size() > 4:
+				world.hero.cam_pitch = a[4]
+		world.ui.root.visible = not Game.flags.has("nohud")
+		for i in int(Game.flags.get("frames", 24)):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		n += 1
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://renders/game/tour_%02d_%s.png" % [n, id]))
+		print("TOUR %d %s draw calls %d primitives %d" % [n, stop, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	get_tree().quit()

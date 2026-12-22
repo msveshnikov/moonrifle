@@ -1,0 +1,877 @@
+extends Node3D
+## The main scene: title, levels built from JSON, doors with a fade, what can be used where, the hunt, death and the way home.
+
+signal level_ready(id: String)
+
+const SKY_TIME := {"outside": "forest"}
+const PICK_RADIUS := 1.7
+
+var level: Node3D
+var level_id := ""
+var layout := {}
+var pop: Population
+var felix: Felix
+var hero: Hero                             ## the hero of this screen
+var ground := "stone"
+var ui: Hud
+var menus: Menus
+var touch: TouchControls
+var drops := []                            ## {node, item, count, pos}
+var cache_node: Node3D
+var beasts: Array[Beast] = []
+var playing := false
+var busy := false                          ## a door, a death: no pause and no interaction
+var use := {}                              ## what E does now: {kind, name, text, ...}
+var preset := ""
+
+var _interactables := []
+var _t := 0.0
+var _respawn_t := 0.0
+var _save_t := 0.0
+var _hit_stop := 0.0
+var _hint_t := 0.0
+var _loaded := {}
+var _dawn_running := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	randomize()
+	ui = Hud.new()
+	ui.world = self
+	add_child(ui)
+	touch = TouchControls.new()
+	touch.world = self
+	ui.add_child(touch)
+	menus = Menus.new()
+	menus.world = self
+	add_child(menus)
+	Game.settings_changed.connect(_quality)
+	if Game.flags.has("autotest"):
+		var t: Node = load("res://scripts/autotest.gd").new()
+		t.world = self
+		add_child(t)
+	elif Game.flags.has("tour"):
+		var t: Node = load("res://scripts/tour.gd").new()
+		t.world = self
+		add_child(t)
+	else:
+		show_title()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			quit_save()
+			get_tree().quit()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if menus and menus.is_open():
+				menus.back()
+			elif playing:
+				pause()
+			else:
+				get_tree().quit()
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if playing and not Game.flags.has("autotest") and not Game.flags.has("tour"):
+				quit_save()
+				if not busy and not menus.is_open():
+					pause()
+
+
+func quit_save() -> void:
+	if playing:
+		Game.save()
+
+
+# ------------------------------------------------------------------ title, new game
+func show_title() -> void:
+	playing = false
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	_clear_level()
+	if hero:
+		hero.queue_free()
+		hero = null
+	ui.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Sfx.ambience("")
+	Sfx.set_theme("menu")
+	menus.title()
+
+
+func new_game() -> void:
+	Game.s = Game.fresh()
+	await start("bedroom", "MARK_respawn")
+
+
+func continue_game() -> void:
+	if not Game.load_save():
+		await new_game()
+		return
+	Game.bank_trip()
+	await start("hall" if Game.s.intro else "bedroom", "MARK_spawn")
+
+
+func start(id: String, spawn: String) -> void:
+	menus.close_all()
+	_make_hero()
+	ui.visible = true
+	playing = true
+	await go(id, spawn)
+	if not Game.s.intro:
+		Game.s.intro = true
+		if felix:
+			felix.speak(Tx.felix().intro[0])
+		ui.toast(Tx.t("tut_move"), UiKit.GOLD)
+
+
+func _make_hero() -> void:
+	if hero:
+		hero.queue_free()
+	hero = Hero.new()
+	hero.name = "Selena"
+	hero.input = HeroInputLocal.new()
+	hero.add_child(hero.input)
+	add_child(hero)
+	hero.camera.make_current()
+	hero.fired.connect(_on_fired)
+	hero.died.connect(_on_died)
+	hero.hurt_by.connect(func(a: float): ui.hurt(a))
+
+
+# ------------------------------------------------------------------ levels
+func go(id: String, spawn: String, why := "enter") -> void:
+	busy = true
+	hero.frozen = true
+	var t0 := Time.get_ticks_msec()
+	await ui.fade(1.0, 0.25)
+	Engine.time_scale = 1.0
+	var from := level_id
+	var came_back := id != "outside" and from == "outside"
+	_clear_level()
+	await _load_assets(id)
+	_build(id, why)
+	hero.armed = id == "outside"
+	hero.in_moonlight = id == "outside"
+	var m := level.find_child(spawn, true, false) as Node3D
+	if m == null:
+		m = level.find_child("MARK_spawn", true, false) as Node3D
+	var data: Dictionary = m.get_meta("data")
+	hero.teleport(LevelBuilder.v3(data.pos) + Vector3.UP * 0.05, data.yaw)
+	if spawn == "MARK_respawn":                    # seen from the room: she by the window, the cat on the bed
+		hero.cam_yaw = deg_to_rad(240.0) + PI
+	Game.s.level = id
+	if came_back and why == "enter":
+		var n := Game.bank_trip()
+		if n > 0:
+			ui.toast(Tx.t("banked", [n]), UiKit.GOLD)
+	if id == "outside" and from != "" and from != "outside":
+		Game.s.trips = int(Game.s.trips) + 1
+	if id != "outside":
+		Game.save()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	level_ready.emit(id)
+	ui.loading(false)
+	hero.frozen = why != "enter"
+	busy = false
+	ui.banner(Tx.t(id), 2.2)
+	_greet(came_back and why == "enter", from)
+	Game.s.visited[id] = true
+	if Game.flags.has("perf"):
+		print("LEVEL %s ready in %d ms" % [id, Time.get_ticks_msec() - t0])
+	await ui.fade(0.0, 0.35)
+
+
+## Loads the models of a level a few per frame, with a progress bar the first time.
+func _load_assets(id: String) -> void:
+	if _loaded.has(id):
+		return
+	_loaded[id] = true
+	var d := LevelBuilder.load_layout(id)
+	var list := {}
+	for i in d.instances:
+		list[LevelBuilder.LIB[i.lib] % i.asset] = [i.lib, i.asset]
+	var other := ["res://assets/characters/felix.gltf"]
+	if id == "outside":
+		for z in Population.load_data(id).zones:
+			var p: String = CreatureVisuals.DIR + z.who + ".gltf"
+			if p not in other:
+				other.append(p)
+	ui.loading(true, 0.0, Tx.t("loading_forest" if id == "outside" else "loading"))
+	await get_tree().process_frame
+	var n := 0
+	var all := list.size() + other.size()
+	var t := Time.get_ticks_msec()
+	for p in list:
+		LevelBuilder._scene(list[p][0], list[p][1])
+		n += 1
+		if Time.get_ticks_msec() - t > 40:
+			ui.loading(true, float(n) / all)
+			await get_tree().process_frame
+			t = Time.get_ticks_msec()
+	for p in other:
+		LevelBuilder._scenes[p] = load(p)
+		n += 1
+		ui.loading(true, float(n) / all)
+		await get_tree().process_frame
+
+
+func _clear_level() -> void:
+	get_tree().call_group("beasts", "remove_from_group", "beasts")
+	get_tree().call_group("felix", "remove_from_group", "felix")
+	beasts.clear()
+	drops.clear()
+	_interactables.clear()
+	use = {}
+	cache_node = null
+	felix = null
+	pop = null
+	if level:
+		remove_child(level)
+		level.queue_free()
+		level = null
+
+
+func _build(id: String, why: String) -> void:
+	level_id = id
+	level = LevelBuilder.build(id)
+	layout = level.get_meta("layout")
+	add_child(level)
+	preset = _preset_for(id)
+	LevelBuilder.apply_preset(level, preset)
+	if preset != "lit_room" and id != "outside":
+		for g in Game.s.lit.get(id, {}):
+			LevelBuilder.set_lit(level, g, true)
+	pop = Population.add_to(level)
+	pop.process_mode = Node.PROCESS_MODE_PAUSABLE
+	ground = "forest" if id == "outside" else "stone"
+	for d in layout.doors:
+		if d.has("seal") and Game.door_open(d.name):
+			var s := level.find_child(d.seal, true, false)
+			if s:
+				s.queue_free()
+	_collect_interactables()
+	felix = Felix.make(pop, id, why)
+	if felix:
+		felix.says.connect(ui.felix_says)
+	if id == "outside":
+		_spawn_beasts()
+		_show_cache()
+		Sfx.ambience("amb_dawn" if Game.s.ring1 else "amb_forest", -6.0)
+	else:
+		Sfx.ambience("amb_castle", -14.0)
+	for n in level.get_node("Props").get_children():
+		match n.get_meta("asset", ""):
+			"cauldron":
+				Sfx.loop_on(n, "cauldron_loop", -4.0, 14.0)
+			"fireplace", "fireplace_grand":
+				Sfx.loop_on(n, "fire_loop", -6.0, 12.0)
+			"fountain":
+				Sfx.loop_on(n, "fountain_loop", -8.0, 12.0)
+	_quality()
+
+
+func _preset_for(id: String) -> String:
+	if id == "outside":
+		return "dawn" if Game.s.ring1 else "night"
+	if Game.lit_count(id) >= layout.lights.size() and layout.lights.size() > 0:
+		return "lit_room"
+	return layout.lighting.default
+
+
+func _quality() -> void:
+	if not level:
+		return
+	var q := Game.quality()
+	var e: Environment = (level.get_node("Environment") as WorldEnvironment).environment
+	e.glow_enabled = q > 0
+	e.adjustment_brightness = float(Game.settings.bright) * ((0.9 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.12)
+			if level_id == "outside" and preset == "night" else 1.0)      # moonlight is harsher in the Compatibility renderer
+	var sun: DirectionalLight3D = level.get_node("Sun")
+	sun.directional_shadow_max_distance = [28.0, 42.0, 60.0][q]
+	if sun.visible:
+		sun.shadow_enabled = q > 0 and bool(layout.lighting.presets[preset].get("sun", {}).get("shadow", false))
+
+
+func _greet(came_back: bool, from: String) -> void:
+	if not felix or not Game.s.intro:
+		return
+	if level_id == "outside":
+		felix.say("gate_dawn" if Game.s.ring1 else "gate_leave")
+		return
+	if came_back:                            # he meets her at the gate in the hall
+		var had := false
+		for t in Game.TROPHIES:
+			had = had or Game.count(t) > 0
+		felix.say("gate_back" if had else "gate_empty")
+	elif from != "" and (not Game.s.visited.has(level_id) or randf() < 0.35):
+		felix.say({"library": "lore"}.get(level_id, level_id))
+
+
+# ------------------------------------------------------------------ beasts
+func _spawn_beasts() -> void:
+	var dawn: bool = Game.s.ring1
+	for z in pop.data.zones:
+		for i in int(z.count):
+			var id := "%s_%d" % [z.name, i + 1]
+			if not dawn and Game.s.dead.has(id):
+				if z.respawn.on_return or float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0:
+					Game.s.dead.erase(id)
+				else:
+					continue
+			_spawn(z, i)
+
+
+func _spawn(z: Dictionary, i: int) -> Beast:
+	var b := Beast.make(pop, z, i)
+	b.min_z = float(layout.play.z[0]) if layout.play is Dictionary else 25.0
+	b.killed.connect(_on_killed)
+	beasts.append(b)
+	return b
+
+
+## Zones refill with time, never near a hero.
+func _respawn() -> void:
+	if Game.s.ring1:
+		return
+	for z in pop.data.zones:
+		for i in int(z.count):
+			var id := "%s_%d" % [z.name, i + 1]
+			if Game.s.dead.has(id) and float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0 \
+					and hero.global_position.distance_to(LevelBuilder.v3(z.members[i].pos)) > float(z.respawn.min_hero_distance):
+				Game.s.dead.erase(id)
+				_spawn(z, i)
+
+
+func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary) -> void:
+	var a: Dictionary = Game.loot.ammo[ammo]
+	ShotFx.shot(level, from, to, ammo)
+	Sfx.play_at({"ammo_moon": "shot_moon", "ammo_fire": "shot_fire", "ammo_burst": "shot_burst"}[ammo], from, 2.0)
+	var b: Beast = hit.beast
+	if b or hit.world:
+		ShotFx.impact(level, to, ammo, hit.weak)
+	if b:
+		hero.combat_t = 0.0
+		Sfx.play_at("hit_weak" if hit.weak else "hit_body", to, 0.0)
+		b.hit(a, hit.weak, hero.global_position)
+		if hit.weak:
+			ui.hit_marker(true)
+			_hit_stop = 0.12
+		else:
+			ui.hit_marker(false)
+	if a.has("area"):
+		ShotFx.explosion(level, to, a.area.radius)
+		Sfx.play_at("explosion", to, 3.0)
+		Game.shake = maxf(Game.shake, 0.5)
+		for o: Beast in get_tree().get_nodes_in_group("beasts"):
+			if o != b and o.global_position.distance_to(to) < float(a.area.radius) + o.reach():
+				o.damage(a.area.damage, hero.global_position)
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):
+		o.hear(to, 7.0)
+		o.hear(from, 11.0)
+
+
+func _on_killed(b: Beast, weak: bool) -> void:
+	beasts.erase(b)
+	pop.trigger("beast_killed", b.look.weak_position())
+	Sfx.play_at("curse_lift", b.global_position, -2.0)
+	ui.toast(Tx.t("weak_kill" if weak else "kill"), UiKit.GOLD if weak else UiKit.TEXT)
+	Game.killed(b.zone, b.id)
+	for d in Game.loot.drops[b.kind]:
+		if randf() < float(d.chance) + float(d.get("curse", 0.0)) * float(b.zone.curse):
+			_drop(d.item, randi_range(int(d.count[0]), int(d.count[1])), b.global_position)
+	if Game.ring_ready(pop.data.ring):
+		_dawn()
+
+
+func _drop(item: String, n: int, at: Vector3) -> void:
+	var a := randf() * TAU
+	var p := at + Vector3(cos(a), 0, sin(a)) * randf_range(0.35, 0.9)
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 3.0, Hero.LAYER_WORLD)
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	if h:
+		p = h.position
+	drops.append({"node": pop.drop(item, p + Vector3.UP * 0.25), "item": item, "count": n, "pos": p})
+
+
+func _pick_up() -> void:
+	for d in drops.duplicate():
+		if hero.global_position.distance_to(d.pos) < PICK_RADIUS:
+			drops.erase(d)
+			Game.give(d.item, d.count, true)
+			ui.item_toast(d.item, d.count)
+			Sfx.play("pickup", -4.0)
+			if is_instance_valid(d.node):
+				d.node.queue_free()
+
+
+# ------------------------------------------------------------------ dawn
+func _dawn() -> void:
+	if _dawn_running:
+		return
+	_dawn_running = true
+	Game.s.ring1 = true
+	Game.s.dead = {}
+	await get_tree().create_timer(1.6, false).timeout
+	if level_id != "outside":
+		_dawn_running = false
+		return
+	hero.invulnerable = 8.0
+	for b in beasts:
+		pop.trigger("ring_cleared", b.global_position + Vector3.UP * 0.5)
+		b.look.fade_curse(0.0, 3.0)
+		b.set_mood(true)
+	Sfx.play("dawn", 0.0)
+	Sfx.set_theme("dawn")
+	await ui.flash_to(Color(1.0, 0.86, 0.66), 1.4)
+	if level_id == "outside" and level:
+		preset = "dawn"
+		LevelBuilder.apply_preset(level, "dawn")
+		pop.apply_preset("dawn")
+		_quality()
+		for b in beasts:
+			for f in b.model.get_children():
+				if f.has_meta("fx"):
+					f.queue_free()
+		Sfx.ambience("amb_dawn", -4.0)
+	ui.flash_from(2.2)
+	ui.big_title(Tx.t("dawn_title"), Tx.t("dawn_text") + "\n" + Tx.t("dawn_after"))
+	if felix:
+		felix.speak(Tx.felix().dawn[0])
+	Game.save()
+	_dawn_running = false
+
+
+# ------------------------------------------------------------------ death
+func _on_died(h: Hero) -> void:
+	busy = true
+	use = {}
+	Game.s.deaths = int(Game.s.deaths) + 1
+	Engine.time_scale = 1.0
+	Sfx.set_theme("castle")
+	ui.death()
+	var lost: Dictionary = Game.s.trip.duplicate()
+	var old: Dictionary = Game.s.cache.get("items", {})
+	if not lost.is_empty() and level_id == "outside":
+		for k in old:                          # an older cache moves here too, nothing is lost for good
+			lost[k] = int(lost.get(k, 0)) + int(old[k])
+		var p: Vector3 = h.global_position
+		var play: Dictionary = layout.play
+		if p.z < float(play.z[0]) or not h.is_on_floor() or absf(p.x) > absf(float(play.x[0])) - 1.0:
+			p = (level.find_child(Game.loot.death.fallback, true, false) as Node3D).global_position
+		Game.s.cache = {"pos": [p.x, p.y, p.z], "items": lost}
+	Game.s.trip = {}
+	await get_tree().create_timer(3.4, false).timeout
+	if h != hero or not playing:
+		return
+	await ui.fade(1.0, 0.8)
+	h.revive()
+	await go("bedroom", "MARK_respawn", "wake_after_death")
+	await _wake(not lost.is_empty())
+
+
+func _wake(lost: bool) -> void:
+	busy = true
+	hero.frozen = true
+	var secs := hero.gesture("sit_hurt")
+	ui.death_over()
+	await get_tree().create_timer(1.0, false).timeout
+	if felix:
+		felix.speak(Tx.felix().again[0] if int(Game.s.deaths) == 1 else Tx.felix().again[randi() % Tx.felix().again.size()])
+	await get_tree().create_timer(maxf(0.5, secs - 1.2), false).timeout
+	if not is_instance_valid(hero):
+		return
+	hero.frozen = false
+	busy = false
+	if lost:
+		ui.toast(Tx.t("cache_lost"), UiKit.BAD)
+	Game.save()
+
+
+func _show_cache() -> void:
+	if Game.s.cache.is_empty():
+		return
+	cache_node = pop.drop("cache", LevelBuilder.v3(Game.s.cache.pos) + Vector3.UP * 0.3)
+	var beam := MeshInstance3D.new()             # to be found from afar
+	var c := CylinderMesh.new()
+	c.top_radius = 0.05
+	c.bottom_radius = 0.16
+	c.height = 7.0
+	c.radial_segments = 8
+	c.material = ShotFx._mat(Color(1.0, 0.25, 0.2), "", 0.35)
+	beam.mesh = c
+	beam.position.y = 3.4
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cache_node.add_child(beam)
+
+
+func take_cache() -> void:
+	for k in Game.s.cache.items:
+		Game.give(k, int(Game.s.cache.items[k]), true)
+		ui.item_toast(k, int(Game.s.cache.items[k]))
+	Game.s.cache = {}
+	if cache_node:
+		cache_node.queue_free()
+		cache_node = null
+	Sfx.play("pickup", 0.0, 0.8)
+	ui.toast(Tx.t("cache_back"), UiKit.GOLD)
+
+
+# ------------------------------------------------------------------ things to use
+func _collect_interactables() -> void:
+	_interactables.clear()
+	for d in layout.doors:
+		_interactables.append({"kind": "door", "pos": LevelBuilder.v3(d.use), "radius": float(d.use_radius), "data": d})
+	for s in layout.stations:
+		_interactables.append({"kind": "station", "pos": LevelBuilder.v3(s.stand), "radius": float(s.radius), "data": s})
+	for l in layout.lights:
+		_interactables.append({"kind": "light", "pos": LevelBuilder.v3(l.pos), "radius": 2.3, "data": l})
+
+
+func _find_use() -> Dictionary:
+	var best := {}
+	var score := 9.0
+	var p := hero.global_position
+	for i in _interactables:
+		if i.kind == "light" and Game.is_lit(level_id, i.data.name):
+			continue
+		var d: Vector3 = i.pos - p
+		if absf(d.y) > 1.9:
+			continue
+		var flat := Vector2(d.x, d.z).length()
+		if flat < float(i.radius) and flat / float(i.radius) < score:
+			score = flat / float(i.radius)
+			best = i
+	if felix and p.distance_to(felix.global_position) < Felix.TALK_RADIUS and not felix.talking():
+		if best.is_empty() or best.kind != "station":
+			var s := p.distance_to(felix.global_position) / Felix.TALK_RADIUS
+			if s < score:
+				best = {"kind": "felix", "data": {"name": "felix"}}
+	if cache_node and p.distance_to(LevelBuilder.v3(Game.s.cache.pos)) < 2.0:
+		best = {"kind": "cache", "data": {"name": "cache"}}
+	if best.is_empty():
+		return {}
+	best = best.duplicate()
+	best.merge(_describe(best), true)
+	return best
+
+
+## {text, cost, ok} for the prompt.
+func _describe(i: Dictionary) -> Dictionary:
+	var d: Dictionary = i.data
+	match i.kind:
+		"door":
+			if d.get("sealed", false):
+				return {"text": Tx.t("sealed"), "ok": false}
+			if d.locked and not Game.door_open(d.name):
+				return {"text": Tx.t("open_for"), "cost": d.cost, "ok": Game.can_pay(d.cost)}
+			return {"text": Tx.t("go_castle" if level_id == "outside" else "go_" + d.target), "ok": true}
+		"light":
+			return {"text": Tx.t("light"), "ok": true}
+		"felix":
+			return {"text": Tx.t("pet" if felix.post.behaviour == "lie" else "talk"), "ok": true}
+		"cache":
+			return {"text": Tx.t("take_cache"), "ok": true}
+	var k: String = d.name.trim_prefix("INT_station_")
+	var need := _light_needed(d.name)
+	if need != "" and not Game.is_lit(level_id, need):
+		return {"text": Tx.t("too_dark"), "ok": false}
+	if Game.loot.harvest.has(d.name):
+		var left := harvest_left(d.name)
+		if left > 0.0:
+			return {"text": Tx.t("regrow", ["%d:%02d" % [int(left) / 60, int(left) % 60]]), "ok": false}
+	return {"text": Tx.t("use_" + k), "ok": true}
+
+
+## The new rooms start dark, their stations work once the lamp beside them burns.
+static func _light_needed(station: String) -> String:
+	return {"INT_station_fireflower": "INT_light_greenhouse_1", "INT_station_burstpod": "INT_light_greenhouse_2",
+		"INT_station_lectern": "INT_light_library_2", "INT_station_runebench": "INT_light_library_3"}.get(station, "")
+
+
+func harvest_left(station: String) -> float:
+	return maxf(0.0, float(Game.s.harvest.get(station, -1.0)) - float(Game.s.time))
+
+
+func interact() -> void:
+	var i := use
+	if i.is_empty() or busy:
+		return
+	var d: Dictionary = i.data
+	match i.kind:
+		"door":
+			_use_door(d)
+		"light":
+			light(d.name)
+		"felix":
+			felix.talk()
+		"cache":
+			take_cache()
+		"station":
+			if not i.ok:
+				Sfx.play("error", -6.0)
+				return
+			_use_station(d)
+	use = {}
+
+
+func _use_door(d: Dictionary) -> void:
+	if d.get("sealed", false):
+		Sfx.play_at("sealed", LevelBuilder.v3(d.pos), -2.0)
+		ui.toast(Tx.t("sealed_long"), UiKit.DIM)
+		return
+	if d.locked and not Game.door_open(d.name):
+		if not Game.pay(d.cost):
+			Sfx.play("error", -6.0)
+			if felix and not felix.talking():
+				felix.say("poor")
+			return
+		await unseal(d)
+		return
+	busy = true
+	hero.frozen = true
+	_swing(d)
+	Sfx.play("gate" if d.kind == "gate" else "door", -3.0)
+	await get_tree().create_timer(0.35).timeout
+	await go(d.target, "MARK_spawn_from_" + ("hall" if level_id == "hall" else level_id))
+
+
+func _swing(d: Dictionary) -> void:
+	var n := level.find_child(d.instance, true, false)
+	if not n:
+		return
+	for leaf in [["INT_door", 95.0], ["INT_gate_L", 80.0], ["INT_gate_R", -80.0]]:
+		var x := n.find_child(leaf[0], true, false) as Node3D
+		if x:
+			x.create_tween().tween_property(x, "rotation:y", x.rotation.y + deg_to_rad(leaf[1]), 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+func unseal(d: Dictionary) -> void:
+	busy = true
+	Game.s.doors[d.name] = true
+	Game.changed.emit()
+	Sfx.play_at("unseal", LevelBuilder.v3(d.pos), 2.0)
+	var s := level.find_child(d.seal, true, false) as Node3D
+	hero.gesture("cast")
+	Effects.burst(level, "anvil_runes", LevelBuilder.v3(d.pos) + Vector3.UP * 1.8, {"amount": 2.0})
+	if s:
+		var tw := s.create_tween().set_parallel(true)
+		tw.tween_property(s, "scale", Vector3.ONE * 0.02, 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(s, "position:y", s.position.y + 1.7, 1.3)
+		tw.chain().tween_callback(s.queue_free)
+	await get_tree().create_timer(1.4, false).timeout
+	if felix:
+		felix.say("open_" + d.target)
+	Game.save()
+	busy = false
+
+
+func light(group: String) -> void:
+	if Game.is_lit(level_id, group):
+		return
+	Game.set_lit(level_id, group)
+	Sfx.play_at("ignite", (level.find_child(group, true, false) as Node3D).global_position, 0.0)
+	hero.gesture("cast")
+	pop.trigger("light:" + group)
+	var n := Game.lit_count(level_id)
+	var all: int = layout.lights.size()
+	if n >= all:
+		preset = "lit_room"
+		var groups := ["base"]
+		for l in layout.lights:
+			groups.append(l.name)
+		Effects.light_sweep(level, groups, "lit_room", hero.global_position)
+		Sfx.play("room_lit", -2.0)
+		ui.big_title(Tx.t(level_id), Tx.t("room_lit"))
+		if felix:
+			felix.say("room_lit")
+	else:
+		ui.toast(Tx.t("rooms_lit", [n, all]), UiKit.GOLD)
+	Game.save()
+
+
+func _use_station(d: Dictionary) -> void:
+	_stand_at(d)
+	if Game.loot.harvest.has(d.name):
+		harvest(d)
+		return
+	menus.station(d.name.trim_prefix("INT_station_"), d)
+
+
+func _stand_at(d: Dictionary) -> void:
+	hero.velocity = Vector3.ZERO
+	create_tween().tween_property(hero.model, "rotation:y", hero.model.rotation.y + angle_difference(hero.model.rotation.y, deg_to_rad(d.stand_yaw)), 0.25)
+
+
+func harvest(d: Dictionary) -> void:
+	var h: Dictionary = Game.loot.harvest[d.name]
+	var first: bool = not Game.s.stations.has(d.name)
+	Game.s.stations[d.name] = true
+	Game.s.harvest[d.name] = float(Game.s.time) + float(h.regrow_s)
+	hero.gesture("cast")
+	pop.trigger("station:" + d.name)
+	Sfx.play_at("harvest", LevelBuilder.v3(d.fx), 0.0)
+	Game.give(h.item, int(h.count))
+	ui.item_toast(h.item, int(h.count))
+	if first:
+		ui.toast(Tx.t("new_ammo", [Game.item_name("ammo_" + d.ammo)]), UiKit.GOLD)
+
+
+## Called by the crafting panels: the animation and the effect, the panel stays open.
+func crafted(station: String, d: Dictionary, r: Dictionary, first: bool) -> void:
+	hero.gesture("joy" if first else "cast")
+	pop.trigger("station:INT_station_" + station)
+	Sfx.play_at({"cauldron": "brew", "anvil": "anvil"}.get(station, "unseal"), LevelBuilder.v3(d.fx), 0.0)
+
+
+func spend_upgrade(u: Dictionary) -> bool:
+	var lv := int(Game.s.upgrades.get(u.id, 0))
+	if lv >= u.levels.size() or not Game.pay(u.levels[lv].cost):
+		return false
+	Game.s.upgrades[u.id] = lv + 1
+	Game.changed.emit()
+	return true
+
+
+# ------------------------------------------------------------------ pause
+func pause() -> void:
+	if not playing or busy or menus.is_open():
+		return
+	menus.pause()
+
+
+func to_menu() -> void:
+	Game.save()
+	show_title()
+
+
+## The pointer, the time and the input follow what is on the screen.
+func refresh_mode() -> void:
+	var open := menus.is_open()
+	if hero and hero.input:
+		hero.input.enabled = playing and not open
+	get_tree().paused = open and menus.pauses()
+	if playing and not open and not Game.touch and not Game.flags.has("autotest") and not Game.flags.has("tour"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not playing:
+		return
+	if e.is_action_pressed("pause") and not menus.is_open():
+		pause()
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton and e.pressed and not Game.touch and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not menus.is_open():
+		refresh_mode()                       # the browser gives the pointer only after a click
+
+
+# ------------------------------------------------------------------ every frame
+func _process(dt: float) -> void:
+	if not playing or not hero or not level:
+		return
+	if get_tree().paused:
+		return
+	var rdt := dt / maxf(Engine.time_scale, 0.01)
+	_t += dt
+	Game.s.time = float(Game.s.time) + dt
+	if hero.global_position.y < float(layout.kill_y) and hero.alive and not busy:
+		_out_of_world()
+	if not busy and hero.alive and not menus.is_open():
+		use = _find_use()
+		if hero.input.take("interact"):
+			interact()
+	elif not busy:
+		use = {}
+		hero.input.take("interact")
+	else:
+		use = {}
+	if level_id == "outside" and hero.alive and not busy:
+		_pick_up()
+		Game.recharge(dt)
+		_respawn_t += dt
+		if _respawn_t > 3.0:
+			_respawn_t = 0.0
+			_respawn()
+	_slow_motion(rdt)
+	_music()
+	_save_t += dt
+	if _save_t > 45.0:
+		_save_t = 0.0
+		if level_id != "outside":
+			Game.save()
+	_bored(dt)
+
+
+func _slow_motion(rdt: float) -> void:
+	if menus.is_open():
+		Engine.time_scale = 1.0
+		return
+	_hit_stop = maxf(0.0, _hit_stop - rdt)
+	var want := 1.0
+	if hero.aiming:
+		want = Game.effect("aim_time_scale", Hero.SLOW)
+	if _hit_stop > 0.0:
+		want = 0.12
+	Engine.time_scale = move_toward(Engine.time_scale, want, rdt * 5.0)
+
+
+func _music() -> void:
+	if not hero.alive:
+		return
+	if level_id != "outside":
+		Sfx.set_theme("castle")
+		return
+	var fight := false
+	for b in beasts:
+		if is_instance_valid(b) and b.fighting() and b.global_position.distance_to(hero.global_position) < 26.0:
+			fight = true
+			break
+	if fight:
+		_hint_t = 6.0
+	_hint_t = maxf(0.0, _hint_t - get_process_delta_time())
+	Sfx.set_theme("fight" if _hint_t > 0.0 else ("dawn" if Game.s.ring1 else "forest"))
+
+
+var _idle_t := 0.0
+
+## Standing around in the castle for long: Felix offers a hint.
+func _bored(dt: float) -> void:
+	if level_id == "outside" or busy or menus.is_open() or hero.input.move.length() > 0.1:
+		_idle_t = 0.0
+		return
+	_idle_t += dt
+	if _idle_t > 40.0 and felix and not felix.talking():
+		_idle_t = -60.0
+		var h := Felix.hint()
+		felix.say(h[0], h[1])
+
+
+func _out_of_world() -> void:
+	var m := level.find_child("MARK_spawn", true, false) as Node3D
+	hero.teleport(m.global_position + Vector3.UP * 0.1, rad_to_deg(m.rotation.y))
+
+
+## The short line under the ring counter: what to do next.
+func objective() -> String:
+	var g := Game
+	if not g.s.cache.is_empty():
+		return Tx.t("obj_cache")
+	if g.s.ring1:
+		return Tx.t("obj_free")
+	if not g.door_open("INT_door_greenhouse"):
+		if g.count("essence_moon") >= 3:
+			return Tx.t("obj_greenhouse")
+		for r in g.loot.recipes:
+			if r.station == "cauldron" and g.recipe_open(r) and g.can_pay(r.use):
+				return Tx.t("obj_brew")
+		return Tx.t("obj_out") if int(g.s.kills) < 2 else Tx.t("obj_greenhouse")
+	if g.lit_count("greenhouse") < 2:
+		return Tx.t("obj_light")
+	if not g.s.stations.has("INT_station_fireflower") and not g.s.stations.has("INT_station_burstpod"):
+		return Tx.t("obj_fire")
+	if not g.door_open("INT_door_library") and int(g.s.kills) < 12:
+		return Tx.t("obj_library")
+	return Tx.t("obj_ring", [mini(int(g.s.kills), 12), 12, "" if g.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")])

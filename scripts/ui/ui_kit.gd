@@ -1,0 +1,153 @@
+class_name UiKit
+extends RefCounted
+## One look for every screen: dark panels with thin brass lines, Forum for titles, Philosopher for text.
+
+const GOLD := Color(0.93, 0.76, 0.45)
+const BRASS := Color(0.62, 0.47, 0.27)
+const TEXT := Color(0.90, 0.88, 0.84)
+const DIM := Color(0.62, 0.63, 0.72)
+const BAD := Color(1.0, 0.42, 0.38)
+const NIGHT := Color(0.035, 0.04, 0.085)
+const MOON := Color(0.60, 0.79, 1.0)
+
+static var _theme: Theme
+static var _fonts := {}
+
+
+static func font(n: String) -> Font:
+	if not _fonts.has(n):
+		_fonts[n] = load("res://assets/fonts/%s.ttf" % {"title": "Forum-Regular", "text": "Philosopher-Regular", "bold": "Philosopher-Bold"}[n])
+	return _fonts[n]
+
+
+static func box(bg: Color, line: Color, w := 1, pad := 12, r := 3) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = line
+	s.set_border_width_all(w)
+	s.set_corner_radius_all(r)
+	s.content_margin_left = pad
+	s.content_margin_right = pad
+	s.content_margin_top = pad * 0.55
+	s.content_margin_bottom = pad * 0.55
+	return s
+
+
+static func theme() -> Theme:
+	if _theme:
+		return _theme
+	var t := Theme.new()
+	t.default_font = font("text")
+	t.default_font_size = 20
+	t.set_color("font_color", "Label", TEXT)
+	var n := box(Color(0.09, 0.09, 0.17, 0.92), BRASS, 1, 16)
+	var h := box(Color(0.17, 0.14, 0.20, 0.96), GOLD, 1, 16)
+	var p := box(Color(0.24, 0.18, 0.18, 1.0), GOLD, 2, 16)
+	var d := box(Color(0.06, 0.06, 0.10, 0.75), Color(0.3, 0.28, 0.28), 1, 16)
+	var f := box(Color(0, 0, 0, 0), GOLD, 2, 16)
+	for k in [["normal", n], ["hover", h], ["pressed", p], ["disabled", d], ["focus", f], ["hover_pressed", p]]:
+		t.set_stylebox(k[0], "Button", k[1])
+		t.set_stylebox(k[0], "OptionButton", k[1])
+	for k in ["Button", "OptionButton", "CheckButton"]:
+		t.set_color("font_color", k, TEXT)
+		t.set_color("font_hover_color", k, GOLD)
+		t.set_color("font_pressed_color", k, GOLD)
+		t.set_color("font_focus_color", k, GOLD)
+		t.set_color("font_disabled_color", k, Color(0.5, 0.5, 0.55))
+	var e := StyleBoxEmpty.new()
+	e.content_margin_left = 4
+	for k in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		t.set_stylebox(k, "CheckButton", e)
+	t.set_stylebox("focus", "CheckButton", f)
+	var line := box(Color(0.16, 0.15, 0.24), BRASS, 1, 0, 4)
+	line.content_margin_top = 4
+	line.content_margin_bottom = 4
+	var fill := box(GOLD.darkened(0.15), GOLD, 0, 0, 4)
+	fill.content_margin_top = 4
+	fill.content_margin_bottom = 4
+	t.set_stylebox("slider", "HSlider", line)
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
+	t.set_stylebox("focus", "HSlider", f)
+	t.set_stylebox("scroll", "VScrollBar", box(Color(0, 0, 0, 0.25), Color(0, 0, 0, 0), 0, 4))
+	t.set_stylebox("grabber", "VScrollBar", box(BRASS, BRASS, 0, 4))
+	_theme = t
+	return t
+
+
+static func label(text: String, size := 20, color := TEXT, f := "text") -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font(f))
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## White text over the picture of the game.
+static func shadowed(l: Label) -> Label:
+	l.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.05, 0.85))
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+static func button(text: String, f: Callable, size := 22) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", size)
+	b.custom_minimum_size = Vector2(0, 46)
+	b.pressed.connect(func():
+		Sfx.play("click", -8.0)
+		f.call())
+	b.mouse_entered.connect(func(): Sfx.play("hover", -18.0))
+	return b
+
+
+static func icon(item: String, size := 34) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = icon_texture(item)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2.ONE * size
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+static func icon_texture(item: String) -> Texture2D:
+	var p := "res://assets/ui/icons/%s.png" % item
+	return load(p) if ResourceLoader.exists(p) else null
+
+
+## A row "icon x2  icon x1"; what is missing is red.
+static func cost_row(cost: Dictionary, check := true, size := 30) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_constant_override("separation", 4)
+	for k in cost:
+		r.add_child(icon(k, size))
+		var have: int = Game.trophies() if k == "trophy_any" else Game.count(k)
+		var ok := not check or have >= int(cost[k])
+		r.add_child(shadowed(label("%d" % int(cost[k]), int(size * 0.68), TEXT if ok else BAD, "bold")))
+	return r
+
+
+## A dark panel with a double brass line and diamonds in the corners.
+class Frame extends PanelContainer:
+	var alpha := 0.93
+	func _init(pad := 22) -> void:
+		var e := StyleBoxEmpty.new()
+		e.set_content_margin_all(pad)
+		add_theme_stylebox_override("panel", e)
+		resized.connect(queue_redraw)
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color(0.045, 0.045, 0.095, alpha))
+		var g := PackedColorArray([Color(0.16, 0.12, 0.22, 0.55 * alpha), Color(0.16, 0.12, 0.22, 0.55 * alpha), Color(0, 0, 0, 0), Color(0, 0, 0, 0)])
+		draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0), Vector2(r.end.x, r.end.y * 0.6), Vector2(0, r.end.y * 0.6)]), g)
+		draw_rect(r.grow(-1), UiKit.BRASS, false, 2.0)
+		draw_rect(r.grow(-7), Color(UiKit.BRASS, 0.45), false, 1.0)
+		for c in [Vector2(4, 4), Vector2(size.x - 4, 4), Vector2(4, size.y - 4), size - Vector2(4, 4)]:
+			var k := 8.0
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -k), c + Vector2(k, 0), c + Vector2(0, k), c + Vector2(-k, 0)]), UiKit.NIGHT)
+			draw_polyline(PackedVector2Array([c + Vector2(0, -k), c + Vector2(k, 0), c + Vector2(0, k), c + Vector2(-k, 0), c + Vector2(0, -k)]), UiKit.GOLD, 1.5, true)

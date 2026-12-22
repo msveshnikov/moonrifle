@@ -1,0 +1,481 @@
+class_name Menus
+extends CanvasLayer
+## Title, pause, settings and the panels of the stations. Screens are a stack; keyboard, gamepad and touch all work on it.
+
+var world: Node3D
+var root: Control
+var stack: Array[Control] = []
+var _crafted := {}
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root = Control.new()
+	root.theme = UiKit.theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+
+func is_open() -> bool:
+	return not stack.is_empty()
+
+
+## Panels of the stations keep the world running, so that the animation and the effect are seen.
+func pauses() -> bool:
+	for s in stack:
+		if s.get_meta("pauses", true):
+			return true
+	return false
+
+
+func _open(c: Control, pauses_game := true) -> void:
+	for s in stack:
+		_show(s, false)
+	c.set_meta("pauses", pauses_game)
+	root.add_child(c)
+	stack.append(c)
+	world.refresh_mode()
+	_focus(c)
+
+
+## The picture of the title stays behind the panels that open over it.
+func _show(c: Control, on: bool) -> void:
+	if c.get_meta("title", false):
+		c.get_child(2).visible = on
+		c.get_child(3).visible = on
+	else:
+		c.visible = on
+
+
+func _focus(c: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(c) or Game.last_device == "touch":
+		return
+	var f := c.find_children("*", "Control", true, false).filter(func(n): return n.focus_mode == Control.FOCUS_ALL and n.is_visible_in_tree() and not (n is BaseButton and n.disabled))
+	if f.size() > 0:
+		f[0].grab_focus()
+
+
+func back() -> void:
+	if stack.is_empty():
+		return
+	if stack.back().get_meta("title", false):
+		return
+	Sfx.play("back", -8.0)
+	var c: Control = stack.pop_back()
+	root.remove_child(c)
+	c.queue_free()
+	if not stack.is_empty():
+		_show(stack.back(), true)
+		_focus(stack.back())
+	world.refresh_mode()
+
+
+func close_all() -> void:
+	for c in stack:
+		root.remove_child(c)
+		c.queue_free()
+	stack.clear()
+	world.refresh_mode()
+
+
+func _input(e: InputEvent) -> void:
+	if not is_open():
+		return
+	if e.is_action_pressed("pause") or e.is_action_pressed("ui_cancel"):
+		back()
+		get_viewport().set_input_as_handled()
+
+
+func _dim() -> Control:
+	var c := ColorRect.new()
+	c.color = Color(0.01, 0.01, 0.03, 0.62)
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return c
+
+
+func _center(c: Control, frame: Control) -> void:
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.add_child(cc)
+	cc.add_child(frame)
+
+
+func _column(frame: Control, gap := 10) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", gap)
+	frame.add_child(v)
+	return v
+
+
+func _title(v: VBoxContainer, text: String, size := 36) -> void:
+	var l := UiKit.label(text, size, UiKit.GOLD, "title")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+
+
+# ------------------------------------------------------------------ title
+func title() -> void:
+	close_all()
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_meta("title", true)
+	var bg := TextureRect.new()
+	bg.texture = load("res://assets/ui/title.jpg")
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	c.add_child(bg)
+	var g := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(0.01, 0.01, 0.04, 0.88), Color(0.01, 0.01, 0.04, 0.0)])
+	gt.gradient = gr
+	gt.fill_to = Vector2(0.62, 0)
+	g.texture = gt
+	g.set_anchors_preset(Control.PRESET_FULL_RECT)
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_SCALE
+	c.add_child(g)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	v.offset_left = 84
+	v.add_theme_constant_override("separation", 12)
+	c.add_child(v)
+	v.add_child(UiKit.shadowed(UiKit.label(Tx.t("title"), 78, UiKit.GOLD, "title")))
+	v.add_child(UiKit.shadowed(UiKit.label(Tx.t("subtitle"), 22, UiKit.TEXT)))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 26
+	v.add_child(gap)
+	var w := 330
+	var list := []
+	if Game.has_save():
+		list.append(UiKit.button(Tx.t("continue"), func(): world.continue_game(), 25))
+		list.append(UiKit.button(Tx.t("new_game"), func(): _sure(Tx.t("new_sure"), func(): world.new_game()), 25))
+	else:
+		list.append(UiKit.button(Tx.t("new_game"), func(): world.new_game(), 25))
+	list.append(UiKit.button(Tx.t("settings"), settings, 25))
+	list.append(UiKit.button("English" if Game.lang() == "ru" else "Русский", func():
+		Game.settings.lang = "en" if Game.lang() == "ru" else "ru"
+		Game.save_settings()
+		title(), 25))
+	if not OS.has_feature("web") and not OS.has_feature("mobile"):
+		list.append(UiKit.button(Tx.t("quit"), func(): get_tree().quit(), 25))
+	for b: Button in list:
+		b.custom_minimum_size = Vector2(w, 52)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		v.add_child(b)
+	var cr := UiKit.shadowed(UiKit.label("%s   v%s" % [Tx.t("credits"), ProjectSettings.get_setting("application/config/version")], 16, UiKit.TEXT))
+	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	cr.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cr.offset_left = 84
+	cr.offset_bottom = -14
+	c.add_child(cr)
+	_open(c, false)
+
+
+func _sure(text: String, f: Callable) -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(30)
+	_center(c, fr)
+	var v := _column(fr, 18)
+	v.add_child(UiKit.label(text, 23))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 16)
+	v.add_child(h)
+	for b: Button in [UiKit.button(Tx.t("no"), back), UiKit.button(Tx.t("yes"), f)]:
+		b.custom_minimum_size.x = 140
+		h.add_child(b)
+	_open(c)
+
+
+# ------------------------------------------------------------------ pause and settings
+func pause() -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 12)
+	_title(v, Tx.t("pause"), 42)
+	for b: Button in [UiKit.button(Tx.t("resume"), back, 24), UiKit.button(Tx.t("settings"), settings, 24), UiKit.button(Tx.t("to_menu"), func(): world.to_menu(), 24)]:
+		b.custom_minimum_size = Vector2(330, 52)
+		v.add_child(b)
+	var k := UiKit.label(Tx.t("controls_" + {"touch": "touch", "pad": "pad"}.get("touch" if Game.touch else Game.last_device, "mouse")), 17, UiKit.DIM)
+	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(k)
+	_open(c)
+
+
+func settings() -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(30)
+	_center(c, fr)
+	var v := _column(fr, 10)
+	_title(v, Tx.t("settings"))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 34)
+	g.add_theme_constant_override("v_separation", 6)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	sc.add_child(g)
+	v.add_child(sc)
+	_choice(g, "language", ["Русский", "English"], 0 if Game.lang() == "ru" else 1, func(i: int):
+		Game.settings.lang = ["ru", "en"][i]
+		Game.save_settings()
+		Game.changed.emit()
+		back()
+		settings.call_deferred())
+	_choice(g, "quality", [Tx.t("q0"), Tx.t("q1"), Tx.t("q2")], Game.quality(), func(i: int):
+		Game.settings.quality = i
+		_apply())
+	_slider(g, "bright", 0.8, 1.6)
+	_slider(g, "sens", 0.3, 2.5)
+	_switch(g, "invert_y")
+	_switch(g, "assist")
+	if Game.touch:
+		_switch(g, "gyro")
+		_slider(g, "gyro_sens", 0.3, 2.5)
+	_switch(g, "big_ui")
+	if not OS.has_feature("web") and not OS.has_feature("mobile"):
+		_switch(g, "fullscreen")
+	for k in ["master", "music", "sfx", "voice"]:
+		_slider(g, k, 0.0, 1.0)
+	sc.custom_minimum_size = Vector2(690, minf(g.get_combined_minimum_size().y + 8, root.size.y - 176))
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+
+
+func _apply() -> void:
+	Game.apply_settings()
+	Game.save_settings()
+
+
+func _name(g: GridContainer, k: String) -> void:
+	var l := UiKit.label(Tx.t(k), 20)
+	l.custom_minimum_size.x = 370
+	g.add_child(l)
+
+
+func _slider(g: GridContainer, k: String, a: float, b: float) -> void:
+	_name(g, k)
+	var s := HSlider.new()
+	s.min_value = a
+	s.max_value = b
+	s.step = 0.05
+	s.value = Game.settings[k]
+	s.custom_minimum_size = Vector2(270, 34)
+	s.value_changed.connect(func(x: float):
+		Game.settings[k] = x
+		_apply())
+	g.add_child(s)
+
+
+func _switch(g: GridContainer, k: String) -> void:
+	_name(g, k)
+	var s := CheckButton.new()
+	s.button_pressed = Game.settings[k]
+	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	s.toggled.connect(func(x: bool):
+		Game.settings[k] = x
+		Sfx.play("toggle", -8.0)
+		_apply())
+	g.add_child(s)
+
+
+func _choice(g: GridContainer, k: String, names: Array, now: int, f: Callable) -> void:
+	_name(g, k)
+	var h := HBoxContainer.new()
+	for i in names.size():
+		var b := UiKit.button(names[i], func():
+			for j in h.get_child_count():
+				(h.get_child(j) as Button).set_pressed_no_signal(j == i)
+			f.call(i), 17)
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, 36)
+		b.set_pressed_no_signal(i == now)
+		h.add_child(b)
+	g.add_child(h)
+
+
+# ------------------------------------------------------------------ stations
+func station(k: String, d: Dictionary) -> void:
+	if k == "lectern":
+		_lore(0)
+		return
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var fr := UiKit.Frame.new(24)
+	fr.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	fr.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	fr.grow_vertical = Control.GROW_DIRECTION_BOTH
+	fr.offset_right = -30
+	c.add_child(fr)
+	c.set_meta("frame", fr)
+	_fill(c, k, d)
+	_open(c, false)
+
+
+func _fill(c: Control, k: String, d: Dictionary) -> void:
+	var fr: Control = c.get_meta("frame")
+	for x in fr.get_children():
+		fr.remove_child(x)
+		x.queue_free()
+	var v := _column(fr, 8)
+	_title(v, Tx.t(k + "_title"), 28)
+	v.add_child(_stock(k))
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	if k == "runebench":
+		for u in Game.loot.upgrades:
+			list.add_child(_upgrade_row(c, k, d, u))
+	else:
+		for r in Game.loot.recipes:
+			if r.station == k:
+				list.add_child(_recipe_row(c, k, d, r))
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	sc.add_child(list)
+	v.add_child(sc)
+	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - 250))
+	v.add_child(UiKit.button(Tx.t("back"), back, 20))
+	fr.reset_size()
+
+
+## What she has, above the recipes.
+func _stock(k: String) -> Control:
+	var h := HFlowContainer.new()
+	h.custom_minimum_size.x = 610
+	h.add_theme_constant_override("h_separation", 14)
+	var items: Array = {"cauldron": Game.TROPHIES + Game.PLANTS + Game.ESSENCES, "anvil": Game.ESSENCES + Game.AMMO, "runebench": Game.ESSENCES + ["claw", "crystal"]}[k]
+	for i in items:
+		var n := Game.count(i)
+		if n == 0 and i not in ["essence_moon", "ammo_moon"]:
+			continue
+		var b := HBoxContainer.new()
+		b.add_theme_constant_override("separation", 4)
+		b.add_child(UiKit.icon(i, 30))
+		b.add_child(UiKit.label(str(n), 20, UiKit.TEXT, "bold"))
+		b.tooltip_text = Game.item_name(i)
+		h.add_child(b)
+	return h
+
+
+func _row(b: Array) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UiKit.box(Color(0.08, 0.08, 0.15, 0.8), Color(UiKit.BRASS, 0.5), 1, 12))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
+	for x in b:
+		h.add_child(x)
+	return p
+
+
+func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control:
+	var makes: String = r.make.keys()[0]
+	var n: int = r.make[makes]
+	var open := Game.recipe_open(r)
+	var arrow := UiKit.label("→", 26, UiKit.GOLD)
+	var made := HBoxContainer.new()
+	made.add_child(UiKit.icon(makes, 42))
+	made.add_child(UiKit.label("×%d" % n, 22, UiKit.TEXT, "bold"))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var parts := [UiKit.cost_row(r.use), arrow, made, gap]
+	if not open:
+		parts.append(UiKit.label(Tx.t("needs_plant"), 16, UiKit.DIM))
+	else:
+		var most := 0
+		while most < 99 and Game.can_pay(r.use, most + 1):
+			most += 1
+		if makes in Game.AMMO:
+			most = mini(most, ceili(float(Game.ammo_max(makes) - Game.count(makes)) / n))
+			if Game.count(makes) >= Game.ammo_max(makes):
+				parts.append(UiKit.label(Tx.t("full"), 15, UiKit.DIM))
+		var one := UiKit.button(Tx.t("make"), func(): _craft(c, k, d, r, 1), 18)
+		one.disabled = most < 1
+		parts.append(one)
+		if most > 1:
+			parts.append(UiKit.button(Tx.t("make_all", [most]), func(): _craft(c, k, d, r, most), 18))
+	var p := _row(parts)
+	p.tooltip_text = Game.item_name(makes)
+	p.modulate.a = 1.0 if open else 0.6
+	return p
+
+
+func _craft(c: Control, k: String, d: Dictionary, r: Dictionary, times: int) -> void:
+	if not Game.craft(r, times):
+		Sfx.play("error", -6.0)
+		return
+	var made: String = r.make.keys()[0]
+	world.ui.item_toast(made, int(r.make[made]) * times)
+	world.crafted(k, d, r, not _crafted.has(r.id))
+	_crafted[r.id] = true
+	_fill(c, k, d)
+	_focus(c)
+
+
+func _upgrade_row(c: Control, k: String, d: Dictionary, u: Dictionary) -> Control:
+	var lv := int(Game.s.upgrades.get(u.id, 0))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(UiKit.label("%s · %s" % [u.name[Game.lang()], Tx.t("level", [lv, u.levels.size()])], 21, UiKit.GOLD, "bold"))
+	var t := UiKit.label(Tx.t("desc_" + u.id), 16, UiKit.DIM)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 290
+	v.add_child(t)
+	var parts := [v]
+	if lv >= u.levels.size():
+		parts.append(UiKit.label(Tx.t("bought"), 18, UiKit.MOON))
+	else:
+		parts.append(UiKit.cost_row(u.levels[lv].cost))
+		var b := UiKit.button(Tx.t("buy"), func():
+			if world.spend_upgrade(u):
+				world.crafted(k, d, {}, true)
+				_fill(c, k, d)
+				_focus(c), 18)
+		b.disabled = not Game.can_pay(u.levels[lv].cost)
+		parts.append(b)
+	return _row(parts)
+
+
+## One page at the start, one more per lit lamp, the last when the first ring is free.
+static func pages_open() -> int:
+	return mini(5, 1 + Game.lit_count("library")) + (1 if Game.s.ring1 else 0)
+
+
+func _lore(i: int) -> void:
+	var pages: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/lore.json")).pages
+	var n := pages_open()
+	var c := _dim()
+	var fr := UiKit.Frame.new(40)
+	_center(c, fr)
+	var v := _column(fr, 18)
+	_title(v, Tx.t("lore_title", [i + 1, pages.size()]), 26)
+	var t := UiKit.label(pages[i if i < 5 or Game.s.ring1 else 0][Game.lang()], 25)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(700, 210)
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	if Game.lit_count("library") < 4:
+		v.add_child(UiKit.label(Tx.t("lore_locked"), 16, UiKit.DIM))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	var turn := func(step: int):
+		Sfx.play("page", -4.0)
+		back()
+		_lore(posmod(i + step, n))
+	if n > 1:
+		h.add_child(UiKit.button("←", turn.bind(-1)))
+	h.add_child(UiKit.button(Tx.t("back"), back))
+	if n > 1:
+		h.add_child(UiKit.button("→", turn.bind(1)))
+	_open(c)

@@ -7,3 +7,4 @@ debug_shots.json
 autotest.log
 *.tmp
 __pycache__/
+renders/game/

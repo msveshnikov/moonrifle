@@ -1,0 +1,450 @@
+{
+ "title": {
+  "ru": "MOONRIFLE",
+  "en": "MOONRIFLE"
+ },
+ "subtitle": {
+  "ru": "Ведьма, ружьё и очень саркастичный кот",
+  "en": "A witch, a rifle and a very sarcastic cat"
+ },
+ "new_game": {
+  "ru": "Новая игра",
+  "en": "New game"
+ },
+ "continue": {
+  "ru": "Продолжить",
+  "en": "Continue"
+ },
+ "settings": {
+  "ru": "Настройки",
+  "en": "Settings"
+ },
+ "quit": {
+  "ru": "Выход",
+  "en": "Quit"
+ },
+ "back": {
+  "ru": "Назад",
+  "en": "Back"
+ },
+ "resume": {
+  "ru": "Вернуться в игру",
+  "en": "Resume"
+ },
+ "to_menu": {
+  "ru": "В главное меню",
+  "en": "Main menu"
+ },
+ "pause": {
+  "ru": "Пауза",
+  "en": "Paused"
+ },
+ "new_sure": {
+  "ru": "Старое сохранение пропадёт. Начать заново?",
+  "en": "The old save will be lost. Start again?"
+ },
+ "yes": {
+  "ru": "Да",
+  "en": "Yes"
+ },
+ "no": {
+  "ru": "Нет",
+  "en": "No"
+ },
+ "loading": {
+  "ru": "Замок просыпается…",
+  "en": "The castle wakes up…"
+ },
+ "loading_forest": {
+  "ru": "Лес прислушивается…",
+  "en": "The forest listens…"
+ },
+ "quality": {
+  "ru": "Графика",
+  "en": "Graphics"
+ },
+ "q0": {
+  "ru": "Быстрая",
+  "en": "Fast"
+ },
+ "q1": {
+  "ru": "Средняя",
+  "en": "Medium"
+ },
+ "q2": {
+  "ru": "Красивая",
+  "en": "Beautiful"
+ },
+ "bright": {
+  "ru": "Яркость",
+  "en": "Brightness"
+ },
+ "sens": {
+  "ru": "Чувствительность",
+  "en": "Sensitivity"
+ },
+ "invert_y": {
+  "ru": "Инверсия по вертикали",
+  "en": "Invert vertical look"
+ },
+ "gyro": {
+  "ru": "Прицел гироскопом",
+  "en": "Gyro aiming"
+ },
+ "gyro_sens": {
+  "ru": "Чувствительность гироскопа",
+  "en": "Gyro sensitivity"
+ },
+ "assist": {
+  "ru": "Помощь в прицеливании (геймпад, экран)",
+  "en": "Aim assist (gamepad, touch)"
+ },
+ "big_ui": {
+  "ru": "Крупный интерфейс (ТВ)",
+  "en": "Large interface (TV)"
+ },
+ "fullscreen": {
+  "ru": "Полный экран",
+  "en": "Full screen"
+ },
+ "language": {
+  "ru": "Язык",
+  "en": "Language"
+ },
+ "master": {
+  "ru": "Громкость",
+  "en": "Volume"
+ },
+ "music": {
+  "ru": "Музыка",
+  "en": "Music"
+ },
+ "sfx": {
+  "ru": "Звуки",
+  "en": "Sounds"
+ },
+ "voice": {
+  "ru": "Голос Феликса",
+  "en": "Felix's voice"
+ },
+ "controls": {
+  "ru": "Управление",
+  "en": "Controls"
+ },
+ "controls_mouse": {
+  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nПКМ — прицел, время замедляется · ЛКМ — выстрел\nQ / колесо / 1–3 — тип заряда · F — толчок\nE — действие · Esc — пауза",
+  "en": "WASD — move · Shift — sprint · Space — jump\nRMB — aim, time slows down · LMB — fire\nQ / wheel / 1–3 — charge type · F — shove\nE — interact · Esc — pause"
+ },
+ "controls_pad": {
+  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nLT — прицел · RT — выстрел · LB / RB — тип заряда\nB — толчок · X — действие · Start — пауза",
+  "en": "Left stick — move, press — sprint · A — jump\nLT — aim · RT — fire · LB / RB — charge type\nB — shove · X — interact · Start — pause"
+ },
+ "controls_touch": {
+  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: прицел, выстрел, прыжок, толчок, действие\nПока целишься, можно наводить наклоном телефона",
+  "en": "Left — stick, all the way — sprint · right — look around\nButtons: aim, fire, jump, shove, interact\nWhile aiming you can also tilt the phone"
+ },
+ "lmb": {
+  "ru": "ЛКМ",
+  "en": "LMB"
+ },
+ "rmb": {
+  "ru": "ПКМ",
+  "en": "RMB"
+ },
+ "hall": {
+  "ru": "Большой зал",
+  "en": "Great hall"
+ },
+ "bedroom": {
+  "ru": "Спальня",
+  "en": "Bedroom"
+ },
+ "forge": {
+  "ru": "Алхимическая кузня",
+  "en": "Alchemical forge"
+ },
+ "greenhouse": {
+  "ru": "Оранжерея",
+  "en": "Greenhouse"
+ },
+ "library": {
+  "ru": "Библиотека",
+  "en": "Library"
+ },
+ "outside": {
+  "ru": "Проклятый лес",
+  "en": "The cursed forest"
+ },
+ "go_hall": {
+  "ru": "В большой зал",
+  "en": "To the great hall"
+ },
+ "go_bedroom": {
+  "ru": "В спальню",
+  "en": "To the bedroom"
+ },
+ "go_forge": {
+  "ru": "В кузню",
+  "en": "To the forge"
+ },
+ "go_greenhouse": {
+  "ru": "В оранжерею",
+  "en": "To the greenhouse"
+ },
+ "go_library": {
+  "ru": "В библиотеку",
+  "en": "To the library"
+ },
+ "go_outside": {
+  "ru": "Выйти в лес",
+  "en": "Out to the forest"
+ },
+ "go_castle": {
+  "ru": "Вернуться в замок",
+  "en": "Back to the castle"
+ },
+ "open_for": {
+  "ru": "Снять печать",
+  "en": "Break the seal"
+ },
+ "sealed": {
+  "ru": "Печать не поддаётся",
+  "en": "The seal holds"
+ },
+ "sealed_long": {
+  "ru": "Эту дверь откроет что-то, чего в замке пока нет.",
+  "en": "Something the castle doesn't have yet will open this door."
+ },
+ "light": {
+  "ru": "Зажечь",
+  "en": "Light it"
+ },
+ "too_dark": {
+  "ru": "Слишком темно: сначала зажги свет рядом",
+  "en": "Too dark: light the lamp nearby first"
+ },
+ "use_cauldron": {
+  "ru": "Котёл",
+  "en": "Cauldron"
+ },
+ "use_anvil": {
+  "ru": "Рунная наковальня",
+  "en": "Rune anvil"
+ },
+ "use_runebench": {
+  "ru": "Рунный верстак",
+  "en": "Rune bench"
+ },
+ "use_lectern": {
+  "ru": "Читать",
+  "en": "Read"
+ },
+ "use_fireflower": {
+  "ru": "Собрать огнецвет",
+  "en": "Pick fire flowers"
+ },
+ "use_burstpod": {
+  "ru": "Собрать разрывные стручки",
+  "en": "Pick burst pods"
+ },
+ "regrow": {
+  "ru": "Отрастёт через %s",
+  "en": "Grows back in %s"
+ },
+ "talk": {
+  "ru": "Поговорить с Феликсом",
+  "en": "Talk to Felix"
+ },
+ "pet": {
+  "ru": "Погладить Феликса",
+  "en": "Pet Felix"
+ },
+ "take_cache": {
+  "ru": "Забрать своё",
+  "en": "Take your things back"
+ },
+ "cache_back": {
+  "ru": "Трофеи возвращены",
+  "en": "Your trophies are back"
+ },
+ "cache_lost": {
+  "ru": "Трофеи остались на месте смерти",
+  "en": "Your trophies stayed where you fell"
+ },
+ "banked": {
+  "ru": "Трофеи в сундуке: +%d",
+  "en": "Trophies stored: +%d"
+ },
+ "cauldron_title": {
+  "ru": "Котёл: трофеи → эссенция",
+  "en": "Cauldron: trophies → essence"
+ },
+ "anvil_title": {
+  "ru": "Наковальня: эссенция → заряды",
+  "en": "Anvil: essence → charges"
+ },
+ "runebench_title": {
+  "ru": "Рунный верстак: улучшения",
+  "en": "Rune bench: upgrades"
+ },
+ "lore_title": {
+  "ru": "Страница %d из %d",
+  "en": "Page %d of %d"
+ },
+ "lore_locked": {
+  "ru": "Остальные страницы пока не прочесть: в библиотеке темно.",
+  "en": "The other pages can't be read yet: the library is dark."
+ },
+ "make": {
+  "ru": "Сделать",
+  "en": "Make"
+ },
+ "make_all": {
+  "ru": "Всё (%d)",
+  "en": "All (%d)"
+ },
+ "buy": {
+  "ru": "Вырезать руну",
+  "en": "Carve"
+ },
+ "bought": {
+  "ru": "Готово",
+  "en": "Done"
+ },
+ "level": {
+  "ru": "Уровень %d/%d",
+  "en": "Level %d/%d"
+ },
+ "have": {
+  "ru": "есть %d",
+  "en": "have %d"
+ },
+ "needs_plant": {
+  "ru": "Нужны растения из оранжереи",
+  "en": "Needs plants from the greenhouse"
+ },
+ "any_trophy": {
+  "ru": "Любой трофей",
+  "en": "Any trophy"
+ },
+ "full": {
+  "ru": "Больше не унести",
+  "en": "You can't carry more"
+ },
+ "no_charges": {
+  "ru": "Зарядов этого типа нет",
+  "en": "No charges of this type"
+ },
+ "aim_first": {
+  "ru": "Сначала прицелься",
+  "en": "Aim first"
+ },
+ "weak_kill": {
+  "ru": "В самое сердце",
+  "en": "Right in the star"
+ },
+ "kill": {
+  "ru": "Повержен",
+  "en": "Down"
+ },
+ "ring": {
+  "ru": "Кольцо 1",
+  "en": "Ring 1"
+ },
+ "ring_bear": {
+  "ru": "и медведь",
+  "en": "and the bear"
+ },
+ "dawn_title": {
+  "ru": "Первый рассвет",
+  "en": "First dawn"
+ },
+ "dawn_text": {
+  "ru": "Кольцо 1 зачищено. Звери проснулись, лес дышит.",
+  "en": "Ring 1 is cleared. The beasts woke up, the forest breathes."
+ },
+ "dawn_after": {
+  "ru": "Продолжение следует: второе кольцо, за багровым туманом.",
+  "en": "To be continued: the second ring, beyond the crimson mist."
+ },
+ "room_lit": {
+  "ru": "Комната освещена",
+  "en": "The room is lit"
+ },
+ "rooms_lit": {
+  "ru": "Светильники: %d/%d",
+  "en": "Lamps: %d/%d"
+ },
+ "new_ammo": {
+  "ru": "Новый заряд: %s",
+  "en": "New charge: %s"
+ },
+ "ammo_hint": {
+  "ru": "Q — сменить заряд",
+  "en": "Q — switch charge"
+ },
+ "mist": {
+  "ru": "Багровый туман. Без особого заряда не пройти.",
+  "en": "Crimson mist. You can't pass without a special charge."
+ },
+ "felix": {
+  "ru": "Феликс",
+  "en": "Felix"
+ },
+ "desc_moon_reservoir": {
+  "ru": "Больше лунных зарядов, и больше их возвращает луна",
+  "en": "Carry more moon charges, and the moon returns more of them"
+ },
+ "desc_steady_rune": {
+  "ru": "Пока целишься, время течёт ещё медленнее",
+  "en": "Time flows even slower while you aim"
+ },
+ "tut_move": {
+  "ru": "Дверь ведёт в большой зал",
+  "en": "The door leads to the great hall"
+ },
+ "credits": {
+  "ru": "Сделано в Claude Code. Модели Tripo AI, голос и звуки ElevenLabs, звуки Kenney.",
+  "en": "Made with Claude Code. Models by Tripo AI, voice and sounds by ElevenLabs, sounds by Kenney."
+ },
+ "objective": {
+  "ru": "Цель",
+  "en": "Goal"
+ },
+ "obj_out": {
+  "ru": "Выйди через большие ворота в лес и принеси трофеи",
+  "en": "Go through the great gate and bring trophies from the forest"
+ },
+ "obj_brew": {
+  "ru": "Свари эссенцию в котле в подвале",
+  "en": "Brew essence in the cauldron in the cellar"
+ },
+ "obj_greenhouse": {
+  "ru": "Открой оранжерею: 3 лунные эссенции",
+  "en": "Open the greenhouse: 3 moon essences"
+ },
+ "obj_light": {
+  "ru": "Зажги светильники в оранжерее",
+  "en": "Light the lamps in the greenhouse"
+ },
+ "obj_fire": {
+  "ru": "Сделай огненный или разрывной заряд",
+  "en": "Make a fire or burst charge"
+ },
+ "obj_library": {
+  "ru": "Открой библиотеку: 5 лунных эссенций и 4 трофея",
+  "en": "Open the library: 5 moon essences and 4 trophies"
+ },
+ "obj_ring": {
+  "ru": "Очисти кольцо 1: %d/%d%s",
+  "en": "Clear ring 1: %d/%d%s"
+ },
+ "obj_free": {
+  "ru": "Кольцо 1 свободно. Гуляй.",
+  "en": "Ring 1 is free. Enjoy the walk."
+ },
+ "obj_cache": {
+  "ru": "Верни трофеи с места смерти",
+  "en": "Get your trophies back from where you fell"
+ }
+}
