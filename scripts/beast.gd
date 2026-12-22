@@ -239,7 +239,14 @@ func set_armor(v: bool) -> void:
 	if v == armor:
 		return
 	armor = v
-	if v and look and look.socket:
+	if v and look and info.has("shell"):
+		look.armor()
+	elif look and look.shells:
+		var loud := is_inside_tree() and not peaceful() and state != DEAD
+		if loud:
+			Sfx.play_at("crust", look.weak_position(), 1.0)
+		look.break_armor(-1, not loud)
+	elif v and look and look.socket:
 		_crust = Crust.make(float(info.weak_spot.radius))
 		look.socket.add_child(_crust)
 	elif _crust:

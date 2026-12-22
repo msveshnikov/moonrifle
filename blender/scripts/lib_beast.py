@@ -72,13 +72,14 @@ class Skin:
 
 
 class Beast:
-    def __init__(self, rig, mesh):
+    def __init__(self, rig, mesh, legs=LEGS):
         self.rig = rig
+        self.legs = legs
         self.skin = Skin(rig, mesh)
         self.leg = {}
         R = rig
         P = self.skin.co[:, :3]
-        for l in LEGS:
+        for l in legs:
             up, low, paw = ("leg_%s_%s" % (l, k) for k in ("up", "low", "paw"))
             has = paw in R.R
             tail = [paw] + R.children(paw) if has else [low] + R.children(low)
@@ -90,7 +91,7 @@ class Beast:
             low_v = near[P[near, 2] < z0 + 0.035 * hz]
             c = P[low_v].mean(0)
             self.leg[l] = dict(up=up, low=low, paw=paw if has else None, c=Vector((c[0], c[1], z0)))
-        self.lh = sum(R.head(self.leg[l]["up"]).z for l in LEGS) / 4        # hip / shoulder height
+        self.lh = sum(R.head(self.leg[l]["up"]).z for l in legs) / len(legs)        # hip / shoulder height
         self.has = lambda b: b in R.R
         self.miss = {}                                   # leg -> how far the last target was out of reach
 
@@ -171,7 +172,7 @@ class Beast:
             for i in range(n):
                 p = i / n
                 feet = {}
-                for l in LEGS:
+                for l in self.legs:
                     u = (p - phase[l]) % 1.0
                     if u < duty:
                         k = u / duty
@@ -186,7 +187,7 @@ class Beast:
                     feet[l] = (0, y + shift[l[0] == "b"], z, a)
                 move, turn, body = body_fn(p)
                 out.append(self.pose(body, (move[0], move[1], move[2] - drop), turn, feet=feet))
-                worst = max([worst] + [self.miss[l] for l in LEGS if (p - phase[l]) % 1.0 < duty])
+                worst = max([worst] + [self.miss[l] for l in self.legs if (p - phase[l]) % 1.0 < duty])
             if worst < 0.004:
                 break
             s *= 0.95

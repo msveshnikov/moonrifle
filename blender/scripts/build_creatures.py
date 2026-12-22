@@ -289,7 +289,7 @@ def main():
     db = json.load(open(p)) if os.path.exists(p) else {}
     for n in names:
         db[n] = build(n)
-    json.dump({k: db[k] for k in SPEC if k in db}, open(p, "w"), indent=1)
+    json.dump({**{k: db[k] for k in SPEC if k in db}, **{k: v for k, v in db.items() if k not in SPEC}}, open(p, "w"), indent=1)      # the others: build_monsters.py
     print("DONE creatures")
 
 

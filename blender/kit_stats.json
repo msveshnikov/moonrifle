@@ -869,5 +869,109 @@
    "ANIM_seal_rune",
    "LIGHT_D_seal_0"
   ]
+ },
+ "boardwalk_4": {
+  "group": "swamp",
+  "tris": 564,
+  "size": [
+   2.12,
+   4.01,
+   3.4
+  ],
+  "nodes": []
+ },
+ "boardwalk_2": {
+  "group": "swamp",
+  "tris": 260,
+  "size": [
+   2.1,
+   2.0,
+   2.68
+  ],
+  "nodes": []
+ },
+ "boardwalk_broken_4": {
+  "group": "swamp",
+  "tris": 384,
+  "size": [
+   2.06,
+   4.0,
+   2.68
+  ],
+  "nodes": []
+ },
+ "boardwalk_deck": {
+  "group": "swamp",
+  "tris": 396,
+  "size": [
+   3.47,
+   3.23,
+   2.7
+  ],
+  "nodes": []
+ },
+ "boardwalk_ramp": {
+  "group": "swamp",
+  "tris": 72,
+  "size": [
+   1.76,
+   1.62,
+   0.32
+  ],
+  "nodes": []
+ },
+ "ritual_circle": {
+  "group": "heart,mother",
+  "tris": 1520,
+  "size": [
+   5.24,
+   5.24,
+   0.73
+  ],
+  "nodes": [
+   "ANIM_ritual_glyphs",
+   "ANIM_ritual_ring",
+   "ANIM_ritual_star",
+   "LIGHT_D_ritual_0",
+   "MARK_shard_1",
+   "MARK_shard_2",
+   "MARK_shard_3",
+   "MARK_shard_4"
+  ]
+ },
+ "roof_dome9": {
+  "group": "observatory",
+  "tris": 1562,
+  "size": [
+   9.9,
+   9.73,
+   4.65
+  ],
+  "nodes": [
+   "BEAM_dome",
+   "LIGHT_S_moon_0"
+  ]
+ },
+ "dais_round": {
+  "group": "mother,heart",
+  "tris": 608,
+  "size": [
+   7.0,
+   7.0,
+   0.65
+  ],
+  "nodes": []
+ },
+ "night_veil": {
+  "group": "mother",
+  "tris": 1152,
+  "size": [
+   4.19,
+   3.0,
+   3.5
+  ],
+  "nodes": [
+   "ANIM_veil"
+  ]
  }
 }

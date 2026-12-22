@@ -1012,5 +1012,475 @@
   "flames": 0,
   "lights": [],
   "col": "hull"
+ },
+ "giant_tree": {
+  "raw": "giant_tree",
+  "tris": 8000,
+  "size": [
+   19.35,
+   16.74,
+   16.99
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "root_bridge": {
+  "raw": "root_bridge",
+  "tris": 4998,
+  "size": [
+   10.99,
+   4.44,
+   4.13
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "mushroom_giant": {
+  "raw": "mushroom_giant",
+  "tris": 4000,
+  "size": [
+   3.24,
+   2.47,
+   3.6
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_mushroom_0"
+  ],
+  "col": "mesh"
+ },
+ "mushroom_small": {
+  "raw": "mushroom_small",
+  "tris": 2500,
+  "size": [
+   1.5,
+   0.74,
+   1.21
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 512,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_mushroom_0"
+  ],
+  "col": "none"
+ },
+ "forester_hut": {
+  "raw": "forester_hut",
+  "tris": 8000,
+  "size": [
+   7.1,
+   6.54,
+   7.19
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_window_0"
+  ],
+  "col": "mesh"
+ },
+ "root_barrier": {
+  "raw": "root_barrier",
+  "tris": 6000,
+  "size": [
+   5.0,
+   2.22,
+   3.23
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "box"
+ },
+ "hollow_log": {
+  "raw": "hollow_log",
+  "tris": 5000,
+  "size": [
+   3.26,
+   5.48,
+   3.14
+  ],
+  "pivot": "base",
+  "group": "thicket",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "sunken_house": {
+  "raw": "sunken_house",
+  "tris": 7999,
+  "size": [
+   8.05,
+   8.62,
+   7.61
+  ],
+  "pivot": "base",
+  "group": "swamp",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "sunken_belfry": {
+  "raw": "sunken_belfry",
+  "tris": 6000,
+  "size": [
+   5.52,
+   3.48,
+   8.4
+  ],
+  "pivot": "base",
+  "group": "swamp",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "reeds": {
+  "raw": "reeds",
+  "tris": 1800,
+  "size": [
+   1.96,
+   1.96,
+   2.07
+  ],
+  "pivot": "base",
+  "group": "swamp",
+  "tex": 512,
+  "flames": 0,
+  "lights": [],
+  "col": "none"
+ },
+ "willow_dead": {
+  "raw": "willow_dead",
+  "tris": 7000,
+  "size": [
+   9.02,
+   5.94,
+   9.52
+  ],
+  "pivot": "base",
+  "group": "swamp",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "trunk"
+ },
+ "boat_wreck": {
+  "raw": "boat_wreck",
+  "tris": 4000,
+  "size": [
+   1.91,
+   4.2,
+   2.87
+  ],
+  "pivot": "base",
+  "group": "swamp",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_lantern_0"
+  ],
+  "col": "mesh"
+ },
+ "skull_lantern": {
+  "raw": "skull_lantern",
+  "tris": 4000,
+  "size": [
+   1.57,
+   1.09,
+   2.6
+  ],
+  "pivot": "base",
+  "group": "swamp,thicket",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_lantern_0"
+  ],
+  "col": "cyl_thin"
+ },
+ "standing_stone": {
+  "raw": "standing_stone",
+  "tris": 4000,
+  "size": [
+   3.69,
+   2.83,
+   4.6
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_rune_0"
+  ],
+  "col": "hull"
+ },
+ "stone_gate": {
+  "raw": "stone_gate",
+  "tris": 5000,
+  "size": [
+   8.0,
+   7.01,
+   5.6
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "ruin_wall": {
+  "raw": "ruin_wall",
+  "tris": 6000,
+  "size": [
+   7.02,
+   3.13,
+   4.37
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "ruin_arch": {
+  "raw": "ruin_arch",
+  "tris": 7000,
+  "size": [
+   9.1,
+   5.42,
+   8.5
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "mesh"
+ },
+ "gravestone": {
+  "raw": "gravestone",
+  "tris": 1500,
+  "size": [
+   1.25,
+   0.71,
+   1.35
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "box"
+ },
+ "grave_angel": {
+  "raw": "grave_angel",
+  "tris": 5000,
+  "size": [
+   3.2,
+   1.45,
+   3.4
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "cyl"
+ },
+ "tomb": {
+  "raw": "tomb",
+  "tris": 4000,
+  "size": [
+   0.98,
+   2.3,
+   1.33
+  ],
+  "pivot": "base",
+  "group": "heart",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "box"
+ },
+ "telescope": {
+  "raw": "telescope",
+  "tris": 8000,
+  "size": [
+   2.94,
+   2.01,
+   3.4
+  ],
+  "pivot": "base",
+  "group": "observatory",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [],
+  "col": "cyl"
+ },
+ "weapon_rack": {
+  "raw": "weapon_rack",
+  "tris": 7000,
+  "size": [
+   1.9,
+   0.71,
+   1.66
+  ],
+  "pivot": "base",
+  "group": "armoury",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "box"
+ },
+ "jacket_stand": {
+  "raw": "jacket_stand",
+  "tris": 5000,
+  "size": [
+   1.1,
+   0.52,
+   1.95
+  ],
+  "pivot": "base",
+  "group": "armoury",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "cyl"
+ },
+ "sword_bench": {
+  "raw": "sword_bench",
+  "tris": 6500,
+  "size": [
+   2.3,
+   1.72,
+   1.86
+  ],
+  "pivot": "base",
+  "group": "armoury,forge",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_rune_0"
+  ],
+  "col": "box"
+ },
+ "training_dummy": {
+  "raw": "training_dummy",
+  "tris": 5000,
+  "size": [
+   2.39,
+   1.35,
+   1.95
+  ],
+  "pivot": "base",
+  "group": "armoury",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "cyl_thin"
+ },
+ "potion_table": {
+  "raw": "potion_table",
+  "tris": 8000,
+  "size": [
+   1.7,
+   1.07,
+   2.0
+  ],
+  "pivot": "base",
+  "group": "alchemy",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [
+   "LIGHT_S_brew_0"
+  ],
+  "col": "box"
+ },
+ "mother_bed": {
+  "raw": "mother_bed",
+  "tris": 8000,
+  "size": [
+   2.64,
+   2.5,
+   2.53
+  ],
+  "pivot": "base",
+  "group": "mother",
+  "tex": 2048,
+  "flames": 0,
+  "lights": [],
+  "col": "boxes"
+ },
+ "portrait_frame": {
+  "raw": "portrait_frame",
+  "tris": 3500,
+  "size": [
+   1.16,
+   0.16,
+   1.7
+  ],
+  "pivot": "wall",
+  "group": "hall,mother",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [],
+  "col": "none"
+ },
+ "crystal_orb": {
+  "raw": "crystal_orb",
+  "tris": 4000,
+  "size": [
+   0.71,
+   0.52,
+   0.75
+  ],
+  "pivot": "base",
+  "group": "observatory,mother",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_D_orb_0"
+  ],
+  "col": "none"
+ },
+ "moon_shard": {
+  "raw": "moon_shard",
+  "tris": 2500,
+  "size": [
+   0.48,
+   0.48,
+   0.5
+  ],
+  "pivot": "base",
+  "group": "heart,mother",
+  "tex": 1024,
+  "flames": 0,
+  "lights": [
+   "LIGHT_D_shard_0"
+  ],
+  "col": "none"
  }
 }

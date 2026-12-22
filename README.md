@@ -137,7 +137,7 @@ The goal is a complete game of two to three hours that can still be finished alo
 
 - [x] [Task 6](task6.md): Leo and sword fighting ([report](report_task6.md))
 - [x] [Task 7](task7.md): playing together, potions, release 0.3 ([report](report_task7.md))
-- [ ] [Task 8](task8.md): new beasts, bosses and props
+- [x] [Task 8](task8.md): new beasts, bosses, the mother, props for rings 2 to 4 and the new rooms ([report](report_task8.md))
 - [ ] [Task 9](task9.md): rings 2 to 4 and the new rooms
 - [ ] [Task 10](task10.md): story, balance, release 1.0
 
@@ -231,6 +231,20 @@ bash tools/autotest.sh shots                                              # the 
 godot --path . -- --tour="hall;outside:0,0.6,30,0" --lit --nohud           # pictures of chosen places (level:x,y,z,yaw)
 bash tools/build.sh [windows] [android] [web]                             # build/<target>; Android and web get lighter textures
 ```
+### Task 8: beasts, bosses and props of stage 2
+```
+"$B" -b --factory-startup -P blender/scripts/build_monsters.py            # 8 beasts, 4 bosses, the mother and her blanket (-- stag leshy: only these)
+"$B" -b --factory-startup -P blender/scripts/build_crust.py               # crust_shell.gltf, the armour that breaks
+"$B" -b --factory-startup -P blender/scripts/build_tripo_props.py -- --only giant_tree,root_bridge   # any props by name
+"$B" -b --factory-startup -P blender/scripts/build_castle_kit.py          # also boardwalks, ritual circle, dome, dais, veil
+"$B" -b --factory-startup -P blender/scripts/build_portraits.py           # pictures of the gallery; after build_monsters.py
+bash tools/char_check/run.sh [folder] stage2                              # clips, weak spots, shells and pictures in Godot, both renderers
+bash tools/kit_check/run.sh [folder2] stage2                              # example scenes of the new places, collision probes
+python blender/scripts/stage2_sheets.py [folder] [folder2]                # renders/previews/stage2/*.jpg
+python blender/scripts/characters_table.py && python blender/scripts/props_table.py
+```
+Raw input: `blender/tripo/raw/` (ids in `blender/tripo/stage2_jobs.json`, part `task8`). Phases and attacks of the bosses: `PHASES` in `monsters_bosses.py`.
+
 Trailer: `tools/promo/promo.gd` films the clips (`godot --fixed-fps 30 --path . --resolution 1920x1080 res://tools/promo/promo.tscn -- --quality=2 --clips=castle,cat,... --out=<folder>`),
 `python tools/promo/make.py <folder> <out.mp4>` cuts them with captions, voice, effects and music (`--sheet` for a quick look).
 

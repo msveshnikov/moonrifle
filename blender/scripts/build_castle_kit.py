@@ -403,7 +403,7 @@ def gallery(name, L, d=2.0, rail=True, corner=False):
     """Wooden walkway on brackets. Origin: wall plane (y=0), floor level (z=0 = top of the deck); it hangs into the room."""
     g = GB(name)
     x = L / 2
-    g.box((-x, -d, -.1), (x, 0, 0), "wood_plank", rot=False)
+    g.box((-x, -d, -.1), (x, 0, 0), "wood_plank", rot=True)
     g.box((-x, -d - .06, -.34), (x, -d + .1, .02), "wood_dark", rot=True)
     if corner:
         g.box((x - .1, -d, -.34), (x + .06, 0, .02), "wood_dark")
@@ -962,6 +962,226 @@ def rune_seal():
         A.bar_path(g, pts, .012, y - .006, y + .006, m)
     o = g.obj()
     G.lamp("seal", (0, -.55, cz), 16, (.35, .62, 1), 3.5, False, 0, o)
+    return [o]
+
+
+# ---------------------------------------------------------------- stage 2: swamp walks, the ritual circle, the observatory, the mother's room
+def boardwalk(name, L, W=1.8, broken=False, rail=True, posts=True):
+    """Planks over the swamp along Y, top at z 0.30, posts 2.2 m deep. Origin = middle, ground (water) level = 0."""
+    import random
+    rnd = random.Random(name)
+    g = GB(name)
+    n = round(L / .27)
+    for i in range(n):
+        y = -L / 2 + (i + .5) * L / n
+        if broken and (i in (n // 2 - 2, n // 2, n // 2 + 1) or i == n // 2 + 4):
+            continue
+        w = W / 2 + rnd.uniform(-.10, .12)
+        g.push((rnd.uniform(-.05, .05), y, .27 + rnd.uniform(-.012, .012)), rz=rnd.uniform(-.03, .03), rx=rnd.uniform(-.03, .03), ry=rnd.uniform(-.015, .015))
+        if broken and abs(i - n / 2) < 5:             # splintered ends
+            w0, w1 = (w, w * rnd.uniform(-.1, .5)) if rnd.random() < .5 else (w * rnd.uniform(-.1, .5), w)
+        else:
+            w0 = w1 = w
+        g.box((-w0, -.115, -.03), (w1, .115, .03), "wood_plank", rot=True)
+        g.pop()
+    for x in (-W / 2 + .25, W / 2 - .25):
+        g.box((x - .06, -L / 2, .10), (x + .06, L / 2, .235), "wood_dark", rot=True)
+    if posts:
+        k = max(2, round(L / 2) + 1)
+        for i in range(k):
+            y = -L / 2 + .2 + i * (L - .4) / (k - 1)
+            for x in (-W / 2 - .02, W / 2 + .02):
+                h = rnd.uniform(.38, .5) if not rail or x > 0 else rnd.uniform(1.05, 1.2)
+                lean = rnd.uniform(-.05, .05)
+                g.tube([(x + lean, y, -2.2), (x, y, .2), (x - lean * .4, y, h)], [.10, .085, .075], "wood_dark", seg=6)
+            g.box((-W / 2 - .05, y - .05, .02), (W / 2 + .05, y + .05, .11), "wood_dark", rot=True)
+        if rail:
+            x = -W / 2 - .02
+            pts = [(x, -L / 2 + .2 + t * (L - .4), .98 - .16 * math.sin(math.pi * ((t * (k - 1)) % 1))) for t in [j / 16 for j in range(17)]]
+            g.tube(pts, .022, "wood_dark", seg=4)
+    o = g.obj()
+    G.vcol(o, wet)
+    if broken:
+        G.col_box(name + "_a", (-W / 2, -L / 2, .0), (W / 2, -.55, .30), parent=o)
+        G.col_box(name + "_b", (-W / 2, .85, .0), (W / 2, L / 2, .30), parent=o)
+    else:
+        G.col_box(name, (-W / 2, -L / 2, .0), (W / 2, L / 2, .30), parent=o)
+    if rail:
+        G.col_box(name + "_rail", (-W / 2 - .08, -L / 2, .3), (-W / 2 + .02, L / 2, 1.0), parent=o)
+    return [o]
+
+
+def wet(P, N):
+    """Old grey wood, green and dark towards the water."""
+    import numpy as np
+    k = np.clip((P[:, 2] + .5) / .8, 0, 1)[:, None]
+    n = .82 + .18 * np.sin(P[:, 1:2] * 7.3 + np.sin(P[:, 0:1] * 5))
+    return (np.array([[.20, .27, .18]]) * (1 - k) + np.array([[.56, .66, .60]]) * k) * n
+
+
+make("boardwalk_4", "swamp", lambda: boardwalk("boardwalk_4", 4), az=35, el=25)
+make("boardwalk_2", "swamp", lambda: boardwalk("boardwalk_2", 2, rail=False), az=35, el=25)
+make("boardwalk_broken_4", "swamp", lambda: boardwalk("boardwalk_broken_4", 4, broken=True, rail=False), az=35, el=25)
+
+
+@asset("swamp", az=35, el=30)
+def boardwalk_deck():
+    """A 3.2 m platform: crossings, corners, a place for a lamp."""
+    o = boardwalk("boardwalk_deck", 3.2, W=3.2, rail=False)
+    return o
+
+
+@asset("swamp", az=35, el=25)
+def boardwalk_ramp():
+    """From the walk (at +Y, top 0.30) down to the ground (at -Y)."""
+    g = GB("boardwalk_ramp")
+    for i in range(6):
+        y = -.8 + (i + .5) * 1.6 / 6
+        z = .27 * (i + .5) / 6
+        g.push((0, y, z), rx=.165, rz=.02 * (-1) ** i)
+        g.box((-.88, -.12, -.03), (.88, .12, .03), "wood_plank", rot=True)
+        g.pop()
+    o = g.obj()
+    G.vcol(o, wet)
+    G.col_faces("boardwalk_ramp", [[(-.9, -.85, 0), (.9, -.85, 0), (.9, .8, .30), (-.9, .8, .30)], [(-.9, .8, .30), (.9, .8, .30), (.9, -.85, 0), (-.9, -.85, 0)]], parent=o)
+    return [o]
+
+
+def glow_mat(name, col, k):
+    m = G.tex_material(name, color=(.01, .02, .05), rough=1, double=True)
+    b = G.principled(m)
+    b.inputs["Emission Color"].default_value = (*col, 1)
+    b.inputs["Emission Strength"].default_value = k
+    return m
+
+
+@asset("heart,mother", az=0, el=48)
+def ritual_circle():
+    """Stone disc 5 m with carved rings; ANIM_ritual_ring / _star / _glyphs glow and turn when the ritual runs. MARK_shard_1..4 = sockets of the shards."""
+    g = GB("ritual_circle")
+    R0 = 2.5
+    g.lathe([(R0 + .12, -.3), (R0 + .12, .03), (R0, .10), (R0 - .35, .10), (R0 - .40, .07), (1.62, .07), (1.58, .10), (1.30, .10), (1.26, .07), (0, .07)], "stone_trim", seg=40, smooth=False)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        g.push((2.14 * math.cos(a), 2.14 * math.sin(a), .07), rz=a)
+        g.lathe([(.26, 0), (.24, .20), (.15, .26), (.17, .34), (.12, .36), (.09, .30), (0, .30)], "stone_ext", seg=8, smooth=False)
+        g.pop()
+    o = g.obj()
+    G.col_cyl("ritual_circle", 0, 0, R0 + .1, -.3, .09, seg=20, parent=o)
+    m = glow_mat("M_ritual", (.30, .62, 1.0), 2.6)
+
+    def ring(gg, r, w, n=48, z=.112):
+        for i in range(n):
+            a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            gg.face([((r - w) * math.cos(a), (r - w) * math.sin(a), z), ((r + w) * math.cos(a), (r + w) * math.sin(a), z),
+                     ((r + w) * math.cos(b), (r + w) * math.sin(b), z), ((r - w) * math.cos(b), (r - w) * math.sin(b), z)], m, uvs=[(0, 0)] * 4)
+
+    def line(gg, p, q, w, z=.114):
+        d = (Vector(q) - Vector(p)).normalized()
+        n = Vector((-d.y, d.x)) * w
+        a, b = Vector(p), Vector(q)
+        gg.face([(*(a - n), z), (*(b - n), z), (*(b + n), z), (*(a + n), z)], m, uvs=[(0, 0)] * 4)
+    P = lambda r, a: (r * math.cos(a), r * math.sin(a))
+    g = GB("ANIM_ritual_ring")
+    ring(g, 2.36, .018)
+    ring(g, 2.30, .008)
+    ring(g, 1.44, .014)
+    g.obj(parent=o, weld=False)
+    g = GB("ANIM_ritual_star")
+    for i in range(8):                       # an eight-pointed star, the moon in its middle
+        line(g, P(1.98, i * math.pi / 4), P(1.98, (i + 3) * math.pi / 4), .012)
+    ring(g, .62, .012, 32)
+    for i in range(18):
+        t0, t1 = [math.radians(50 + 260 * x / 18) for x in (i, i + 1)]
+        w0, w1 = [.17 * math.sin(math.pi * x / 18) ** .8 for x in (i, i + 1)]
+        g.face([(*P(.45 - w0, t0), .114), (*P(.45, t0), .114), (*P(.45, t1), .114), (*P(.45 - w1, t1), .114)], m, uvs=[(0, 0)] * 4)
+    g.obj(parent=o, weld=False)
+    g = GB("ANIM_ritual_glyphs")
+    glyph = [[(-.5, -1), (-.5, 1), (.5, .3)], [(0, -1), (0, 1)], [(-.5, 1), (.5, 0), (-.5, -1)], [(-.5, -1), (0, 1), (.5, -1)],
+             [(-.5, 1), (.5, 1), (-.5, -1), (.5, -1)], [(.5, 1), (-.4, .2), (.5, -.2), (-.4, -1)]]
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        pts = [((1.86 + .10 * v) * math.cos(a) + .085 * u * math.sin(a), (1.86 + .10 * v) * math.sin(a) - .085 * u * math.cos(a)) for u, v in glyph[k % 6]]
+        for p, q in zip(pts, pts[1:]):
+            line(g, p, q, .011)
+    g.obj(parent=o, weld=False)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        G.empty("MARK_shard_%d" % (k + 1), (2.14 * math.cos(a), 2.14 * math.sin(a), .42), a, o)
+    G.lamp("ritual", (0, 0, .7), 30, (.35, .62, 1), 6, False, 0, o)
+    return [o]
+
+
+@asset("observatory", az=20, el=-14)
+def roof_dome9():
+    """Dome of the round 9 m rooms with an open slit to the sky (at +Y), on 12 ribs. Origin = floor; it sits on 4 m walls."""
+    g = GB("roof_dome9")
+    r, z0, seg, rows = 4.5 / math.cos(math.pi / 12) + .1, 4.0, 24, 6
+    H = 4.4
+    at = lambda i, j, k=1.0: (k * r * math.cos(j * math.pi / 2 / rows) * math.sin(2 * math.pi * i / seg), k * r * math.cos(j * math.pi / 2 / rows) * math.cos(2 * math.pi * i / seg),
+                              z0 + k * H * math.sin(j * math.pi / 2 / rows))
+    for i in range(seg):
+        slit = i in (23, 0)
+        for j in range(rows):
+            if slit and j < rows - 1:
+                continue
+            a, b, c, d = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)
+            u = [(i / 2, j / 2), ((i + 1) / 2, j / 2), ((i + 1) / 2, (j + 1) / 2), (i / 2, (j + 1) / 2)]
+            if j == rows - 1:
+                g.face([a, b, c], "wood_dark", uvs=u[:3])
+                g.face([at(i + 1, j, 1.04), at(i, j, 1.04), at(i, j + 1, 1.04)], "roof_slate", uvs=u[:3])
+            else:
+                g.face([a, b, c, d], "wood_dark", uvs=u)
+                g.face([at(i + 1, j, 1.04), at(i, j, 1.04), at(i, j + 1, 1.04), at(i + 1, j + 1, 1.04)], "roof_slate", uvs=[u[1], u[0], u[3], u[2]])
+    for i in range(0, seg, 2):
+        if i:
+            g.tube([at(i, j, .985) for j in range(rows + 1)], .07, "wood_dark", seg=5, caps=False)
+    for s in (23, 1):
+        g.tube([at(s, j, .99) for j in range(rows)], .09, "brass", seg=6)
+    g.tube([at(23, rows - 1, .99), at(0, rows - 1, .99), at(1, rows - 1, .99)], .09, "brass", seg=6)
+    for k in range(seg):
+        g.tube([at(k, 0, .985), at(k + 1, 0, .985)], .08, "brass", seg=5, caps=False)
+    o = g.obj()
+    G.lamp("moon", (0, 2.6, 7.0), 240, G.MOON, 15, True, 0, o, spot=70, rot=(math.radians(-28), 0, 0))
+    b = GB("BEAM_dome")
+    for x in (-.5, 0, .5):
+        b.face([(x, -.9, .05), (x, .7, .05), (x, 4.1, 5.4), (x, 1.9, 7.9)], "moonbeam", uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    b.obj(parent=o, weld=False)
+    return [o]
+
+
+@asset("mother,heart", az=30, el=28)
+def dais_round():
+    """Three round steps, 7 m: under the mother's bed or the ritual circle. Top at 0.45."""
+    g = GB("dais_round")
+    prof = []
+    for k in range(3):
+        rr = 3.5 - .45 * k
+        prof += [(rr, .15 * k), (rr, .15 * k + .11), (rr - .04, .15 * k + .15)]
+    g.lathe([(3.5, -.2)] + prof + [(0, .45)], "stone_trim", seg=32, smooth=False)
+    o = g.obj()
+    for k in range(3):
+        G.col_cyl("dais_%d" % k, 0, 0, 3.5 - .45 * k, -.2, .15 * (k + 1), seg=20, parent=o)
+    return [o]
+
+
+@asset("mother", az=-25, el=14)
+def night_veil():
+    """Black veil of the darkness over the mother's bed: hangs from a ring at 3.4 m, open to the front (-Y). Goes away with her waking (ANIM_veil)."""
+    e = GB("night_veil")
+    e.lathe([(1.02, 3.36), (1.06, 3.42), (1.02, 3.48), (.98, 3.42), (1.02, 3.36)], "brass", seg=24)
+    o = e.obj()
+    g = GB("ANIM_veil")
+    m = G.tex_material("M_veil", color=(.012, .010, .022), rough=.9, double=True)
+    G.principled(m).inputs["Alpha"].default_value = .82
+    m.surface_render_method = "BLENDED"
+    n, rows = 60, 8
+    hp = lambda i, j: (lambda a, f: ((1.0 + .85 * f ** 1.6 + .07 * math.sin(i * 1.9) * f) * math.sin(a) * (1 + .1 * f), -(1.0 + .55 * f ** 1.6 + .07 * math.sin(i * 1.9) * f) * math.cos(a) + .35 * f, 3.40 * (1 - f) + .03 + .05 * f * math.sin(i * 2.7)))(
+        math.radians(42) + math.radians(276) * i / n, j / rows)
+    for i in range(n):
+        for j in range(rows):
+            g.face([hp(i, j + 1), hp(i + 1, j + 1), hp(i + 1, j), hp(i, j)], m, uvs=[(i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1)], smooth=True)
+    g.obj(parent=o)
     return [o]
 
 

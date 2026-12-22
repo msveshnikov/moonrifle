@@ -64,5 +64,600 @@
    "slashB": "01a29e83-7dc2-76aa-9d51-b4b7854fac33",
    "slashC": "01a29e83-1028-7907-8b18-157180b4e3ac"
   }
+ },
+ "task8": {
+  "creatures": {
+   "stag": {
+    "task": "01a29f47-16ea-7bcf-802a-064d317ecf0d",
+    "model_id": "01a29f48-7661-76bd-9786-d0672828a7c9"
+   },
+   "lynx": {
+    "task": "01a29f43-b2cd-78e0-b3e3-24516c0ae97f",
+    "model_id": "01a29f45-6289-7b62-82ea-637932e46e83"
+   },
+   "owl": {
+    "task": "01a29f47-0f13-75fa-9c47-71ccecc3752a",
+    "model_id": "01a29f48-7e2a-73c0-876e-4bb7774274e8"
+   },
+   "drowned": {
+    "task": "01a29f47-1198-72c8-a142-66adde01eeb7",
+    "model_id": "01a29f48-8894-756f-94ea-4ec9227d7c7e"
+   },
+   "toad": {
+    "task": "01a29f47-1467-7310-86cf-e5dbd93e6b64",
+    "model_id": "01a29f48-b580-701f-adec-afc2688746ff"
+   },
+   "crawler": {
+    "task": "01a29f43-ea1b-747e-b6c6-36eef0cd1c68",
+    "model_id": "01a29f45-946f-74d4-b475-ee0b40df2814"
+   },
+   "knight": {
+    "task": "01a29f44-279a-74fd-8dff-daa076696890",
+    "model_id": "01a29f46-0078-7021-9819-12128a673a49"
+   },
+   "shade": {
+    "task": "01a29f44-2a1b-727f-b6e8-46f38aee0b5f",
+    "model_id": "01a29f45-8551-70e2-94b6-568cb6f46ff6"
+   },
+   "leshy": {
+    "task": "01a29f44-2c98-7694-b357-de0de1e62edc",
+    "model_id": "01a29f45-b2f7-722f-a830-edfe48b1a8a7"
+   },
+   "mire": {
+    "task": "01a29f44-2f25-7022-9774-596fe78340e7",
+    "model_id": "01a29f46-090b-783f-ac19-98347d32065b"
+   },
+   "shooter": {
+    "task": "01a29f44-5e71-7af9-a656-660db1a4a243",
+    "model_id": "01a29f45-c5b7-77c5-9b37-99e8a4a96a0a"
+   },
+   "darkness": {
+    "task": "01a29f44-6163-7c86-aa04-0c923676e1e3",
+    "model_id": "01a29f45-ce1b-7de0-b1aa-c4878a8edb4f"
+   },
+   "mother": {
+    "task": "01a29f47-840b-7c95-a206-07ac80d877ab",
+    "model_id": "01a29f49-111e-7c6a-abe0-60d4da71dfb7"
+   },
+   "moongun": {
+    "task": "01a29f47-233a-7ccf-aab0-99b3b11596fd",
+    "model_id": "01a29f48-5a55-7aa4-b5b1-aa4984520615"
+   },
+   "owl_first": {
+    "task": "01a29f43-b561-7ad4-991a-3cd99621d648",
+    "model_id": "01a29f45-1551-783c-9e4b-f3efda1c3475",
+    "note": "first try, too harmless; not used"
+   },
+   "drowned_first": {
+    "task": "01a29f43-b7e4-7d1e-bfc9-04f01b9edba2",
+    "model_id": "01a29f45-96ec-7dcb-b684-d0133b0ad563",
+    "note": "first try, too harmless; not used"
+   },
+   "toad_first": {
+    "task": "01a29f43-e794-7b8b-adfd-0406726b6b9d",
+    "model_id": "01a29f45-7ca8-7eb2-af23-ad3598959e7e",
+    "note": "first try, too harmless; not used"
+   },
+   "stag_first": {
+    "task": "01a29f43-b045-7be3-8d2f-254c730c4490",
+    "model_id": "01a29f45-4d47-7834-b95e-186d45b6d608",
+    "note": "first try, too harmless; not used"
+   },
+   "moongun_first": {
+    "task": "01a29f44-9e24-74b2-845c-81a36e4b46a0",
+    "model_id": "01a29f45-da9a-7996-b274-11c99ddc43fb",
+    "note": "first try, too harmless; not used"
+   },
+   "mother_first": {
+    "task": "01a29f44-9b41-7f04-8362-be4c3f91644f",
+    "model_id": "01a29f46-808f-7f41-8543-557f507040de",
+    "note": "hair spread like wings, kept as spare"
+   }
+  },
+  "props": {
+   "giant_tree": {
+    "task": "01a29f45-2cee-732c-9b6d-5f330ebe3c93",
+    "model_id": "01a29f47-030c-7c33-b83c-51537e9caf2f"
+   },
+   "root_bridge": {
+    "task": "01a29f48-a6f6-7143-b1ee-e964ba894696",
+    "model_id": "01a29f4a-32d2-7bb3-8602-23e5d1d41f6e"
+   },
+   "mushroom_giant": {
+    "task": "01a29f45-390f-7e12-b288-d11520a2368a",
+    "model_id": "01a29f46-edcf-7c43-9c0e-98a5bd732051"
+   },
+   "mushroom_small": {
+    "task": "01a29f45-3b91-7ddb-8fb0-6a80a3771ce5",
+    "model_id": "01a29f46-dc0d-7511-a611-376385e0e0fd"
+   },
+   "forester_hut": {
+    "task": "01a29f45-3e2c-7a66-b469-9cc9a1867e3c",
+    "model_id": "01a29f47-636b-7b9a-a85d-ae1dd9215303"
+   },
+   "root_barrier": {
+    "task": "01a29f45-40b6-7d9d-af73-6fdf8ec5d81b",
+    "model_id": "01a29f46-c5b6-70ff-8d3e-6823765f1284"
+   },
+   "hollow_log": {
+    "task": "01a29f47-8692-76a1-9cd3-918fc189d526",
+    "model_id": "01a29f49-5c3a-74c4-b2c3-9888a5e4df3f"
+   },
+   "sunken_house": {
+    "task": "01a29f45-45a9-7297-b6fe-0f426351cebe",
+    "model_id": "01a29f47-83d7-7cbf-b259-3cff78518c99"
+   },
+   "sunken_belfry": {
+    "task": "01a29f45-4861-7d9c-b57e-e4e149d13e86",
+    "model_id": "01a29f47-09e9-7c87-a958-e72647a7f89c"
+   },
+   "reeds": {
+    "task": "01a29f45-4c05-71a5-bed9-699a52087f60",
+    "model_id": "01a29f46-fef4-7e49-a3e8-985a2de09bd7"
+   },
+   "willow_dead": {
+    "task": "01a29f45-4e95-73ee-887b-544cfbab6f20",
+    "model_id": "01a29f47-2133-7a22-977c-49390342a8fd"
+   },
+   "boat_wreck": {
+    "task": "01a29f45-5121-7161-9019-ba4aaf295a5f",
+    "model_id": "01a29f47-6a5c-72e8-a6d6-cbb168d8cc53"
+   },
+   "standing_stone": {
+    "task": "01a29f45-f345-7322-87d0-d9d620f34f0a",
+    "model_id": "01a29f47-8025-7d0e-9a1f-598441890cba"
+   },
+   "stone_gate": {
+    "task": "01a29f45-f5cf-7126-84b2-eb2e62a11406",
+    "model_id": "01a29f47-aacb-76e3-ae03-987a0e10ce6c"
+   },
+   "ruin_wall": {
+    "task": "01a29f45-f84f-75bc-a99d-40647a03d417",
+    "model_id": "01a29f47-8dc5-7a1a-914b-89e95c06a962"
+   },
+   "ruin_arch": {
+    "task": "01a29f45-fac6-741c-90a3-cd8884184fed",
+    "model_id": "01a29f47-82f0-794d-961c-8f36048b6bee"
+   },
+   "gravestone": {
+    "task": "01a29f45-fd38-7ca5-8fee-4bf82f2cb596",
+    "model_id": "01a29f47-6ce1-7ad9-ac90-860f6b56dc04"
+   },
+   "grave_angel": {
+    "task": "01a29f45-fff7-7c27-8f36-e52d28938874",
+    "model_id": "01a29f47-9045-7db1-afc3-48aed1961b5b"
+   },
+   "tomb": {
+    "task": "01a29f46-027d-7b76-8443-4a82872a2ce9",
+    "model_id": "01a29f47-e729-7c92-a407-cc2804b6d9b1"
+   },
+   "telescope": {
+    "task": "01a29f46-0515-7ce1-bb52-f3c4d9ac6dae",
+    "model_id": "01a29f47-9fb2-7469-8b1a-eb3138259df5"
+   },
+   "weapon_rack": {
+    "task": "01a29f46-0798-7d96-82bb-cd30b6e0a3c1",
+    "model_id": "01a29f47-a6c0-77dc-9d96-a0ae7ab74fbd"
+   },
+   "jacket_stand": {
+    "task": "01a29f48-ac0f-7dc1-ae44-f1e447c50cf8",
+    "model_id": "01a29f4a-1813-7ec0-b4cf-18e0511c4a25"
+   },
+   "sword_bench": {
+    "task": "01a29f48-a986-790c-898e-1a2697f7d045",
+    "model_id": "01a29f4a-716a-7d11-98e7-605da987c6b2"
+   },
+   "training_dummy": {
+    "task": "01a29f46-0f3d-75b2-87a1-d8a17f5c4afd",
+    "model_id": "01a29f47-aca8-7136-9d60-f4aca06e311b"
+   },
+   "potion_table": {
+    "task": "01a29f46-11cd-79c7-88c9-80d300ef0dfc",
+    "model_id": "01a29f47-e5a4-7d87-9338-375030c31269"
+   },
+   "mother_bed": {
+    "task": "01a29f46-1444-7c1b-b58b-288b995ad3b4",
+    "model_id": "01a29f48-0379-7f1c-bbab-a907dbe69958"
+   },
+   "portrait_frame": {
+    "task": "01a29f46-16ca-7632-9301-5cd0cdcbc57f",
+    "model_id": "01a29f47-be8a-7413-85c6-df2407451790"
+   },
+   "crystal_orb": {
+    "task": "01a29f46-1934-7294-9f39-31b0177741a3",
+    "model_id": "01a29f48-16e7-7b9f-ac8a-340e16149ddc"
+   },
+   "moon_shard": {
+    "task": "01a29f46-1ba8-7779-a70e-4e7baadc3d21",
+    "model_id": "01a29f48-2bec-7cd3-a663-d98725b8d245"
+   },
+   "skull_lantern": {
+    "task": "01a29f46-1e5e-79d2-ab66-01b7bb1d277e",
+    "model_id": "01a29f47-af85-7947-ad0b-556de6877a10"
+   },
+   "hollow_log_first": {
+    "task": "01a29f45-432b-770d-a879-b9d60fcaedd1",
+    "model_id": "01a29f47-0020-7f13-a676-f4f7da9131d3",
+    "note": "not a tunnel, not used"
+   },
+   "root_bridge_first": {
+    "task": "01a29f45-2f89-71ef-807a-45bc06ebd8de",
+    "model_id": "01a29f47-2d80-7cb3-80b3-6001f3ecdcec",
+    "note": "first try, not used"
+   },
+   "sword_bench_first": {
+    "task": "01a29f46-0cbb-7b1e-baca-bd1e3402be8e",
+    "model_id": "01a29f47-ef33-7671-ae55-771f328e9f73",
+    "note": "first try, not used"
+   },
+   "jacket_stand_first": {
+    "task": "01a29f46-0a1d-7e9c-b523-9ee7f6598d98",
+    "model_id": "01a29f47-ef26-797f-b86e-648daf80eb45",
+    "note": "first try, not used"
+   }
+  },
+  "rigs": {
+   "knight": {
+    "task": "01a29f47-8932-7be6-9b44-51b893d60baa",
+    "model_id": "01a29f48-aba0-70e6-9e89-5fc897405f9f",
+    "retarget": {
+     "idle": "01a29f49-2e03-77f7-824d-bfcee7b0421c",
+     "walk": "01a29f49-2ff3-7070-bdff-54a228b0a711",
+     "run": "01a29f49-31da-79e7-9bd4-c172744042fb",
+     "hit": "01a29f49-33c3-7721-80b0-3b953f6f0353",
+     "kneel": "01a29f4a-f0bf-7895-824f-a2f35f1cd4d6",
+     "chop": "01a29f4a-f577-78ee-ab71-03774775b17a",
+     "sweep": "01a29f4a-f785-7ca9-94d6-71db296788b9",
+     "die": "01a29f4a-f973-7054-8ae9-896f3c54be1f"
+    }
+   },
+   "leshy": {
+    "task": "01a29f47-8b2d-78f1-915d-cbb690e46061",
+    "model_id": "01a29f48-7055-7348-99d6-0703e2cd314b",
+    "retarget": {
+     "idle": "01a29f49-22b2-73b2-9cc4-e68ceac686f9",
+     "walk": "01a29f49-246a-7b72-aad9-34cc169c7b0c",
+     "swipe": "01a29f49-264b-7eef-856e-2406a36ebe8a",
+     "slam": "01a29f49-2837-75cd-a0bf-2448ad2e3604",
+     "roar": "01a29f49-2a31-77fe-a7f2-a5af2bf8e086",
+     "hit": "01a29f49-2c10-7d67-ac77-43a39c2aedac",
+     "stomp": "01a29f4a-eaf5-79ef-84b4-70a8226a2713",
+     "summon": "01a29f4a-ece0-7167-b144-3760a688aff9",
+     "die": "01a29f4a-eed0-71ca-a1ef-3b2f9ee61ac2"
+    }
+   },
+   "shooter": {
+    "task": "01a29f47-8d34-79f3-ac85-2fce7d74c263",
+    "model_id": "01a29f48-3ad7-7ed8-a877-185b3b856af1",
+    "retarget": {
+     "idle": "01a29f49-35d2-795e-a562-a54090ed4f17",
+     "walk": "01a29f49-37be-7c0f-b0ea-d3c1f28d5024",
+     "run": "01a29f49-3965-7eda-9f9f-bc9031182aa0",
+     "hit": "01a29f49-3b49-776e-8d1b-e86f25e91beb",
+     "kneel": "01a29f4a-fb6a-79d5-a855-0086938fe2b0",
+     "cast": "01a29f4a-fd23-727c-935c-078fff4dfe8f",
+     "die": "01a29f4a-ff18-72a0-b16d-d441b9d4b024",
+     "summon": "01a29f4b-00be-7b07-8f34-60c611d5b339",
+     "roll": "01a29f4c-d6f9-702b-bfd3-5e47376b8511"
+    }
+   },
+   "drowned": {
+    "task": "01a29f49-1e45-7823-a7b2-516bccdfab1b",
+    "model_id": "01a29f4a-31d5-7395-851c-eb0058466807",
+    "retarget": {
+     "idle": "01a29f4b-02ae-76fd-8e96-f1c684950b97",
+     "walk": "01a29f4b-0498-7e87-8f96-88d57209385e",
+     "run": "01a29f4b-065a-70ab-a7ae-2d2797c7768b",
+     "grab": "01a29f4b-0842-76fe-aeb3-d1c7bebe8991",
+     "rise": "01a29f4b-09ef-787b-a593-00313ba148d9",
+     "hit": "01a29f4b-0bd8-70b2-8e56-b9845db7e45b",
+     "die": "01a29f4b-0d88-7556-9dee-302b1b3358c8"
+    }
+   },
+   "mother": {
+    "task": "01a29f4b-9232-7cf7-bddb-f958b01a25ee",
+    "model_id": "01a29f4c-6c7b-79a5-a0c9-fd2d7838ff3d",
+    "retarget": {
+     "idle": "01a29f4c-d8ed-737c-a0d9-344ff62f001a",
+     "walk": "01a29f4c-dac5-78b2-943e-de644be5603e",
+     "wake": "01a29f4c-dcbe-718d-9d07-c7d986602ae2",
+     "hug": "01a29f4c-deb2-74b9-8031-f04948e36e51",
+     "greet": "01a29f4c-e074-715b-a22f-c88b731bb5bd",
+     "cast": "01a29f4c-e26b-7186-ab17-5cd8ce346962"
+    }
+   },
+   "stag": {
+    "task": "01a29f4b-93ff-70c7-bd23-50dd052edffd",
+    "model_id": "01a29f4c-8c12-7eb6-ae7b-524467262675"
+   },
+   "lynx": {
+    "task": "01a29f4b-9603-7575-890b-8bd07647ee2f",
+    "model_id": "01a29f4c-ca7c-7d72-9157-ee57af045f71"
+   },
+   "toad": {
+    "task": "01a29f4b-9803-7c2e-9615-78c7c19f0e74",
+    "model_id": "01a29f4c-92de-738f-9bb7-77922488d26b"
+   },
+   "owl": {
+    "task": "01a29f4b-99f6-71f4-ad9c-adf974699925",
+    "model_id": "01a29f4c-8d80-7845-9a17-431cf39369a1"
+   },
+   "crawler": {
+    "task": "01a29f4b-9bc0-7684-aef3-a2c2197ec6c1",
+    "model_id": "01a29f4c-c5c8-7ee8-9c97-2e6ceb0e4b68"
+   },
+   "shade": {
+    "task": "01a29f4b-9dcd-7357-ab87-7b00f45269fb",
+    "model_id": "01a29f4c-b6b1-7536-a34a-52b1829bebb1",
+    "retarget": {
+     "grab": "01a29f4d-813e-741b-ada3-21527d0915ae",
+     "swipe": "01a29f4d-833a-764c-8cf3-6cf99dc70b7d",
+     "idle": "01a29f4d-8536-76a0-8b37-401a5112999c"
+    }
+   },
+   "mire": {
+    "task": "01a29f4b-9fc8-71a0-974d-4835166e0b34",
+    "model_id": "01a29f4c-e848-7076-a677-c9ca6c00d929",
+    "retarget": {
+     "idle": "01a29f4d-719c-7635-a591-d2f32c39a3cb",
+     "swipe": "01a29f4d-7989-796b-8462-135a88191018",
+     "slam": "01a29f4d-7b75-793a-9637-9539a1e5854c",
+     "roar": "01a29f4d-7d46-752f-bbb5-56674fc8443f",
+     "summon": "01a29f4d-7f37-7b67-93a8-aab30250d51f"
+    }
+   }
+  },
+  "motions": {
+   "zidle": {
+    "task": "01a29f47-f5f8-7984-8eb9-f93d58225df9",
+    "motion_id": "01a29f48-364c-7bf4-b803-7a4524831096"
+   },
+   "zwalk": {
+    "task": "01a29f47-f84d-7206-819c-693c8a42fcb1",
+    "motion_id": "01a29f48-8a5b-7725-a5dc-9072524ac77b"
+   },
+   "zrun": {
+    "task": "01a29f47-fac6-7ba8-93a5-e009bc4c32e4",
+    "motion_id": "01a29f48-a711-7503-93c5-e30c977ce276"
+   },
+   "zgrab": {
+    "task": "01a29f47-fd42-7e5d-8590-5599e0476539",
+    "motion_id": "01a29f48-a700-7242-96ac-ce7fba3682ad"
+   },
+   "gidle": {
+    "task": "01a29f47-ffb7-771d-80a6-060ad99500bd",
+    "motion_id": "01a29f48-8e05-7e21-9171-fe36473e9b69"
+   },
+   "gwalk": {
+    "task": "01a29f48-01ff-76be-a857-f77a54510421",
+    "motion_id": "01a29f48-a74a-7e6a-8a33-734944c0e8f7"
+   },
+   "gswipe": {
+    "task": "01a29f48-0484-77bc-a58a-1f8869ff6b59",
+    "motion_id": "01a29f48-89c3-7cbf-a866-017a70fb809a"
+   },
+   "gslam": {
+    "task": "01a29f48-06fe-7eb6-802a-2cfcdc3dc62f",
+    "motion_id": "01a29f48-66f5-7cbd-8336-3655118ea230"
+   },
+   "groar": {
+    "task": "01a29f48-0941-7134-a1be-e334e017709e",
+    "motion_id": "01a29f48-852c-74f7-8421-d153e20477e5"
+   },
+   "gstomp": {
+    "task": "01a29f48-0bab-77d9-8cd3-cb07b7427c6f",
+    "motion_id": "01a29f48-b87f-7c5c-bc07-907b2b45bacd"
+   },
+   "kneel": {
+    "task": "01a29f48-0dee-7702-9f4d-e787df1da0b9",
+    "motion_id": "01a29f48-caf1-7f29-b578-df8973a1fcb9"
+   },
+   "chop2h": {
+    "task": "01a29f48-105b-7d7e-b3e2-81e026bd95b8",
+    "motion_id": "01a29f48-e7de-728d-94da-d127b1013fe6"
+   },
+   "sweep2h": {
+    "task": "01a29f48-12f4-7b12-a9dd-e2c0a9095915",
+    "motion_id": "01a29f48-f9eb-7aa3-b7cd-978d82a29d33"
+   },
+   "die": {
+    "task": "01a29f48-1564-7c8b-9255-0fee4526515e",
+    "motion_id": "01a29f48-cb95-74fd-8bd5-ff47058b5301"
+   },
+   "summon": {
+    "task": "01a29f48-17e3-72b2-8e4f-0c401e551ecd",
+    "motion_id": "01a29f49-17d0-7555-869f-21eb33b27979"
+   },
+   "wake": {
+    "task": "01a29f48-1a58-7881-b783-01fd68defb98",
+    "motion_id": "01a29f49-35d7-7191-802b-7fafa48b054c"
+   },
+   "zrise": {
+    "task": "01a29f49-203e-7211-95a5-f8b31e1f2558",
+    "motion_id": "01a29f49-dba6-7509-9819-d7cc6011882e"
+   },
+   "roll": {
+    "task": "01a29f4a-e877-77ab-912c-912bf4405ac3",
+    "motion_id": "01a29f4b-79a5-74d8-bf2f-1d3feec35493"
+   }
+  },
+  "exports": {
+   "mushroom_giant": {
+    "task": "01a29f4c-46f2-72fa-b7b3-18e9559f7e54",
+    "export_id": "01a29f4c-af6f-77e1-bb37-c1af9a454497"
+   },
+   "root_bridge": {
+    "task": "01a29f4c-44f6-7a0b-95b5-ed4e406a99f7",
+    "export_id": "01a29f4c-b83b-759a-b4f3-5d0befbd881e"
+   },
+   "root_barrier": {
+    "task": "01a29f4c-4c9e-7dd2-8bbc-5216f22b72dc",
+    "export_id": "01a29f4c-bbbc-78d9-97ad-54f90752dcc4"
+   },
+   "boat_wreck": {
+    "task": "01a29f4c-58f6-702f-8dd9-eff50fbafb44",
+    "export_id": "01a29f4c-bd67-70d8-a54b-39d31a58d322"
+   },
+   "jacket_stand": {
+    "task": "01a29f4c-6db9-7110-ae52-9843ffe5dbfa",
+    "export_id": "01a29f4c-c702-795d-bb07-384af71cacf1"
+   },
+   "mushroom_small": {
+    "task": "01a29f4c-48d5-724f-a16a-10b0f2e5def4",
+    "export_id": "01a29f4c-c9e8-7204-a9f8-f103f1b05129"
+   },
+   "sunken_house": {
+    "task": "01a29f4c-50b8-7601-986b-ea7c3d8276be",
+    "export_id": "01a29f4c-d5fb-7dce-95b2-5bfdd3af5e2e"
+   },
+   "portrait_frame": {
+    "task": "01a29f4c-7852-7ab5-b589-2403fd70a205",
+    "export_id": "01a29f4c-d67d-78e0-909b-da625b546b53"
+   },
+   "training_dummy": {
+    "task": "01a29f4c-71b0-733d-bbe1-840995bc928a",
+    "export_id": "01a29f4c-d719-74af-8d16-c6bc4a7061f4"
+   },
+   "telescope": {
+    "task": "01a29f4c-697a-743c-ac52-c54ad60a6042",
+    "export_id": "01a29f4c-d84d-79fb-8508-34538ef8d00b"
+   },
+   "potion_table": {
+    "task": "01a29f4c-740e-76b0-a1f4-0c7ce30fcc93",
+    "export_id": "01a29f4c-da1b-77ad-9a05-d6349dd226b6"
+   },
+   "stone_gate": {
+    "task": "01a29f4c-5d32-7c69-befd-46ff9274a72f",
+    "export_id": "01a29f4c-dc55-7361-9bb1-ae0a15f6053f"
+   },
+   "grave_angel": {
+    "task": "01a29f4c-6560-76cc-b365-bd25260cea5b",
+    "export_id": "01a29f4c-dce6-76f2-82e5-a86cc40426f4"
+   },
+   "crystal_orb": {
+    "task": "01a29f4c-7aa0-735d-b185-fb08ae86235f",
+    "export_id": "01a29f4c-df30-7c4e-99c6-62fda470e6c9"
+   },
+   "reeds": {
+    "task": "01a29f4c-552b-7610-ac21-e9726b2cb8f8",
+    "export_id": "01a29f4c-e1e3-7f09-a597-631af7b6c31e"
+   },
+   "hollow_log": {
+    "task": "01a29f4c-4eb4-7897-9e46-c5ef8245a809",
+    "export_id": "01a29f4c-e218-700f-82ed-3d482d5c1437"
+   },
+   "mother_bed": {
+    "task": "01a29f4c-7642-70c9-9e11-42b211b5367d",
+    "export_id": "01a29f4c-e985-78bb-a757-a088203b58eb"
+   },
+   "skull_lantern": {
+    "task": "01a29f4c-7e7d-7b6b-87bc-3eb63c01e23c",
+    "export_id": "01a29f4c-e9c6-7429-b7ee-2c9830b1beeb"
+   },
+   "willow_dead": {
+    "task": "01a29f4c-56f6-728b-aec9-605e11788d1d",
+    "export_id": "01a29f4c-ebc9-7780-97fa-7ed4249f8d25"
+   },
+   "standing_stone": {
+    "task": "01a29f4c-5b19-711a-afcf-363c852c144b",
+    "export_id": "01a29f4c-ef8c-7e72-bab6-81522989048d"
+   },
+   "ruin_arch": {
+    "task": "01a29f4c-6142-7866-94da-aeb0c0a34228",
+    "export_id": "01a29f4c-f325-7536-8cc1-42362bfae2d5"
+   },
+   "sunken_belfry": {
+    "task": "01a29f4c-52ea-7eef-87a8-413432dd096a",
+    "export_id": "01a29f4c-f791-70c0-b1b2-1fe317ec106d"
+   },
+   "tomb": {
+    "task": "01a29f4c-6798-7b5a-8b46-093c05e6e904",
+    "export_id": "01a29f4c-fe76-791c-a42e-4e8b76e07c45"
+   },
+   "ruin_wall": {
+    "task": "01a29f4c-5f55-7001-8711-6740ca1415db",
+    "export_id": "01a29f4d-0082-755e-9c29-98c2f10d7beb"
+   },
+   "moongun": {
+    "task": "01a29f4c-8085-7ec5-b838-f1557e05075b",
+    "export_id": "01a29f4d-03ca-7def-977c-2a2a27efb034"
+   },
+   "moon_shard": {
+    "task": "01a29f4c-7ca6-7bbb-bccf-c26d36666c65",
+    "export_id": "01a29f4d-075a-7c30-b55c-9c0d05d872d4"
+   },
+   "gravestone": {
+    "task": "01a29f4c-634f-79a7-a4df-23e7f0c45131",
+    "export_id": "01a29f4d-08b1-7daa-85fa-5f5b2d57a1fd"
+   },
+   "giant_tree": {
+    "task": "01a29f4c-42f5-7085-bd4c-e5e2bd33a271",
+    "export_id": "01a29f4d-0fcf-7e7e-b148-a0342e1525ee"
+   },
+   "forester_hut": {
+    "task": "01a29f4c-4a98-7759-8567-dc001f356c9a",
+    "export_id": "01a29f4d-1061-7a45-9f17-61cabd57ddde"
+   },
+   "weapon_rack": {
+    "task": "01a29f4c-6ba2-72fd-b29c-82c287a36c5a",
+    "export_id": "01a29f4d-12a3-7a07-a2e5-188aaaa6dbd1"
+   },
+   "darkness": {
+    "task": "01a29f4c-829b-7b93-9447-dfcd3bc28bca",
+    "export_id": "01a29f4d-2c4a-7c92-bd94-beb2a25ed701"
+   },
+   "sword_bench": {
+    "task": "01a29f4c-6fdb-71b8-b660-aeaecf94c891",
+    "export_id": "01a29f4d-3125-7616-8638-59ede1de0743"
+   },
+   "owl": {
+    "task": "01a29f4c-e45a-78f2-9826-4097aa1967e8",
+    "export_id": "01a29f4d-33d7-7e7d-986c-b46adef8fac7"
+   },
+   "stag": {
+    "task": "01a29f4c-e869-7c36-af65-ad5e1039d928",
+    "export_id": "01a29f4d-3d72-78c2-8462-f0efcb501e49"
+   },
+   "toad": {
+    "task": "01a29f4c-e65f-7042-8e36-66e2551c815d",
+    "export_id": "01a29f4d-727c-7f3f-b44d-06f3c378f46d"
+   },
+   "drowned": {
+    "task": "01a29f4d-3161-70ab-86fb-556b80a32e51",
+    "export_id": "01a29f4d-924f-70d7-bb30-13465bc30788"
+   },
+   "knight": {
+    "task": "01a29f4d-2f52-7b2e-a52e-a22b44eea3e1",
+    "export_id": "01a29f4d-b421-7b22-a1c2-a0749765d2ef"
+   },
+   "leshy": {
+    "task": "01a29f4d-2d39-7e51-bcee-e676e0eda0ed",
+    "export_id": "01a29f4d-cadb-7d39-9b43-477a06fff1df"
+   },
+   "crawler": {
+    "task": "01a29f4d-8730-7490-901f-f25c0f4c115e",
+    "export_id": "01a29f4e-2265-771e-85f4-31942b5bf460"
+   },
+   "lynx": {
+    "task": "01a29f4d-d799-761f-8e03-08e097c58071",
+    "export_id": "01a29f4e-313c-7151-8977-bd4a45cfe5a9"
+   },
+   "shooter": {
+    "task": "01a29f4d-341e-7a9c-9778-5f901fff6728",
+    "export_id": "01a29f4e-414c-72a3-a118-24f8f4c89141"
+   },
+   "shade": {
+    "task": "01a29f4e-8346-7dcb-a8cc-f72d3c000fe1",
+    "export_id": "01a29f4e-bc86-7cb5-9693-016aa921f708"
+   },
+   "mother": {
+    "task": "01a29f4d-d58e-795e-9e53-77bf0b88d2a0",
+    "export_id": "01a29f4f-0393-767e-8c57-38d6876ffbf9"
+   },
+   "mire": {
+    "task": "01a29f4e-812e-76ec-9963-6087eb873c74",
+    "export_id": "01a29f4f-47bc-7ea9-aa07-cfa86b7487c2"
+   }
+  }
  }
 }

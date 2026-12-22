@@ -85,6 +85,26 @@ same room; then the pair ends. A partner whose game was restarted is let back th
 4. New moves of a hero: add the name to the white lists in `Coop._got_do`; new kinds of blows: to `Coop._got_blow`; what a boss does to the ground or the hall: a new event, played with `_at(ms, …)`.
 5. Raise `Net.PROTOCOL` when old and new builds would misunderstand each other. (Different versions never meet anyway.)
 
+## Beasts and bosses of stage 2: what task 9 has to send
+
+The models, clips and numbers are made (task 8), nothing of this is on the wire yet. All looks go through `CreatureVisuals`, so both sides call the same functions.
+
+- **`w` row, no new fields:** clip, clip start and speed carry every new move, because each move is one clip and its moments (`hit_time`, `cast_time`, `cast_times`, `shot_time`, `air`, `weak_open`)
+  stand in `creatures.json` / `bosses.json`. The clip number is its place in the list of clips of that kind: never sort or insert, append.
+- **Flags:** free bits for *fade* (shade and darkness melt), *statue* (`set_petrify`) and *buried / under water* (crawler, drowned, Mire: no body to hit, no star).
+- **Shells are a mask,** not one bit: bit n = `SHELL_n+1` whole. The owner decides; the other side calls `armor([...])` on joining and `break_armor(n)` when a bit falls. A broken plate never comes back within a phase.
+- **Phase of a boss:** event `phase {i, n, ms}` from the owner, played with `_at(ms, …)`: `set_phase(n)`, clip `enter`. The full state (`phase`, hits left, shells) also belongs into the `full` list, for a partner who joins in the middle.
+- **Which spot was hit:** `blow` needs `s`, the index from `weak_at(point)`. The owner checks that this spot is open now (`open_spots`, and `weak_open` of the running clip when the phase says `open: "clip"`).
+- **What a boss does to the ground** is one event `cast {i, a, ms, p, q, seed}`: `a` = index of the attack in the phase, `p` place, `q` direction or target, `seed` for everything random. Each side builds ring, wall,
+  bolts, rain or beam itself from the numbers in `bosses.json` and decides only about its own hero, as with `bite`. Kinds: melee, ring, wall, bolt, beam, rain, blink, summon, grab, dodge.
+- **Things that can be destroyed** (roots, cover) get a number from the cast (`event × 16 + place`); the owner says `gone {n}`.
+- **Tongue of the toad:** `lash {i, ms, u}`; both sides call `ToadTongue.lash` to where their picture of hero `u` stands. Only the side of `u` decides whether it holds.
+- **Grab (darkness, drowned):** the grabbed one is held by his own side; the partner frees him with a `blow` on the holder. `raise` stays for the fallen.
+- **Summoned beasts** take numbers `900 + place`, so they never meet the numbers of zones.
+- **Wisps** are not sent: place = function of `seed_t` and the clock of the room. Only `go_out` is an event, once per wisp (`set`-like).
+- **Portraits, shards, the ritual circle, the sleeping mother:** progress of the story, a `set` that only grows.
+- Raise `Net.PROTOCOL` with the first of these.
+
 ## Tests
 
 `bash tools/coop_test.sh` (local copy of the relay, two or three headless games, also at 150 ms with 5 % late messages). `LIVE=1 … live` plays one short round over the real relay in a test room.

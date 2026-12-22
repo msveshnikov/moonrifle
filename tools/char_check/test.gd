@@ -71,13 +71,13 @@ func check(kind: String):
 		var moved := 0.0; var jump := 0.0
 		p.seek(a.length * 0.4, true)
 		for b in sk.get_bone_count(): moved = maxf(moved, a0[b].origin.distance_to(sk.get_bone_global_pose(b).origin) + a0[b].basis.x.normalized().distance_to(sk.get_bone_global_pose(b).basis.x.normalized()))
-		if moved < 0.0005 and c != "aim": printerr("STILL ", kind, " ", c); bad += 1
+		if moved < 0.0005 and c not in ["aim", "statue"]: printerr("STILL ", kind, " ", c); bad += 1
 		if i.loop:
 			p.seek(a.length - 0.0005, true)
 			for b in sk.get_bone_count(): jump = maxf(jump, a0[b].origin.distance_to(sk.get_bone_global_pose(b).origin))
 			if jump > 0.01: printerr("LOOP SEAM ", kind, " ", c, " ", jump); bad += 1
 		var s := "%s %.2f" % [c, a.length]
-		if i.has("speed"): s += " v=%.2f slide=%.3f" % [i.speed, slide(p, sk, a, i.speed)]
+		if i.has("speed") and kind != "owl": s += " v=%.2f slide=%.3f" % [i.speed, slide(p, sk, a, i.speed)]
 		out.append(s)
 	for x in p.get_animation_list():
 		if not d.clips.has(x): printerr("EXTRA ", kind, " ", x); bad += 1

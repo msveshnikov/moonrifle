@@ -11,10 +11,23 @@ the feet, all clips in place. Speeds are the ground speeds at which the feet do 
 | **Wolf** | 0.90 m at the shoulder | 13094 (15k) | 31 | 0.83 | 5.23 | chest (0.13 m) | 18 |
 | **Fox** | 0.60 m at the shoulder | 12896 (15k) | 45 | 0.74 | 3.89 | forehead (0.10 m) | 12 |
 | **Bear** | 1.40 m at the shoulder | 13116 (15k) | 33 | 0.73 | 3.02 | chest (0.18 m) | 40 |
-| **Hare** | 0.45 m + ears | 13314 (15k) | 23 | 1.20 | 6.08 | back (0.09 m) | 6 |
-| **Squirrel** | 0.30 m + ears and tail | 13034 (15k) | 45 | 0.97 | 3.64 | tail root (0.07 m) | 5 |
-| **Hedgehog** | 0.30 m | 13468 (15k) | 14 | 0.22 | 0.75 | belly (0.08 m) | 8 |
+| **Hare** | 0.41 m at the shoulder | 13314 (15k) | 23 | 1.20 | 6.08 | back (0.09 m) | 6 |
+| **Squirrel** | 0.29 m at the shoulder | 13034 (15k) | 45 | 0.97 | 3.64 | tail root (0.07 m) | 5 |
+| **Hedgehog** | 0.29 m at the shoulder | 13468 (15k) | 14 | 0.22 | 0.75 | belly (0.08 m) | 8 |
 | **Boar** | 0.90 m at the shoulder | 14932 (15k) | 32 | 0.77 | 4.31 | forehead (0.12 m) | 28 |
+| **Stag** | 1.50 m at the shoulder | 14998 (15k) | 21 | 0.94 | 6.69 | chest (0.17 m) | 26 |
+| **Lynx** | 0.95 m at the shoulder | 14500 (15k) | 22 | 0.74 | 4.52 | chest (0.13 m) | 20 |
+| **Owl** | 1.20 m at the shoulder | 12000 (15k) | 20 | 3.00 | 7.50 | chest (0.15 m) | 18 |
+| **Drowned** | 1.92 m | 14500 (15k) | 29 | 1.37 | 3.61 | chest (0.14 m) | 22 |
+| **Toad** | 1.10 m at the shoulder | 15000 (15k) | 18 | 0.35 | 3.60 | throat (0.19 m) | 24 |
+| **Crawler** | 0.55 m at the shoulder | 15000 (15k) | 35 | 0.66 | 2.34 | under the front of the body (0.14 m) | 18 |
+| **Knight** | 2.25 m | 14884 (15k) | 29 | 1.72 | 4.03 | visor (0.15 m) | 34 |
+| **Shade** | 2.05 m | 11000 (15k) | 29 | 1.30 | 5.60 | chest (0.15 m) | 20 |
+| **The Leshy** (boss) | 3.90 m | 30000 (35k) | 29 | 2.60 | 4.42 | 3 places, by phase | 34 |
+| **Mother Mire** (boss) | 3.79 m | 28000 (35k) | 29 | 0.90 |  | 3 places, by phase | 30 |
+| **The First Shooter** (boss) | 2.05 m | 33200 (35k) | 29 | 1.21 | 4.40 | 3 places, by phase | 45 |
+| **The Darkness** (boss) | 4.60 m | 30000 (35k) | 27 | 1.60 |  | 3 places, by phase | 32 |
+| **Mother** | 1.72 m | 32000 (35k) | 29 | 1.12 | | | |
 
 Every beast has 1 HP: one hit in the weak spot kills. Damage is out of Selena's 100; both are first guesses for task5.
 
@@ -198,3 +211,235 @@ Every beast has 1 HP: one hit in the weak spot kills. Damage is out of Selena's 
 | `hurt` | 0.50 |  |  |
 | `death` | 1.50 |  |  |
 | `eat` | 2.00 | yes |  |
+
+## Stag
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 2.50 | yes |  |
+| `eat` | 2.50 | yes |  |
+| `walk` | 1.17 | yes | ground speed 0.94 m/s |
+| `run` | 0.50 | yes | ground speed 6.69 m/s |
+| `charge` | 0.50 | yes | ground speed 6.69 m/s |
+| `attack` | 1.17 |  | hits at 0.63 s, window 0.55–0.76; the body leaps 0.46 m ahead and comes back |
+| `roar` | 1.79 |  |  |
+| `hurt` | 0.50 |  |  |
+| `death` | 1.21 |  |  |
+
+## Lynx
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 2.50 | yes |  |
+| `walk` | 1.00 | yes | ground speed 0.74 m/s |
+| `run` | 0.46 | yes | ground speed 4.52 m/s |
+| `attack` | 1.00 |  | hits at 0.46 s, window 0.38–0.54; the body leaps 0.31 m ahead and comes back |
+| `pounce` | 1.33 |  | hits at 0.81 s, window 0.70–0.92 |
+| `hurt` | 0.50 |  |  |
+| `death` | 1.21 |  |  |
+
+## Owl
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 0.92 | yes |  |
+| `walk` | 1.00 | yes | ground speed 3.00 m/s |
+| `fly` | 2.00 | yes | ground speed 7.50 m/s |
+| `attack` | 1.33 |  | hits at 0.74 s, window 0.66–0.85; weak spot shown 0.59–0.97 s; the body leaps 0.75 m ahead and comes back |
+| `screech` | 1.50 |  | weak spot shown 0.30–1.20 s; the spell goes off at 0.45 s |
+| `perch` | 2.50 | yes |  |
+| `hurt` | 0.54 |  |  |
+| `death` | 1.21 |  |  |
+
+## Drowned
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.42 | yes |  |
+| `walk` | 2.12 | yes | ground speed 1.37 m/s |
+| `run` | 0.58 | yes | ground speed 3.61 m/s |
+| `attack` | 1.75 |  | hits at 0.79 s, window 0.67–0.91; the body leaps 0.35 m ahead and comes back |
+| `hold` | 1.00 | yes |  |
+| `rise` | 2.62 |  | weak spot shown 1.20–2.60 s |
+| `hurt` | 0.75 |  |  |
+| `death` | 2.12 |  |  |
+
+## Toad
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.00 | yes |  |
+| `walk` | 0.92 | yes | ground speed 0.35 m/s |
+| `run` | 0.83 | yes | ground speed 3.60 m/s |
+| `attack` | 1.08 |  | hits at 0.58 s, window 0.51–0.68; the body leaps 0.31 m ahead and comes back |
+| `tongue` | 1.29 |  | the spell goes off at 0.60 s |
+| `leap` | 1.50 |  | hits at 1.08 s, window 1.02–1.17 |
+| `hurt` | 0.54 |  |  |
+| `death` | 1.50 |  |  |
+
+## Crawler
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 2.50 | yes |  |
+| `walk` | 0.71 | yes | ground speed 0.66 m/s |
+| `run` | 0.29 | yes | ground speed 2.34 m/s |
+| `attack` | 1.17 |  | hits at 0.69 s, window 0.63–0.80; weak spot shown 0.21–0.67 s; the body leaps 0.42 m ahead and comes back |
+| `burrow` | 0.96 |  |  |
+| `emerge` | 1.33 |  | hits at 0.27 s, window 0.14–0.46; weak spot shown 0.32–0.81 s |
+| `hurt` | 0.50 |  |  |
+| `death` | 1.58 |  |  |
+
+## Knight
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.42 | yes |  |
+| `walk` | 2.46 | yes | ground speed 1.72 m/s |
+| `run` | 1.58 | yes | ground speed 4.03 m/s |
+| `attack` | 2.08 |  | hits at 1.17 s, window 1.07–1.27; weak spot shown 1.20–1.75 s; the body leaps 0.90 m ahead and comes back |
+| `sweep` | 1.92 |  | hits at 1.00 s, window 0.87–1.13; weak spot shown 1.15–1.60 s; the body leaps 0.50 m ahead and comes back |
+| `statue` | 0.12 | yes |  |
+| `wake` | 2.42 |  | weak spot shown 0.70–2.20 s |
+| `hurt` | 0.96 |  |  |
+| `death` | 2.75 |  |  |
+
+## Shade
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.42 | yes |  |
+| `walk` | 1.50 | yes | ground speed 1.30 m/s |
+| `run` | 0.83 | yes | ground speed 5.60 m/s |
+| `attack` | 1.71 |  | hits at 0.58 s, window 0.45–0.71; weak spot shown 0.03–1.18 s; the body leaps 0.55 m ahead and comes back |
+| `fade` | 0.92 |  |  |
+| `appear` | 0.92 |  | weak spot shown 0.50–1.00 s |
+| `hurt` | 0.58 |  |  |
+| `death` | 1.50 |  |  |
+
+## What the dawn does to the beasts of stage 2
+
+`CreatureVisuals.dawn(seconds)`, the key `dawn` in `creatures.json`.
+
+- **Stag:** the red leaves, an animal stays
+- **Lynx:** the red leaves, an animal stays
+- **Owl:** the red leaves, an animal stays
+- **Drowned:** lies down for good
+- **Toad:** the red leaves, an animal stays
+- **Crawler:** digs itself in
+- **Knight:** turns to stone and stays as a statue
+- **Shade:** melts away
+
+## The Leshy (`leshy`, boss of level 2)
+
+Tests: fire, crust.
+
+| Phase | Hits | Weak spots | Open | Crust | Attacks (wind-up) |
+|---|---|---|---|---|---|
+| 1 `bark` | 3 | 1 | clip | 1, 2, 3 | `swipe` melee 1.00 s; `slam` ring 1.06 s |
+| 2 `roots` | 3 | 2, 1 | clip | 4 | `roots` wall 1.44 s; `stomp` ring 1.09 s; `swipe` melee 1.00 s |
+| 3 `heart` | 3 | 1, 3 | always | – | `slam` ring 1.06 s; `swipe` melee 1.00 s; `roar` summon 1.20 s |
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.42 | yes |  |
+| `walk` | 2.46 | yes | ground speed 2.60 m/s |
+| `run` | 1.46 | yes | ground speed 4.42 m/s |
+| `swipe` | 2.96 |  | hits at 1.00 s, window 0.84–1.16 |
+| `slam` | 3.96 |  | hits at 1.06 s, window 0.96–1.16; weak spot shown 1.21–2.66 s |
+| `stomp` | 2.46 |  | hits at 1.09 s, window 0.99–1.19; weak spot shown 1.19–2.19 s |
+| `roots` | 3.96 |  | weak spot shown 0.80–3.10 s; the spell goes off at 1.44 s |
+| `roar` | 3.96 |  | weak spot shown 0.60–3.20 s |
+| `hurt` | 1.08 |  |  |
+| `stagger` | 2.21 |  | weak spot shown 0.40–1.90 s |
+| `death` | 4.46 |  |  |
+
+## Mother Mire (`mire`, boss of level 3)
+
+Tests: pierce, movement.
+
+| Phase | Hits | Weak spots | Open | Crust | Attacks (wind-up) |
+|---|---|---|---|---|---|
+| 1 `face` | 3 | 1 | clip | – | `slam` ring 1.06 s; `spit` bolt 0.75 s |
+| 2 `belly` | 3 | 2 | always | 1 | `rise` ring 0.55 s; `wave` wall 1.44 s; `spit` bolt 0.75 s |
+| 3 `flood` | 3 | 3, 1 | clip | – | `rise` ring 0.55 s; `swipe` melee 1.00 s; `wave` wall 1.44 s; `roar` summon 1.20 s |
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 3.42 | yes |  |
+| `walk` | 2.00 | yes | ground speed 0.90 m/s |
+| `swipe` | 2.96 |  | hits at 1.00 s, window 0.84–1.16 |
+| `slam` | 3.96 |  | hits at 1.06 s, window 0.96–1.16; weak spot shown 1.21–2.76 s |
+| `wave` | 3.96 |  | weak spot shown 0.80–3.10 s; the spell goes off at 1.44 s |
+| `roar` | 3.96 |  | weak spot shown 0.60–3.20 s |
+| `spit` | 2.50 |  | weak spot shown 0.40–2.00 s; spells go off at 0.75, 1.15, 1.55 s |
+| `dive` | 1.42 |  |  |
+| `rise` | 1.83 |  | hits at 0.55 s, window 0.30–0.85; weak spot shown 0.80–1.80 s |
+| `hurt` | 0.79 |  |  |
+| `stagger` | 2.21 |  | weak spot shown 0.40–1.90 s |
+| `death` | 3.50 |  |  |
+
+## The First Shooter (`shooter`, boss of level 4)
+
+Tests: cover, precision.
+
+| Phase | Hits | Weak spots | Open | Crust | Attacks (wind-up) |
+|---|---|---|---|---|---|
+| 1 `duel` | 3 | 1 | clip | – | `aim` beam 1.60 s; `reload` none 0.00 s |
+| 2 `shadows` | 3 | 1, 2 | clip | – | `aim` beam 1.20 s; `vanish` blink 0.70 s; `summon` summon 1.44 s; `reload` none 0.00 s |
+| 3 `moonfall` | 3 | 3 | clip | – | `aim_moon` rain 1.57 s; `aim` beam 0.95 s; `duck` dodge 0.00 s; `reload` none 0.00 s |
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 4.83 | yes |  |
+| `walk` | 2.33 | yes | ground speed 1.21 m/s |
+| `run` | 1.25 | yes | ground speed 4.40 m/s |
+| `raise` | 0.67 |  |  |
+| `aim` | 2.50 | yes | weak spot shown 0.00–99.00 s |
+| `shoot` | 0.83 |  | weak spot shown 0.00–0.90 s; fires at 0.04 s |
+| `reload` | 3.25 |  | weak spot shown 0.45–2.80 s |
+| `aim_moon` | 2.50 |  | weak spot shown 0.60–2.10 s; fires at 1.57 s |
+| `duck` | 1.29 |  |  |
+| `vanish` | 3.38 |  |  |
+| `summon` | 3.96 |  | weak spot shown 0.80–2.40 s; the spell goes off at 1.44 s |
+| `hurt` | 0.88 |  |  |
+| `stagger` | 2.21 |  | weak spot shown 0.30–1.90 s |
+| `roar` | 2.08 |  | weak spot shown 0.40–1.70 s |
+| `death` | 2.75 |  |  |
+
+## The Darkness (`darkness`, boss of level 5)
+
+Tests: everything.
+
+| Phase | Hits | Weak spots | Open | Crust | Attacks (wind-up) |
+|---|---|---|---|---|---|
+| 1 `arms` | 3 | 1 | clip | – | `grasp` melee 0.95 s; `slam` ring 1.20 s |
+| 2 `face` | 3 | 2 | clip | 1 | `wail` beam 1.10 s; `call` summon 1.30 s; `grasp` melee 0.95 s |
+| 3 `heart` | 4 | 3, 1, 2 | always | – | `slam` ring 1.20 s; `call` rain 1.30 s; `wail` beam 1.10 s; `grasp` grab 0.95 s |
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 4.00 | yes |  |
+| `walk` | 2.67 | yes | ground speed 1.60 m/s |
+| `grasp` | 2.00 |  | hits at 0.95 s, window 0.88–1.15; weak spot shown 0.35–1.50 s |
+| `slam` | 2.25 |  | hits at 1.20 s, window 1.10–1.32; weak spot shown 1.30–2.00 s |
+| `wail` | 3.00 |  | weak spot shown 0.90–2.50 s; the spell goes off at 1.10 s |
+| `call` | 2.50 |  | weak spot shown 1.20–2.20 s; the spell goes off at 1.30 s |
+| `hurt` | 0.75 |  |  |
+| `stagger` | 2.50 |  | weak spot shown 0.35–2.20 s |
+| `death` | 3.33 |  |  |
+| `rise` | 2.92 |  |  |
+
+## Mother
+
+`CreatureVisuals.of(node).asleep = true` closes her eyes. `sleep` and `wake` have their origin on the mattress: put her at the height of the bed.
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 5.67 | yes |  |
+| `walk` | 2.33 | yes | ground speed 1.12 m/s |
+| `sleep` | 4.00 | yes |  |
+| `wake` | 4.00 |  |  |
+| `sit` | 3.00 | yes |  |
+| `reach` | 3.00 |  |  |
+| `hug` | 2.50 | yes |  |

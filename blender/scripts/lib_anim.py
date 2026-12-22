@@ -336,7 +336,7 @@ def snapshot(rig):
     return s
 
 
-def export_gltf(path, arm, extra=()):
+def export_gltf(path, arm, extra=(), vcol=False):
     """glTF Separate with every NLA track as a clip; textures stay where they are."""
     bpy.ops.object.select_all(action="DESELECT")
     for o in [arm] + list(arm.children_recursive) + list(extra):
@@ -350,4 +350,5 @@ def export_gltf(path, arm, extra=()):
         export_force_sampling=True, export_reset_pose_bones=True, export_optimize_animation_size=True,
         export_optimize_animation_keep_anim_armature=True, export_keep_originals=True, export_extras=False,
         export_tangents=False, export_lights=False, export_cameras=False, export_rest_position_armature=True,
-        export_anim_slide_to_zero=True, export_leaf_bone=False)
+        export_anim_slide_to_zero=True, export_leaf_bone=False,
+        **({"export_vertex_color": "ACTIVE"} if vcol else {}))

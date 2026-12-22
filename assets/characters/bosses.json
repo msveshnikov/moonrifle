@@ -1,0 +1,1298 @@
+{
+ "leshy": {
+  "scene": "res://assets/characters/leshy.gltf",
+  "tris": 30000,
+  "bones": 29,
+  "size_m": [
+   4.1,
+   3.9,
+   1.71
+  ],
+  "walk_speed": 2.6,
+  "run_speed": 4.42,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "chest",
+   "rest_position": [
+    0.0,
+    2.342,
+    0.663
+   ],
+   "normal": [
+    0.421,
+    -0.071,
+    0.904
+   ],
+   "radius": 0.34
+  },
+  "weak_spots": [
+   {
+    "socket": "WEAK_spot",
+    "bone": "chest",
+    "rest_position": [
+     0.0,
+     2.342,
+     0.663
+    ],
+    "normal": [
+     0.421,
+     -0.071,
+     0.904
+    ],
+    "radius": 0.34
+   },
+   {
+    "socket": "WEAK_spot2",
+    "bone": "chest",
+    "rest_position": [
+     0.0,
+     2.654,
+     -0.857
+    ],
+    "normal": [
+     0.069,
+     0.156,
+     -0.985
+    ],
+    "radius": 0.36
+   },
+   {
+    "socket": "WEAK_spot3",
+    "bone": "head",
+    "rest_position": [
+     0.0,
+     3.024,
+     0.725
+    ],
+    "normal": [
+     0.199,
+     0.25,
+     0.947
+    ],
+    "radius": 0.3
+   }
+  ],
+  "shell": [
+   {
+    "socket": "SHELL_1",
+    "radius": 0.42
+   },
+   {
+    "socket": "SHELL_2",
+    "radius": 0.34
+   },
+   {
+    "socket": "SHELL_3",
+    "radius": 0.34
+   },
+   {
+    "socket": "SHELL_4",
+    "radius": 0.42
+   }
+  ],
+  "boss": true,
+  "damage": 34,
+  "name_ru": "Леший",
+  "name_en": "The Leshy",
+  "level": 2,
+  "tests": [
+   "fire",
+   "crust"
+  ],
+  "reward": "moon_shard",
+  "phases": [
+   {
+    "name": "bark",
+    "hits": 3,
+    "weak": [
+     0
+    ],
+    "open": "clip",
+    "shell": [
+     0,
+     1,
+     2
+    ],
+    "needs": "crust",
+    "pause": [
+     1.6,
+     2.6
+    ],
+    "speed": "walk",
+    "attacks": [
+     {
+      "clip": "swipe",
+      "kind": "melee",
+      "windup": 1.0,
+      "reach_m": 3.6,
+      "damage": 34,
+      "arc": 140
+     },
+     {
+      "clip": "slam",
+      "kind": "ring",
+      "windup": 1.06,
+      "reach_m": 3.0,
+      "damage": 40,
+      "ring_m": 7,
+      "ring_speed": 7
+     }
+    ]
+   },
+   {
+    "name": "roots",
+    "hits": 3,
+    "weak": [
+     1,
+     0
+    ],
+    "open": "clip",
+    "shell": [
+     3
+    ],
+    "needs": "fire",
+    "pause": [
+     1.4,
+     2.2
+    ],
+    "speed": "walk",
+    "enter": "roar",
+    "attacks": [
+     {
+      "clip": "roots",
+      "kind": "wall",
+      "windup": 1.44,
+      "reach_m": 14,
+      "damage": 24,
+      "count": 5,
+      "life": 9,
+      "burn": "fire"
+     },
+     {
+      "clip": "stomp",
+      "kind": "ring",
+      "windup": 1.09,
+      "reach_m": 2.5,
+      "damage": 34,
+      "ring_m": 9,
+      "ring_speed": 8
+     },
+     {
+      "clip": "swipe",
+      "kind": "melee",
+      "windup": 1.0,
+      "reach_m": 3.6,
+      "damage": 34,
+      "arc": 140
+     }
+    ]
+   },
+   {
+    "name": "heart",
+    "hits": 3,
+    "weak": [
+     0,
+     2
+    ],
+    "open": "always",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     0.8,
+     1.5
+    ],
+    "speed": "run",
+    "enter": "stagger",
+    "attacks": [
+     {
+      "clip": "slam",
+      "kind": "ring",
+      "windup": 1.06,
+      "reach_m": 3.0,
+      "damage": 40,
+      "ring_m": 9,
+      "ring_speed": 9
+     },
+     {
+      "clip": "swipe",
+      "kind": "melee",
+      "windup": 1.0,
+      "reach_m": 3.6,
+      "damage": 34,
+      "arc": 140,
+      "twice": true
+     },
+     {
+      "clip": "roar",
+      "kind": "summon",
+      "windup": 1.2,
+      "reach_m": 0,
+      "damage": 0,
+      "who": "lynx",
+      "count": 2,
+      "once": true
+     }
+    ]
+   }
+  ],
+  "clips": {
+   "idle": {
+    "length": 3.417,
+    "loop": true
+   },
+   "walk": {
+    "length": 2.458,
+    "loop": true,
+    "speed": 2.6,
+    "foot_slide_m": 0.101
+   },
+   "run": {
+    "length": 1.458,
+    "loop": true,
+    "speed": 4.42,
+    "foot_slide_m": 0.055
+   },
+   "swipe": {
+    "length": 2.958,
+    "loop": false,
+    "hit_time": 1.0,
+    "hit_window": [
+     0.84,
+     1.16
+    ]
+   },
+   "slam": {
+    "length": 3.958,
+    "loop": false,
+    "hit_time": 1.06,
+    "hit_window": [
+     0.96,
+     1.16
+    ],
+    "weak_open": [
+     1.21,
+     2.66
+    ]
+   },
+   "stomp": {
+    "length": 2.458,
+    "loop": false,
+    "hit_time": 1.09,
+    "hit_window": [
+     0.99,
+     1.19
+    ],
+    "weak_open": [
+     1.19,
+     2.19
+    ]
+   },
+   "roots": {
+    "length": 3.958,
+    "loop": false,
+    "cast_time": 1.44,
+    "weak_open": [
+     0.8,
+     3.1
+    ]
+   },
+   "roar": {
+    "length": 3.958,
+    "loop": false,
+    "weak_open": [
+     0.6,
+     3.2
+    ]
+   },
+   "hurt": {
+    "length": 1.083,
+    "loop": false
+   },
+   "stagger": {
+    "length": 2.208,
+    "loop": false,
+    "weak_open": [
+     0.4,
+     1.9
+    ]
+   },
+   "death": {
+    "length": 4.458,
+    "loop": false
+   }
+  }
+ },
+ "mire": {
+  "scene": "res://assets/characters/mire.gltf",
+  "tris": 28000,
+  "bones": 29,
+  "size_m": [
+   3.9,
+   3.79,
+   2.65
+  ],
+  "walk_speed": 0.9,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "head",
+   "rest_position": [
+    0.0,
+    2.654,
+    0.619
+   ],
+   "normal": [
+    0.222,
+    0.406,
+    0.886
+   ],
+   "radius": 0.3
+  },
+  "weak_spots": [
+   {
+    "socket": "WEAK_spot",
+    "bone": "head",
+    "rest_position": [
+     0.0,
+     2.654,
+     0.619
+    ],
+    "normal": [
+     0.222,
+     0.406,
+     0.886
+    ],
+    "radius": 0.3
+   },
+   {
+    "socket": "WEAK_spot2",
+    "bone": "spine2",
+    "rest_position": [
+     0.0,
+     1.782,
+     0.723
+    ],
+    "normal": [
+     0.133,
+     0.041,
+     0.99
+    ],
+    "radius": 0.34
+   },
+   {
+    "socket": "WEAK_spot3",
+    "bone": "chest",
+    "rest_position": [
+     0.0,
+     2.35,
+     -0.856
+    ],
+    "normal": [
+     -0.138,
+     -0.107,
+     -0.985
+    ],
+    "radius": 0.36
+   }
+  ],
+  "shell": [
+   {
+    "socket": "SHELL_1",
+    "radius": 0.42
+   },
+   {
+    "socket": "SHELL_2",
+    "radius": 0.42
+   }
+  ],
+  "boss": true,
+  "damage": 30,
+  "name_ru": "Топь-мать",
+  "name_en": "Mother Mire",
+  "level": 3,
+  "tests": [
+   "pierce",
+   "movement"
+  ],
+  "reward": "moon_shard",
+  "in_water": true,
+  "phases": [
+   {
+    "name": "face",
+    "hits": 3,
+    "weak": [
+     0
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     1.6,
+     2.6
+    ],
+    "speed": "walk",
+    "attacks": [
+     {
+      "clip": "slam",
+      "kind": "ring",
+      "windup": 1.06,
+      "reach_m": 4.0,
+      "damage": 36,
+      "ring_m": 8,
+      "ring_speed": 6
+     },
+     {
+      "clip": "spit",
+      "kind": "bolt",
+      "windup": 0.75,
+      "reach_m": 24,
+      "damage": 18,
+      "count": 3,
+      "speed_mps": 11,
+      "puddle_s": 6
+     }
+    ]
+   },
+   {
+    "name": "belly",
+    "hits": 3,
+    "weak": [
+     1
+    ],
+    "open": "always",
+    "shell": [
+     0
+    ],
+    "needs": "pierce",
+    "pause": [
+     1.2,
+     2.0
+    ],
+    "speed": "walk",
+    "enter": "dive",
+    "attacks": [
+     {
+      "clip": "rise",
+      "kind": "ring",
+      "windup": 0.55,
+      "reach_m": 3.5,
+      "damage": 34,
+      "ring_m": 5,
+      "ring_speed": 7,
+      "under_hero": true,
+      "sign_s": 1.6
+     },
+     {
+      "clip": "wave",
+      "kind": "wall",
+      "windup": 1.44,
+      "reach_m": 26,
+      "damage": 28,
+      "width": 9,
+      "speed_mps": 8,
+      "gaps": 2
+     },
+     {
+      "clip": "spit",
+      "kind": "bolt",
+      "windup": 0.75,
+      "reach_m": 24,
+      "damage": 18,
+      "count": 3,
+      "speed_mps": 12,
+      "puddle_s": 6
+     }
+    ]
+   },
+   {
+    "name": "flood",
+    "hits": 3,
+    "weak": [
+     2,
+     0
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     0.9,
+     1.5
+    ],
+    "speed": "walk",
+    "enter": "roar",
+    "attacks": [
+     {
+      "clip": "rise",
+      "kind": "ring",
+      "windup": 0.55,
+      "reach_m": 3.5,
+      "damage": 34,
+      "ring_m": 6,
+      "ring_speed": 8,
+      "under_hero": true,
+      "sign_s": 1.2
+     },
+     {
+      "clip": "swipe",
+      "kind": "melee",
+      "windup": 1.0,
+      "reach_m": 4.6,
+      "damage": 34,
+      "arc": 160
+     },
+     {
+      "clip": "wave",
+      "kind": "wall",
+      "windup": 1.44,
+      "reach_m": 26,
+      "damage": 28,
+      "width": 12,
+      "speed_mps": 10,
+      "gaps": 1
+     },
+     {
+      "clip": "roar",
+      "kind": "summon",
+      "windup": 1.2,
+      "reach_m": 0,
+      "damage": 0,
+      "who": "drowned",
+      "count": 2,
+      "once": true
+     }
+    ]
+   }
+  ],
+  "clips": {
+   "idle": {
+    "length": 3.417,
+    "loop": true
+   },
+   "walk": {
+    "length": 2.0,
+    "loop": true,
+    "speed": 0.9
+   },
+   "swipe": {
+    "length": 2.958,
+    "loop": false,
+    "hit_time": 1.0,
+    "hit_window": [
+     0.84,
+     1.16
+    ]
+   },
+   "slam": {
+    "length": 3.958,
+    "loop": false,
+    "hit_time": 1.06,
+    "hit_window": [
+     0.96,
+     1.16
+    ],
+    "weak_open": [
+     1.21,
+     2.76
+    ]
+   },
+   "wave": {
+    "length": 3.958,
+    "loop": false,
+    "cast_time": 1.44,
+    "weak_open": [
+     0.8,
+     3.1
+    ]
+   },
+   "roar": {
+    "length": 3.958,
+    "loop": false,
+    "weak_open": [
+     0.6,
+     3.2
+    ]
+   },
+   "spit": {
+    "length": 2.5,
+    "loop": false,
+    "cast_times": [
+     0.75,
+     1.15,
+     1.55
+    ],
+    "weak_open": [
+     0.4,
+     2.0
+    ]
+   },
+   "dive": {
+    "length": 1.417,
+    "loop": false
+   },
+   "rise": {
+    "length": 1.833,
+    "loop": false,
+    "hit_time": 0.55,
+    "hit_window": [
+     0.3,
+     0.85
+    ],
+    "weak_open": [
+     0.8,
+     1.8
+    ]
+   },
+   "hurt": {
+    "length": 0.792,
+    "loop": false
+   },
+   "stagger": {
+    "length": 2.208,
+    "loop": false,
+    "weak_open": [
+     0.4,
+     1.9
+    ]
+   },
+   "death": {
+    "length": 3.5,
+    "loop": false
+   }
+  }
+ },
+ "shooter": {
+  "scene": "res://assets/characters/shooter.gltf",
+  "tris": 33200,
+  "bones": 29,
+  "size_m": [
+   1.7,
+   2.05,
+   0.7
+  ],
+  "walk_speed": 1.21,
+  "run_speed": 4.4,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "chest",
+   "rest_position": [
+    0.051,
+    1.507,
+    0.216
+   ],
+   "normal": [
+    0.071,
+    0.317,
+    0.946
+   ],
+   "radius": 0.15
+  },
+  "weak_spots": [
+   {
+    "socket": "WEAK_spot",
+    "bone": "chest",
+    "rest_position": [
+     0.051,
+     1.507,
+     0.216
+    ],
+    "normal": [
+     0.071,
+     0.317,
+     0.946
+    ],
+    "radius": 0.15
+   },
+   {
+    "socket": "WEAK_spot2",
+    "bone": "chest",
+    "rest_position": [
+     0.0,
+     1.497,
+     -0.071
+    ],
+    "normal": [
+     0.033,
+     -0.026,
+     -0.999
+    ],
+    "radius": 0.17
+   },
+   {
+    "socket": "WEAK_spot3",
+    "bone": "head",
+    "rest_position": [
+     0.0,
+     1.794,
+     0.302
+    ],
+    "normal": [
+     -0.111,
+     0.653,
+     0.749
+    ],
+    "radius": 0.12
+   }
+  ],
+  "boss": true,
+  "damage": 45,
+  "name_ru": "Первый стрелок",
+  "name_en": "The First Shooter",
+  "level": 4,
+  "tests": [
+   "cover",
+   "precision"
+  ],
+  "reward": "mother_key",
+  "phases": [
+   {
+    "name": "duel",
+    "hits": 3,
+    "weak": [
+     0
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     1.2,
+     2.0
+    ],
+    "speed": "walk",
+    "attacks": [
+     {
+      "clip": "aim",
+      "kind": "beam",
+      "windup": 1.6,
+      "reach_m": 60,
+      "damage": 45,
+      "then": "shoot",
+      "cover": true,
+      "laser": true
+     },
+     {
+      "clip": "reload",
+      "kind": "none",
+      "windup": 0,
+      "reach_m": 0,
+      "damage": 0
+     }
+    ]
+   },
+   {
+    "name": "shadows",
+    "hits": 3,
+    "weak": [
+     0,
+     1
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     1.0,
+     1.6
+    ],
+    "speed": "run",
+    "enter": "vanish",
+    "attacks": [
+     {
+      "clip": "aim",
+      "kind": "beam",
+      "windup": 1.2,
+      "reach_m": 60,
+      "damage": 45,
+      "then": "shoot",
+      "cover": true,
+      "laser": true,
+      "decoys": 2
+     },
+     {
+      "clip": "vanish",
+      "kind": "blink",
+      "windup": 0.7,
+      "reach_m": 20,
+      "damage": 0
+     },
+     {
+      "clip": "summon",
+      "kind": "summon",
+      "windup": 1.44,
+      "reach_m": 0,
+      "damage": 0,
+      "who": "shade",
+      "count": 2,
+      "once": true
+     },
+     {
+      "clip": "reload",
+      "kind": "none",
+      "windup": 0,
+      "reach_m": 0,
+      "damage": 0
+     }
+    ]
+   },
+   {
+    "name": "moonfall",
+    "hits": 3,
+    "weak": [
+     2
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     0.8,
+     1.3
+    ],
+    "speed": "run",
+    "enter": "roar",
+    "attacks": [
+     {
+      "clip": "aim_moon",
+      "kind": "rain",
+      "windup": 1.57,
+      "reach_m": 40,
+      "damage": 30,
+      "count": 9,
+      "radius": 1.8,
+      "sign_s": 1.3
+     },
+     {
+      "clip": "aim",
+      "kind": "beam",
+      "windup": 0.95,
+      "reach_m": 60,
+      "damage": 45,
+      "then": "shoot",
+      "cover": true,
+      "laser": true,
+      "breaks_cover": true
+     },
+     {
+      "clip": "duck",
+      "kind": "dodge",
+      "windup": 0,
+      "reach_m": 4,
+      "damage": 0
+     },
+     {
+      "clip": "reload",
+      "kind": "none",
+      "windup": 0,
+      "reach_m": 0,
+      "damage": 0
+     }
+    ]
+   }
+  ],
+  "clips": {
+   "idle": {
+    "length": 4.833,
+    "loop": true
+   },
+   "walk": {
+    "length": 2.333,
+    "loop": true,
+    "speed": 1.21,
+    "foot_slide_m": 0.027
+   },
+   "run": {
+    "length": 1.25,
+    "loop": true,
+    "speed": 4.4,
+    "foot_slide_m": 0.033
+   },
+   "raise": {
+    "length": 0.667,
+    "loop": false
+   },
+   "aim": {
+    "length": 2.5,
+    "loop": true,
+    "weak_open": [
+     0,
+     99
+    ]
+   },
+   "shoot": {
+    "length": 0.833,
+    "loop": false,
+    "shot_time": 0.04,
+    "weak_open": [
+     0,
+     0.9
+    ]
+   },
+   "reload": {
+    "length": 3.25,
+    "loop": false,
+    "weak_open": [
+     0.45,
+     2.8
+    ]
+   },
+   "aim_moon": {
+    "length": 2.5,
+    "loop": false,
+    "shot_time": 1.57,
+    "weak_open": [
+     0.6,
+     2.1
+    ]
+   },
+   "duck": {
+    "length": 1.292,
+    "loop": false,
+    "move_m": 3.5
+   },
+   "vanish": {
+    "length": 3.375,
+    "loop": false,
+    "fade": [
+     0.5,
+     0.8
+    ]
+   },
+   "summon": {
+    "length": 3.958,
+    "loop": false,
+    "cast_time": 1.44,
+    "weak_open": [
+     0.8,
+     2.4
+    ]
+   },
+   "hurt": {
+    "length": 0.875,
+    "loop": false
+   },
+   "stagger": {
+    "length": 2.208,
+    "loop": false,
+    "weak_open": [
+     0.3,
+     1.9
+    ]
+   },
+   "roar": {
+    "length": 2.083,
+    "loop": false,
+    "weak_open": [
+     0.4,
+     1.7
+    ]
+   },
+   "death": {
+    "length": 2.75,
+    "loop": false
+   }
+  }
+ },
+ "darkness": {
+  "scene": "res://assets/characters/darkness.gltf",
+  "tris": 30000,
+  "bones": 27,
+  "size_m": [
+   4.23,
+   4.6,
+   1.33
+  ],
+  "walk_speed": 1.6,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "chest",
+   "rest_position": [
+    0.0,
+    3.059,
+    0.47
+   ],
+   "normal": [
+    -0.166,
+    0.5,
+    0.85
+   ],
+   "radius": 0.32
+  },
+  "weak_spots": [
+   {
+    "socket": "WEAK_spot",
+    "bone": "chest",
+    "rest_position": [
+     0.0,
+     3.059,
+     0.47
+    ],
+    "normal": [
+     -0.166,
+     0.5,
+     0.85
+    ],
+    "radius": 0.32
+   },
+   {
+    "socket": "WEAK_spot2",
+    "bone": "head",
+    "rest_position": [
+     0.0,
+     3.84,
+     0.483
+    ],
+    "normal": [
+     -0.16,
+     0.111,
+     0.981
+    ],
+    "radius": 0.26
+   },
+   {
+    "socket": "WEAK_spot3",
+    "bone": "spine1",
+    "rest_position": [
+     0.0,
+     2.3,
+     0.344
+    ],
+    "normal": [
+     0.146,
+     -0.738,
+     0.659
+    ],
+    "radius": 0.32
+   }
+  ],
+  "shell": [
+   {
+    "socket": "SHELL_1",
+    "radius": 0.34
+   }
+  ],
+  "boss": true,
+  "damage": 32,
+  "fades": true,
+  "name_ru": "Тьма",
+  "name_en": "The Darkness",
+  "level": 5,
+  "tests": [
+   "everything"
+  ],
+  "reward": "mother_awake",
+  "guards": "mother",
+  "phases": [
+   {
+    "name": "arms",
+    "hits": 3,
+    "weak": [
+     0
+    ],
+    "open": "clip",
+    "shell": [],
+    "needs": "",
+    "pause": [
+     1.4,
+     2.2
+    ],
+    "speed": "walk",
+    "attacks": [
+     {
+      "clip": "grasp",
+      "kind": "melee",
+      "windup": 0.95,
+      "reach_m": 4.6,
+      "damage": 32,
+      "arc": 110
+     },
+     {
+      "clip": "slam",
+      "kind": "ring",
+      "windup": 1.2,
+      "reach_m": 3.5,
+      "damage": 36,
+      "ring_m": 8,
+      "ring_speed": 7
+     }
+    ]
+   },
+   {
+    "name": "face",
+    "hits": 3,
+    "weak": [
+     1
+    ],
+    "open": "clip",
+    "shell": [
+     0
+    ],
+    "needs": "crust",
+    "pause": [
+     1.2,
+     1.8
+    ],
+    "speed": "walk",
+    "enter": "wail",
+    "attacks": [
+     {
+      "clip": "wail",
+      "kind": "beam",
+      "windup": 1.1,
+      "reach_m": 30,
+      "damage": 30,
+      "sweep": 70,
+      "cover": true
+     },
+     {
+      "clip": "call",
+      "kind": "summon",
+      "windup": 1.3,
+      "reach_m": 0,
+      "damage": 0,
+      "who": "shade",
+      "count": 2
+     },
+     {
+      "clip": "grasp",
+      "kind": "melee",
+      "windup": 0.95,
+      "reach_m": 4.6,
+      "damage": 32,
+      "arc": 110
+     }
+    ]
+   },
+   {
+    "name": "heart",
+    "hits": 4,
+    "weak": [
+     2,
+     0,
+     1
+    ],
+    "open": "always",
+    "shell": [],
+    "needs": "light",
+    "pause": [
+     0.7,
+     1.2
+    ],
+    "speed": "walk",
+    "enter": "stagger",
+    "attacks": [
+     {
+      "clip": "slam",
+      "kind": "ring",
+      "windup": 1.2,
+      "reach_m": 3.5,
+      "damage": 36,
+      "ring_m": 10,
+      "ring_speed": 9
+     },
+     {
+      "clip": "call",
+      "kind": "rain",
+      "windup": 1.3,
+      "reach_m": 30,
+      "damage": 26,
+      "count": 8,
+      "radius": 1.7,
+      "sign_s": 1.2
+     },
+     {
+      "clip": "wail",
+      "kind": "beam",
+      "windup": 1.1,
+      "reach_m": 30,
+      "damage": 30,
+      "sweep": 110,
+      "cover": true
+     },
+     {
+      "clip": "grasp",
+      "kind": "grab",
+      "windup": 0.95,
+      "reach_m": 4.6,
+      "damage": 32,
+      "arc": 110
+     }
+    ]
+   }
+  ],
+  "clips": {
+   "idle": {
+    "length": 4.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 2.667,
+    "loop": true,
+    "speed": 1.6
+   },
+   "grasp": {
+    "length": 2.0,
+    "loop": false,
+    "hit_time": 0.95,
+    "hit_window": [
+     0.88,
+     1.15
+    ],
+    "weak_open": [
+     0.35,
+     1.5
+    ]
+   },
+   "slam": {
+    "length": 2.25,
+    "loop": false,
+    "hit_time": 1.2,
+    "hit_window": [
+     1.1,
+     1.32
+    ],
+    "weak_open": [
+     1.3,
+     2.0
+    ]
+   },
+   "wail": {
+    "length": 3.0,
+    "loop": false,
+    "cast_time": 1.1,
+    "weak_open": [
+     0.9,
+     2.5
+    ]
+   },
+   "call": {
+    "length": 2.5,
+    "loop": false,
+    "cast_time": 1.3,
+    "weak_open": [
+     1.2,
+     2.2
+    ]
+   },
+   "hurt": {
+    "length": 0.75,
+    "loop": false
+   },
+   "stagger": {
+    "length": 2.5,
+    "loop": false,
+    "weak_open": [
+     0.35,
+     2.2
+    ]
+   },
+   "death": {
+    "length": 3.333,
+    "loop": false,
+    "dissolve": [
+     0.9,
+     3.3
+    ]
+   },
+   "rise": {
+    "length": 2.917,
+    "loop": false
+   }
+  }
+ }
+}

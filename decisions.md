@@ -271,3 +271,38 @@ cellar vaults along the walls of the forge (2.3 m).
 - **The cauldron has two pages**, essences and potions; with 13 recipes in one list nobody found the potions.
 - Drinking takes no time and does not stop the hero. A throw goes to the partner when he is within 15 m and 40° of the view, else to the ground ahead. Alone it can be thrown too and picked up again.
 - `R` drink, `G` throw, `T` the next one, `V` and `1`–`4` gestures; gamepad on the D-pad; three buttons above the stick on the phone.
+
+## Task 8
+
+### Where models come from
+- **Bodies, people-like motions and props are from Tripo, the rest is code.** 14 bodies and 30 props were ordered once and are listed in `blender/tripo/stage2_jobs.json` (part `task8`). Variations come from what exists: two trees
+  of one model turned and scaled, the bedroom kit for the observatory, one frame for six portraits.
+- **Four-legged beasts, the owl, the crawler and the darkness are animated by code** (`monsters_beasts.py`, `monsters_bosses.py`): presets for people do not fit them. Drowned, knight, shade, Leshy, Mire, First Shooter and the mother use
+  Tripo motions, cut, looped, grounded and given their timing.
+- **All bodies get a small skeleton** (18 to 35 bones) before export. Fingers bend as one; phones profit from it.
+
+### Beasts
+- **Three kinds per ring, each asks another question.** Stag: get out of the line. Lynx: look up. Owl: hit it in the dive. Drowned: fire at the chest while he rises. Toad: do not get caught by the tongue. Crawler: wait until it
+  comes up. Knight: only the visor. Shade: only while it is solid.
+- **Weak spots lie in front** (chest, throat, visor), at the height at which both heroes reach them. The crawler shows its belly when it attacks or comes up.
+- **`dawn` in `creatures.json`** says what the morning does: animals calm down, the drowned lie down to rest, crawlers dig themselves in, knights turn to stone for good, shades melt.
+- **Beasts of stage 2 get a weaker red rim** than those of ring 1. Their skins are full of small shapes; with the old rim the whole body turned red and lost its form.
+
+### Crust
+- **One shell for all:** fourteen plates and a glow (`crust_shell.gltf`), put on sockets `SHELL_n` with the radius from the JSON. It bursts into its own plates. Foxes, wolves and boars of ring 1 have no sockets and keep one shell on the weak spot.
+
+### Bosses
+- **Phases are data, not code.** `bosses.json` names for each phase: hits, weak spots, when they are open (`always` or only in the moments `weak_open` of the clips), whole plates, the attacks with wind-up, reach and damage, the entry.
+- **Shortest wind-up of a heavy attack (24 damage and more): 0.95 s,** except for Mire coming up under the hero (0.55 s): there a sign on the water runs 1.2 to 1.6 s before (`sign_s`).
+- **At least one attack of every phase opens a weak spot,** `lib_monster.py` refuses to build otherwise.
+- **The darkness has the figure of the mother** with six arms and no face of its own in the first phase. It fights around her bed and never is she herself.
+
+### Mother
+- Red hair like Selena, the blue and crimson of both children, crescent on the belt. Awake and asleep are one model; closed eyes are a second texture.
+- **Her blanket is made from her body:** a cloth laid over the skin of the sleeping pose (`blanket()`), so nothing pokes through.
+
+### Places
+- **Boardwalks are a kit** of 2 and 4 m with one height (0.30 m), not one long model: task 9 can lay any way.
+- **Portraits are our own characters** rendered in Blender and painted over by a filter. No picture generator. Asleep = dull and still, awake = colour, breath, a gleam in the eyes.
+- **No concept art for stage 2.** The built-in browser refused, prompts for Gemini are in `concept/PROMPTS_todo.md`. Shapes follow the design text and the pictures of stage 1.
+- `tools/textures.py desktop` also set Leo's and the sword's textures to the common profile (compressed, mipmaps). Task 6 had left them uncompressed.

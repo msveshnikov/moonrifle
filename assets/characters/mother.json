@@ -1,0 +1,45 @@
+{
+ "scene": "res://assets/characters/mother.gltf",
+ "tris": 32000,
+ "bones": 29,
+ "size_m": [
+  1.29,
+  1.72,
+  0.42
+ ],
+ "walk_speed": 1.12,
+ "height_m": 1.72,
+ "clips": {
+  "idle": {
+   "length": 5.667,
+   "loop": true
+  },
+  "walk": {
+   "length": 2.333,
+   "loop": true,
+   "speed": 1.12,
+   "foot_slide_m": 0.02
+  },
+  "sleep": {
+   "length": 4.0,
+   "loop": true
+  },
+  "wake": {
+   "length": 4.0,
+   "loop": false
+  },
+  "sit": {
+   "length": 3.0,
+   "loop": true
+  },
+  "reach": {
+   "length": 3.0,
+   "loop": false
+  },
+  "hug": {
+   "length": 2.5,
+   "loop": true
+  }
+ },
+ "sleep_texture": "res://assets/characters/textures/mother_asleep_basecolor.jpg"
+}

@@ -94,3 +94,19 @@
 - `PORT=1 TO=$PORT cmd` in bash: the second one sees the new value. The proxy of the test talked to itself.
 - `ERROR: Parameter "material" is null` in headless runs comes from the dummy renderer; 0.2 prints it too.
 - **The web build of 0.3 was never started in a browser,** see `report_task7.md`. Only its pack was tested, in the desktop engine.
+
+## Task 8
+- **No concept art for the thicket, the swamp, the Heart and the observatory.** The built-in browser refused ChatGPT. Ready prompts: `concept/PROMPTS_todo.md`.
+- **No beast and no boss of stage 2 has been fought.** `beast.gd` knows none of the new moves (charge, pounce, dive, tongue, burrow, statue, fade), and no code runs the phases of `bosses.json`. That is task 9. All numbers are first guesses.
+- **No sounds** for the new beasts, bosses, the mother or the new things.
+- **Not tried on a phone.** Triangles, bones and texture sizes are inside the budgets of stage 1; the example scenes draw 45 to 170 calls with 440 to 490 thousand triangles outside, shadow passes included.
+- `hollow_log` looks like a tunnel, but its hole is crooked and too narrow for a hero. It is a trunk to go around.
+- The shell on a head (knight, lynx) covers the eyes too. Readable, but the beast loses its look while the shell is whole.
+- Fingers of the people-like ones move as one (small skeleton). Close pictures of hands should be avoided.
+- The mother's hair grows out of the model like a cap. It looks right from two metres; in the last scene keep the camera at that distance or use her sleeping face, which was checked close up.
+- In a mirror of still water `moat_water` paints the lit windows of the castle. Away from the castle set `glow_strength` 0 and `facade_z` 1000 on a copy (see `tools/kit_check/stage2.gd`).
+- A particle system that is added with `emitting = true` throws its first puff at the origin, before the node gets its place. Start it deferred.
+- Vertex colours of glTF files are exported only when they are the active colour of the mesh in Blender.
+- **`coop_test.sh bad` fails now and then** (2 of 6 runs; 0 of 3 on the commit before). Once Selena's bot did not fire a single shot at the resting hare in 30 s, not explained, and every later step failed because of it
+  (among them script errors about `roar` and `swipes`: the test puts a hare into the state REST, which only bears and boars use). Once "the hall is his now" was asked the moment Selena's new level was known: the message about
+  the owner may come a moment later on a slow line; waiting for it with `until` would be right. The code of the pair was not changed in this task.

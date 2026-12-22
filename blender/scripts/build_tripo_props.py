@@ -12,6 +12,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
+import build_selena as bs
 import lib_geo as G
 import lib_render as R
 
@@ -125,6 +126,50 @@ P = {
     "rock_moss": dict(size=("w", 2.1), rough=.8, tris=3000, group="forest", col="hull"),
     "cliff_rock": dict(size=("h", 7.0), tris=4000, group="exterior", col="hull", hsv=(-.02, .30, .80), rough=.82),
     "log": dict(size=("w", 4.0), tris=4000, group="forest", col="hull"),
+    # ---- stage 2: the thicket (ring 2)
+    "giant_tree": dict(weld=1, size=("h", 17.0), tris=8000, tex=2048, group="thicket", col="mesh", col_tris=500, hsv=(0, .70, .80), rough=.75),
+    "root_bridge": dict(weld=1, size=("w", 11.0), tris=5000, tex=1024, group="thicket", col="mesh", col_tris=400, hsv=(0, .75, .85), rough=.75, squash=1.15),
+    "mushroom_giant": dict(weld=1, size=("h", 3.6), tris=4000, group="thicket", col="mesh", col_tris=220, emis=[((.62, .80), .30, .42, (.42, .97), .55), ((.50, .64), .2, .5, (.1, .7), .9)], estr=1.1,
+                           light=[("mushroom", .5, .3, .45, 26, 6, True, (.45, .55, 1))]),
+    "mushroom_small": dict(weld=1, size=("w", 1.5), tris=2500, tex=512, group="thicket", col="none", emis=[((.45, .60), .2, .45, (.35, 1), 1.0)], estr=1.5,
+                           light=[("mushroom", .5, .3, .9, 8, 3, True, (.35, .8, 1))]),
+    "forester_hut": dict(weld=1, size=("h", 7.2), tris=8000, tex=2048, group="thicket", col="mesh", col_tris=420, hsv=(0, .78, .82), emis=[((.04, .17), .5, .62, (.12, .75), 1.0)], estr=2.4,
+                         light=[("window", .72, -.10, .45, 60, 8, True, G.WARM)]),
+    "root_barrier": dict(weld=1, size=("w", 5.0), tris=6000, group="thicket", col="box", hsv=(0, .8, .8), rough=.7),
+    "hollow_log": dict(weld=1, size=("d", 5.5), tris=5000, group="thicket", col="mesh", col_tris=420, hsv=(0, .75, .85), rough=.75),
+    # ---- the swamp (ring 3)
+    "sunken_house": dict(weld=1, size=("h", 7.0), tris=8000, tex=2048, group="swamp", col="mesh", col_tris=420, hsv=(.01, .62, .72), rough=.6, tilt=(-7, 9), sink=.9),
+    "sunken_belfry": dict(weld=1, size=("h", 8.0), tris=6000, group="swamp", col="mesh", col_tris=300, hsv=(0, .72, .78), cut=.075, tilt=(5, -6), sink=.5),
+    "reeds": dict(weld=1, size=("h", 2.1), tris=1800, tex=512, group="swamp", col="none", double=1, hsv=(-.01, .75, .72)),
+    "willow_dead": dict(weld=1, size=("h", 9.5), tris=7000, group="swamp", col="trunk", double=1, hsv=(0, .60, .80), rough=.7),
+    "boat_wreck": dict(weld=1, size=("d", 4.2), tris=4000, group="swamp", col="mesh", col_tris=200, hsv=(0, .8, .85), emis=[((.05, .17), .4, .55, (.62, 1), 1.0)], estr=2.5,
+                       light=[("lantern", .5, .75, .85, 30, 6, True, G.WARM)]),
+    "skull_lantern": dict(weld=1, size=("h", 2.6), tris=4000, group="swamp,thicket", col="cyl_thin", hsv=(0, .82, .9), emis=[((.15, .40), .12, .5, (.42, .72), 1.0)], estr=2.2,
+                          light=[("lantern", .82, .35, .52, 45, 7.5, True, (.72, 1, .45))]),
+    # ---- the Heart (ring 4)
+    "standing_stone": dict(weld=1, size=("h", 4.6), tris=4000, group="heart", col="hull", emis=[((.40, .62), .10, .48, (.2, 1), 1.0)], estr=2.2, hsv=(0, .7, .85),
+                           light=[("rune", .5, -.5, .75, 14, 5, True, (.4, .8, 1))]),
+    "stone_gate": dict(weld=1, size=("h", 5.6), tris=5000, group="heart", col="mesh", col_tris=300, hsv=(0, .55, .78)),
+    "ruin_wall": dict(weld=1, size=("w", 7.0), tris=6000, group="heart", col="mesh", col_tris=260, hsv=(0, .7, .9)),
+    "ruin_arch": dict(weld=1, size=("h", 8.5), tris=7000, group="heart", col="mesh", col_tris=420, hsv=(0, .7, .9)),
+    "gravestone": dict(weld=1, size=("h", 1.35), tris=1500, tex=1024, group="heart", hsv=(0, .8, .9)),
+    "grave_angel": dict(weld=1, size=("h", 3.4), tris=5000, group="heart", col="cyl", hsv=(0, .5, .85)),
+    "tomb": dict(weld=1, size=("d", 2.3), tris=4000, group="heart", hsv=(0, .7, .9)),
+    # ---- new rooms of the castle
+    "telescope": dict(weld=1, size=("h", 3.4), tris=8000, tex=2048, group="observatory", col="cyl", hsv=(0, .88, .92)),
+    "weapon_rack": dict(weld=1, size=("w", 1.9), tris=7000, group="armoury", yaw=90, hsv=(0, .85, .92)),
+    "jacket_stand": dict(weld=1, size=("h", 1.95), tris=5000, group="armoury", col="cyl"),
+    "sword_bench": dict(weld=1, size=("w", 2.3), tris=6500, group="armoury,forge", yaw=90, hsv=(0, .85, .9), emis=[((.47, .62), .5, .5, (.3, .75), 1.0)], estr=2.0,
+                        light=[("rune", .3, .4, .75, 8, 2.5, True, (.35, .7, 1))]),
+    "training_dummy": dict(weld=1, size=("h", 1.95), tris=5000, group="armoury", col="cyl_thin", hsv=(0, .85, .95)),
+    "potion_table": dict(weld=1, size=("h", 2.0), tris=8000, tex=2048, group="alchemy", yaw=90, hsv=(0, .88, .95), emis=[((.22, .66), .5, .5, (.4, .72), .8), ((.95, 1.03), .7, .5, (.42, .60), .7)], estr=1.0,
+                         light=[("brew", .5, .2, .7, 12, 3, True, (.5, .8, 1))]),
+    "mother_bed": dict(weld=1, size=("d", 2.5), tris=8000, tex=2048, group="mother", col=[(0, 0, 0, 1, 1, .46), (0, .88, .3, 1, 1, .9)], hsv=(0, .85, .85)),
+    "portrait_frame": dict(weld=1, size=("h", 1.7), tris=3500, group="hall,mother", pivot="wall", col="none", squash=.7),
+    "crystal_orb": dict(weld=1, size=("h", .75), tris=4000, group="observatory,mother", col="none", emis=[((.50, .70), .4, .25, (.3, 1), .9)], estr=1.6,
+                        light=[("orb", .5, .5, .65, 16, 4, False, (.35, .6, 1))]),
+    "moon_shard": dict(weld=1, size=("h", .5), tris=2500, group="heart,mother", col="none", emis=[((.45, .62), .25, .4, (0, 1), 1.0)], estr=2.6,
+                       light=[("shard", .5, .5, .5, 18, 4, False, (.5, .8, 1))]),
 }
 
 
@@ -277,13 +322,19 @@ def build(name, c):
     if c.get("slab"):
         off = (0, 0, 0)
     me.transform(Matrix.Translation(off))
+    if "tilt" in c:         # drowned houses lean; sink = how deep the lowest corner goes under the ground
+        rx, ry = map(math.radians, c["tilt"])
+        me.transform(Matrix.Translation((0, 0, -c.get("sink", 0))) @ Matrix.Rotation(rx, 4, "X") @ Matrix.Rotation(ry, 4, "Y"))
     # decimate
     budget = c.get("tris", 4000)
     t0 = G.tris([ob])
     if t0 > budget:
-        md = ob.modifiers.new("dec", "DECIMATE")
-        md.ratio = budget / t0 * .995
-        bpy.ops.object.modifier_apply(modifier=md.name)
+        if c.get("weld"):   # welds the UV seams first and keeps the shading of the full mesh (stage 2)
+            bs.decimate(ob, budget)
+        else:
+            md = ob.modifiers.new("dec", "DECIMATE")
+            md.ratio = budget / t0 * .995
+            bpy.ops.object.modifier_apply(modifier=md.name)
         me = ob.data
     lo, hi = bb()
     D = hi - lo
@@ -362,6 +413,23 @@ def build(name, c):
         r = float(np.percentile(np.hypot(b[:, 0] - cx, b[:, 1] - cy), 45))
         G.col_cyl(name, cx, cy, max(.25, min(r, 1.6)), lo.z - .5, 4.0, parent=ob)
         c["_trunk"] = (round(float(cx), 2), round(float(cy), 2), round(r, 2))
+    elif col == "mesh":     # a rough copy: the hero can go through the arch, over the bridge and into the log
+        hm = me.copy()
+        hm.name = name + "-colonly"
+        hm.materials.clear()
+        ho = bpy.data.objects.new(name + "-colonly", hm)
+        bpy.context.scene.collection.objects.link(ho)
+        ho.parent = ob
+        ho.display_type = "WIRE"
+        ho.hide_render = True
+        w = ho.modifiers.new("w", "WELD")
+        w.merge_threshold = .02
+        md = ho.modifiers.new("d", "DECIMATE")
+        md.ratio = min(1, c.get("col_tris", 300) / G.tris([ob]))
+        bpy.context.view_layer.objects.active = ho
+        for x in ("w", "d"):
+            bpy.ops.object.modifier_apply(modifier=x)
+        bpy.context.view_layer.objects.active = ob
     elif col == "hull":
         bm = bmesh.new()
         bm.from_mesh(me)
