@@ -93,3 +93,4 @@
 - A texture that is loaded inside `_draw` and held by nobody is drawn white. `UiKit.icon_texture` keeps them.
 - `PORT=1 TO=$PORT cmd` in bash: the second one sees the new value. The proxy of the test talked to itself.
 - `ERROR: Parameter "material" is null` in headless runs comes from the dummy renderer; 0.2 prints it too.
+- **The web build of 0.3 was never started in a browser,** see `report_task7.md`. Only its pack was tested, in the desktop engine.

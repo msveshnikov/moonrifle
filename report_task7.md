@@ -27,7 +27,8 @@ That is about 10 kB/s per player in both directions together, 35 MB an hour at t
 - **On the packed Windows build:** both single-player autotests (Selena 121 checks, Leo 95), and the whole co-op test: the long play on the good and on the bad line (107 checks each: joining,
   different rooms, change of ownership, a door both pay for at once, potions caught and missed, kills, bites, crust, charged sword, raising, death and lost trophies, a cut line, 23 s of silence, a third
   player), two who join at once, and nine ways of leaving (goodbye, main menu, closed window and killed process on either side, both at once).
-- **Over the live relay:** one short round in a test room, round trip 37 ms, all checks passed.
+- **The pack of the web build** in the desktop engine: both autotests and a short co-op round. The deployed files are the tested ones, compared by hash.
+- **Over the live relay** (one build earlier, before the last fix to where Leo first appears): one short round in a test room, round trip 37 ms, all checks passed.
 - **A real save of 0.2,** made with the released 0.2 build (five kills, essences, open greenhouse), was loaded by the packed 0.3: kills, items, doors, quests, zones and upgrades all the same, played on, saved and loaded again.
 - **By eye:** question, title of the pair, portrait, gestures, both cauldron pages, fallen hero, raising, glowing sword, lost line, "how to go on", phone layout for two.
 
@@ -39,6 +40,9 @@ That is about 10 kB/s per player in both directions together, 35 MB an hour at t
 - White squares instead of the potion signs beside the portrait; names in the wrong case in Russian; marks over the clock of the fallen.
 
 ## Not checked
+- **The game was not opened in a browser.** The browser of the session refused every page, because the session was not open in any window and nobody could allow a site. So it is not known
+  whether the deployed page starts, or whether the question appears there while a second player waits. To check: start the Windows game as Selena, then open https://maxims.top/moonrifle/.
+  To go back to 0.2: copy the files of `build/backup_0.2` (on the PC of the build, compared with the server by hash) over the deployed ones.
 - **Only two real people can say** whether the fight for two is fun and hard enough, whether the gestures suffice, how the sounds sound, and how it feels between two homes, on mobile networks above all.
 - Gamepad: bound and shown, never held in a hand. No real phone was used.
 - A guest arriving in a boss fight: written, but there is no boss yet.
