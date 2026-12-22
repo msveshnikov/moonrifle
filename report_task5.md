@@ -9,11 +9,11 @@ Moonrifle 0.1 is playable from the first awakening to the first dawn: https://ma
 - **Castle loop:** doors and seals with a price, cauldron, anvil, light groups, greenhouse harvest, library pages, rune bench, the lost trophies in the forest, dawn over ring 1.
 - **Felix:** ten posts, following in the hall, remarks, hints for the next step and stories, in Russian and English; 19 lines per language are spoken.
 - **Interface:** title, settings, pause, crafting panels, item icons, large TV mode. Mouse and keyboard, gamepad, touch with a floating stick and gyroscope aiming.
-- **Sound:** 60 sound files, voice, ambience of three places, five themes with a change to the fight theme.
+- **Sound:** 58 sound files, voice, ambience of three places, five themes with a change to the fight theme.
 - **Tools:** `tools/autotest.sh`, `--tour`, `tools/build.sh`, `tools/textures.py`, `tools/make_sfx.py`, `tools/make_music.py`.
 
 ## Checked
-- **A bot plays the whole game** (about 90 checks) in three ways, all passed: headless, with the Mobile renderer and pictures, and from the packed web and Windows files.
+- **A bot plays the whole game** (85 checks) in three ways, all passed: headless, with the Mobile renderer and pictures, and from the packed web and Windows files.
 - **By eye:** all 35 pictures of that run, [on one sheet](renders/previews/game/autotest.jpg), plus a tour of every level in the Compatibility renderer with touch controls.
 - **On the site:** all files answer over https with the right type, the .pck is identical to the build. The APK signature is valid.
 - Found and fixed on the way: the phone stick did not work at all, textures had no mipmaps and no compression, the wake-up camera stood inside the bed, beasts were invisible from afar.
