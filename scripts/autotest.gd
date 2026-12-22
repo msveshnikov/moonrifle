@@ -340,7 +340,7 @@ func _forest() -> void:
 	hero.teleport(b.global_position + Vector3(0, 1.0, -12), 0)
 	await wait(0.3)
 	var hp := b.hp
-	var hit := hero.trace(b.global_position + Vector3(4, 0.6, 0) + b.global_basis.x * 0.01, Vector3(-1, 0, 0))
+	var hit: Dictionary = hero.trace(b.global_position + Vector3(4, 0.6, 0) + b.global_basis.x * 0.01, Vector3(-1, 0, 0))
 	check("a shot from the side is a body hit", hit.beast == b and not hit.weak, "beast %s weak %s" % [hit.beast, hit.weak])
 	b.hit(Game.loot.ammo.ammo_moon, false, hero.global_position)
 	check("body hit does little", b.hp > 0.5 and b.hp < hp and b.state != Beast.DEAD, b.hp)

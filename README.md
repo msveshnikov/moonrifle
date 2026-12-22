@@ -54,7 +54,7 @@ For Windows, the browser and Android; in Russian and English.
 | List of tasks | `J` or `Tab` | `Back` | tap the task, top left |
 | Pause | `Esc` | `Start` | top right corner |
 
-The settings have a large interface for the TV, aim assist, gyroscope, the task marker, brightness and three graphics levels.
+The settings have a large interface for the TV, aim assist, gyroscope, the task marker, camera shake, brightness and three graphics levels.
 
 **First steps:** leave through the big gate of the hall, shoot what glows, bring the trophies home. Brew them in the cauldron in the cellar, forge
 charges on the anvil, then break the seals of the greenhouse and the library.
@@ -81,13 +81,13 @@ charges on the anvil, then break the seals of the greenhouse and the library.
 
 ## Coming next: Leo and a second player
 
-> In development. None of this is in version 0.2 yet.
+> In development. None of this is in version 0.2 yet. Leo himself can already be played from the source with `--hero=leo`.
 
 <div align="center">
 
-![Leo and his sword](concept/characters/leo.jpg)
+![Selena and Leo](renders/previews/char_leo_selena.jpg)
 
-<sub>Leo and his moon sword, the source models before rigging</sub>
+<sub>Selena and Leo in the game</sub>
 
 </div>
 
@@ -118,7 +118,7 @@ The goal is a complete game of two to three hours that can still be finished alo
 
 **Stage 2: two heroes and the whole forest**
 
-- [ ] [Task 6](task6.md): Leo and sword fighting (in progress)
+- [x] [Task 6](task6.md): Leo and sword fighting ([report](report_task6.md))
 - [ ] [Task 7](task7.md): playing together, potions, release 0.3
 - [ ] [Task 8](task8.md): new beasts, bosses and props
 - [ ] [Task 9](task9.md): rings 2 to 4 and the new rooms
@@ -217,9 +217,27 @@ bash tools/build.sh [windows] [android] [web]                             # buil
 Trailer: `tools/promo/promo.gd` films the clips (`godot --fixed-fps 30 --path . --resolution 1920x1080 res://tools/promo/promo.tscn -- --quality=2 --clips=castle,cat,... --out=<folder>`),
 `python tools/promo/make.py <folder> <out.mp4>` cuts them with captions, voice, effects and music (`--sheet` for a quick look).
 
-Flags after `--`: `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
+Flags after `--`: `--hero=leo` (Leo, with a save of his own), `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
 Music: `assets/audio/music/<theme>_<n>.ogg` (themes `menu`, `castle`, `forest`, `fight`, `dawn`), the takes of a theme play at random. Licences: `assets/audio/CREDITS.md`.
 Tasks: the chain is in `scripts/quests.gd`, its texts are `q_*` in `assets/data/texts.json`, the lines of Felix in `assets/data/felix_lines.json`.
+
+### Task 6: Leo
+```
+"$B" -b --factory-startup -P blender/scripts/build_leo.py                 # leo.gltf, sword.gltf, leo.json (about 10 minutes, the coat is simulated)
+bash tools/char_check/previews.sh leo                                     # renders/previews/char_leo.png
+bash tools/autotest.sh leo [shots]                                        # a bot plays Leo; log in autotest_leo.log
+bash tools/duel.sh wolf combo                                             # one move before one beast, frame by frame, renders/duel/wolf_combo.jpg
+godot --headless --fixed-fps 60 --path . -- --tour --hero=leo --duel=wolf:stats      # how often each cut meets the body and the weak spot
+```
+Raw input: `blender/tripo/raw/leo_rigged.glb`, `leo_sword.glb`. Code: `leo_moves.py` (key poses), `lib_coat.py` (coat bones and cloth). Numbers of the sword: `SWORD` in
+`build_population.py`, the rest at the top of `scripts/hero_leo.gd`. Moves for `duel.sh`: combo, heavy, lunge, parry, block, break, dodge, walk, fight, death, pair.
+
+| Leo | Mouse and keyboard | Gamepad | Phone |
+|---|---|---|---|
+| Slash, three in a row; a lunge while sprinting | left button | `RT` | sword |
+| Heavy blow | `F` or middle button | `RB` | big slash |
+| Shield, at the last moment a parry | hold right button | hold `LT` | hold the shield |
+| Roll | `Q` or `C` | `B` | round arrow |
 
 In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.

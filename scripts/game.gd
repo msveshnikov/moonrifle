@@ -7,6 +7,7 @@ signal toast(text: String, color: Color)
 signal settings_changed
 
 const SAVE := "user://save.json"
+const SAVE_LEO := "user://save_leo.json"      ## --hero=leo: his own walk through the game, hers stays untouched
 const SETTINGS := "user://settings.json"
 const AMMO := ["ammo_moon", "ammo_fire", "ammo_burst"]
 const TROPHIES := ["tuft", "fang", "acorn", "quill", "bristle", "claw", "crystal"]      # the order in which "any trophy" is taken
@@ -17,13 +18,14 @@ const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]
 var s := {}                         ## the saved state, see fresh()
 var settings := {
 	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "guide": true, "big_ui": false,
-	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false,
+	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true,
 }
 var loot := {}
 var touch := false                  ## on-screen controls
 var last_device := "mouse"          ## mouse | pad | touch: decides the aim assist and the prompts
 var flags := {}                     ## command line after "--"
 var save_enabled := true
+var hero_id := "selena"            ## the hero of this screen: selena | leo (--hero=leo)
 var shake := 0.0
 
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		flags[kv[0]] = kv[1] if kv.size() > 1 else true
+	if flags.get("hero", "") == "leo":
+		hero_id = "leo"
 	loot = Effects.loot()
 	s = fresh()
 	_load_settings()
@@ -239,7 +243,11 @@ func ring_ready(ring: Dictionary) -> bool:
 func save() -> void:
 	if not save_enabled:
 		return
-	write_save(SAVE)
+	write_save(save_path())
+
+
+func save_path() -> String:
+	return SAVE_LEO if hero_id == "leo" else SAVE
 
 
 func write_save(path: String) -> void:
@@ -253,10 +261,10 @@ func write_save(path: String) -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE)
+	return FileAccess.file_exists(save_path())
 
 
-func load_save(path := SAVE) -> bool:
+func load_save(path := save_path()) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -328,11 +336,13 @@ func _input_map() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E, KEY_ENTER], "shove": [KEY_F], "ammo_next": [KEY_Q], "ammo_prev": [],
 		"journal": [KEY_J, KEY_TAB], "ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
+		"heavy": [KEY_F], "dodge": [KEY_Q, KEY_C],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	var pad := {
 		"jump": JOY_BUTTON_A, "shove": JOY_BUTTON_B, "interact": JOY_BUTTON_X, "ammo_next": JOY_BUTTON_RIGHT_SHOULDER,
 		"ammo_prev": JOY_BUTTON_LEFT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START, "journal": JOY_BUTTON_BACK,
+		"heavy": JOY_BUTTON_RIGHT_SHOULDER, "dodge": JOY_BUTTON_B,
 	}
 	var axes := {
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0], "move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -358,7 +368,8 @@ func _input_map() -> void:
 		e.axis_value = axes[a][1]
 		e.device = -1
 		InputMap.action_add_event(a, e)
-	for m in [["aim", MOUSE_BUTTON_RIGHT], ["fire", MOUSE_BUTTON_LEFT], ["ammo_next", MOUSE_BUTTON_WHEEL_DOWN], ["ammo_prev", MOUSE_BUTTON_WHEEL_UP]]:
+	for m in [["aim", MOUSE_BUTTON_RIGHT], ["fire", MOUSE_BUTTON_LEFT], ["ammo_next", MOUSE_BUTTON_WHEEL_DOWN], ["ammo_prev", MOUSE_BUTTON_WHEEL_UP],
+			["heavy", MOUSE_BUTTON_MIDDLE], ["dodge", MOUSE_BUTTON_XBUTTON1]]:
 		var e := InputEventMouseButton.new()
 		e.button_index = m[1]
 		InputMap.action_add_event(m[0], e)
@@ -383,5 +394,5 @@ func _input(e: InputEvent) -> void:
 ## The label of an action for the prompts, for the device in use.
 func key_label(a: String) -> String:
 	if last_device == "pad":
-		return {"interact": "X", "jump": "A", "shove": "B", "fire": "RT", "aim": "LT", "ammo_next": "RB", "pause": "START"}.get(a, "?")
-	return {"interact": "E", "jump": "SPACE", "shove": "F", "fire": Tx.t("lmb"), "aim": Tx.t("rmb"), "ammo_next": "Q", "pause": "ESC"}.get(a, "?")
+		return {"interact": "X", "jump": "A", "shove": "B", "fire": "RT", "aim": "LT", "ammo_next": "RB", "pause": "START", "heavy": "RB", "dodge": "B"}.get(a, "?")
+	return {"interact": "E", "jump": "SPACE", "shove": "F", "fire": Tx.t("lmb"), "aim": Tx.t("rmb"), "ammo_next": "Q", "pause": "ESC", "heavy": "F", "dodge": "Q"}.get(a, "?")

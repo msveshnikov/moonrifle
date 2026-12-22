@@ -193,9 +193,78 @@ LOOPS = {
     "fountain_loop": lambda: band(noise(9), 700, 6500, 0.7) * slow(9 * R, 7, 0.75, 1.0) * 0.35 + scatter(9, 26, pop) * 0.35,
     "amb_castle": castle,
 }
+
+# ---- the sword of Leo
+def swing(s, lo, hi, peak=.42, body=.5):
+    """Air torn by a blade: a band of noise whose pitch rises to the middle of the swing and falls."""
+    n = int(s * R); t = np.arange(n) / n; out = np.zeros(n)
+    bell = np.exp(-((t - peak) / .17) ** 2)
+    for i in range(7):                               # a moving band, made of fixed ones that follow each other
+        f = lo * (hi / lo) ** (i / 6)
+        w = np.exp(-((lo * (hi / lo) ** bell - f) / (f * .28)) ** 2)
+        out += band(noise(s), f * .75, f * 1.3, .25) * w * (.6 + .4 * i / 6)
+    hum = np.sin(2 * np.pi * np.cumsum(150 + 190 * bell) / R)
+    return out * bell / np.abs(out).max() + body * .22 * hum * bell ** 2
+
+
+def steel(freqs, d, s, bright=.5):
+    x = modes(freqs, [d * (1 - .1 * i) for i in range(len(freqs))], [1 / (1 + .45 * i) for i in range(len(freqs))], s)
+    return x * np.minimum(np.arange(len(x)) / 25, 1) + bright * band(noise(s), 3000, 12000) * env(int(s * R), .0005, .012)
+
+
+def sword_body():
+    s = .32; n = int(s * R)
+    return sweep(230, 60, s, .35) * env(n, .001, .05) * 1.3 + band(noise(s), 350, 2600) * env(n, .001, .035) + .5 * fit(swing(.16, 900, 4000, .2), s) + .22 * steel([1240, 2130, 3370], .05, s, .4)
+
+
+def sword_heavy():
+    s = .55; n = int(s * R)
+    return sweep(170, 38, s, .35) * env(n, .001, .11) * 1.7 + band(noise(s), 180, 1700) * env(n, .001, .06) * 1.2 + .3 * steel([820, 1490, 2310, 3650], .09, s, .5)
+
+
+def slam():
+    s = .8; n = int(s * R)
+    x = sweep(120, 30, s, .3) * env(n, .001, .16) * 1.8 + band(noise(s), 60, 800) * env(n, .002, .10) + .35 * band(noise(s), 1200, 5200) * env(n, .01, .13)
+    return x + .35 * fit(chime([196, 294, 392], .7, .02, .3), s)
+
+
+def shield_block():
+    s = .6; n = int(s * R)
+    return steel([410, 655, 1030, 1720, 2480], .12, s, .5) + 1.1 * sweep(190, 75, s, .4) * env(n, .001, .07) + .25 * fit(chime([523, 784], .5, .01, .2), s)
+
+
+def shield_parry():
+    s = 1.1
+    x = steel([1180, 1770, 2950, 4430, 6200], .34, s, 1.0) + .8 * fit(chime([784, 1175, 1568, 2349], 1.0, .018, .45), s) + .9 * fit(sweep(320, 70, .3, .4) * env(int(.3 * R), .001, .05), s)
+    return room(x, .7, .3)
+
+
+def shield_up():
+    s = .42; n = int(s * R)
+    return sweep(260, 620, s) * np.hanning(n) * .5 + fit(chime([523, 659, 988], .42, .035, .16), s) * .6 + band(noise(s), 1500, 6000) * np.hanning(n) * .25
+
+
+def guard_break():
+    s = .9; n = int(s * R)
+    return shatter()[:n] * .7 if len(shatter()) >= n else fit(shatter(), s) * .7 + sweep(300, 50, s, .4) * env(n, .001, .12)
+
+
+def roll():
+    """Cloth, then a shoulder and a boot on the ground."""
+    s = .6; n = int(s * R); t = np.arange(n) / R
+    cloth = band(noise(s), 350, 3200) * (np.exp(-((t - .12) / .08) ** 2) + .6 * np.exp(-((t - .33) / .09) ** 2)) * .8
+    thump = np.zeros(n)
+    for at, a in ((.17, 1.0), (.42, .7)):
+        k = int(at * R); x = sweep(130, 55, .16, .5) * env(int(.16 * R), .002, .04) * a; thump[k:k + len(x)] += x
+    return cloth + thump
+
+
 ONE = {
     "shot_burst": burst_shot, "explosion": explosion, "hit_weak": shatter, "curse_lift": lift, "shove": shove, "ignite": ignite, "page": page,
     "brew": brew, "unseal": unseal, "sealed": sealed, "anvil": anvil, "dawn": dawn_sting,
+    "swing_1": lambda: swing(.30, 500, 3600), "swing_2": lambda: swing(.28, 560, 4100, .4), "swing_3": lambda: swing(.32, 460, 3300, .45),
+    "swing_heavy": lambda: fit(np.concatenate([np.zeros(int(.34 * R)), swing(.46, 240, 2300, .42, 1.2)]), .82), "sword_body": sword_body, "sword_heavy": sword_heavy, "slam": slam,
+    "block": shield_block, "parry": shield_parry, "shield_up": shield_up, "guard_break": guard_break, "dodge": roll,
     "hit_body": lambda: sweep(210, 70, .25, .4) * env(int(.25 * R), .001, .05) * 1.4 + band(noise(.25), 200, 1800) * env(int(.25 * R), .001, .03),
     "thud": lambda: sweep(120, 42, .5, .4) * env(int(.5 * R), .001, .1) * 1.6 + band(noise(.5), 80, 900) * env(int(.5 * R), .001, .06) + 0.6 * fit(np.concatenate([np.zeros(int(.06 * R)), band(noise(.4), 1500, 6000) * env(int(.4 * R), .01, .08)]), .5),
     "jump": lambda: band(noise(.22), 300, 2200) * np.hanning(int(.22 * R)) * 0.6,
@@ -224,7 +293,9 @@ def derived():
     """Sounds made from recorded ones: (source, filter)."""
     for n, src, f in (("squeak", "meow_1", "asetrate=44100*2.1,aresample=44100,atrim=0:0.55,afade=t=out:st=0.35:d=0.2"),
                       ("gate", "door", "asetrate=44100*0.6,aresample=44100,bass=g=9:f=110,aecho=0.8:0.7:70|130:0.35|0.2,alimiter=limit=0.85"),
-                      ("hero_death", "hurt", "asetrate=44100*0.86,aresample=44100,atempo=0.75,aecho=0.8:0.6:90|210:0.3|0.18")):
+                      ("hero_death", "hurt", "asetrate=44100*0.86,aresample=44100,atempo=0.75,aecho=0.8:0.6:90|210:0.3|0.18"),
+                      ("hurt_leo", "hurt", "asetrate=44100*0.70,aresample=44100,atempo=1.25,bass=g=4:f=160"),
+                      ("hero_death_leo", "hurt", "asetrate=44100*0.62,aresample=44100,atempo=0.85,bass=g=4:f=140,aecho=0.8:0.6:90|210:0.3|0.18")):
         if len(sys.argv) < 2 or n in sys.argv[1:]:
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(OUT, src + ".ogg"), "-af", f, "-ac", "1", "-c:a", "libvorbis", "-q:a", "4",
                             os.path.join(OUT, n + ".ogg")], check=True)

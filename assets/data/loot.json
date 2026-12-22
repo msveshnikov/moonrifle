@@ -51,6 +51,7 @@
   "INT_station_fireflower": {"item": "flower_fire", "count": 2, "regrow_s": 240},
   "INT_station_burstpod": {"item": "pod_burst", "count": 2, "regrow_s": 300}
  },
+ "sword": {"damage": {"light": 0.34, "heavy": 0.7, "lunge": 0.55}, "body": {"hare": 2.0, "squirrel": 2.0, "hedgehog": 1.6, "fox": 1.25, "wolf": 1.0, "boar": 0.8, "bear": 0.4}, "shell": 0.2},
  "upgrades": [
   {"id": "moon_reservoir", "station": "runebench", "levels": [{"cost": {"essence_moon": 4, "crystal": 1}, "effect": {"ammo_moon_max": 15, "ammo_moon_recharge_up_to": 4}}, {"cost": {"essence_moon": 6, "crystal": 2}, "effect": {"ammo_moon_max": 18, "ammo_moon_recharge_up_to": 5}}], "name": {"ru": "Лунный резервуар", "en": "Moon reservoir"}},
   {"id": "steady_rune", "station": "runebench", "levels": [{"cost": {"essence_moon": 3, "claw": 3}, "effect": {"aim_time_scale": 0.25}}], "name": {"ru": "Руна твёрдой руки", "en": "Steady hand rune"}}

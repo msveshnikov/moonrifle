@@ -41,8 +41,17 @@ func buttons() -> Dictionary:
 	else:
 		b.erase("aim")
 		b.erase("ammo_next")
+	if world.hero is HeroLeo:                 # his own set around the same thumb
+		b.erase("shove")
+		b.erase("ammo_next")
+		b.erase("aim")
+		b["dodge"] = [Vector2(s.x - 188, s.y - 84), 42.0, "dodge"]
+		if out:
+			b["fire"] = [Vector2(s.x - 100, s.y - 174), 52.0, "sword"]
+			b["aim"] = [Vector2(s.x - 214, s.y - 190), 42.0, "shield"]
+			b["heavy"] = [Vector2(s.x - 66, s.y - 278), 38.0, "heavy"]
 	if not world.use.is_empty():
-		b["interact"] = [Vector2(s.x - 232, s.y - 180) if out else Vector2(s.x - 96, s.y - 172), 42.0, "hand"]
+		b["interact"] = [(Vector2(s.x - 172, s.y - 284) if world.hero is HeroLeo else Vector2(s.x - 232, s.y - 180)) if out else Vector2(s.x - 96, s.y - 172), 42.0, "hand"]
 	return b
 
 
@@ -81,6 +90,8 @@ func _input(e: InputEvent) -> void:
 				_stick_v = Vector2.ZERO
 				inp.touch_move = Vector2.ZERO
 			_look.erase(e.index)
+			if _held.get(e.index, "") == "aim" and world.hero is HeroLeo:
+				_aim_on = false                  # the shield is up while the finger is down
 			_held.erase(e.index)
 	elif e is InputEventScreenDrag:
 		var p: Vector2 = make_input_local(e).position
@@ -101,7 +112,7 @@ func _down(k: String, inp: HeroInputLocal) -> void:
 	_tap[k] = 1.0
 	match k:
 		"aim":
-			_aim_on = not _aim_on
+			_aim_on = not _aim_on or world.hero is HeroLeo
 		"pause":
 			world.pause()
 		_:
@@ -152,8 +163,8 @@ func _draw() -> void:
 		var t: float = _tap.get(k, 0.0)
 		draw_circle(c, r, Color(0.05, 0.05, 0.12, 0.5) if not on else Color(0.3, 0.22, 0.16, 0.7))
 		draw_arc(c, r, 0, TAU, 48, Color(UiKit.GOLD if on else UiKit.BRASS, 0.95), 2.0 + t * 3.0, true)
-		if k == "shove" and world.hero.shove_t > 0.0:
-			draw_arc(c, r - 5, -PI / 2, -PI / 2 + TAU * (1.0 - world.hero.shove_t / Hero.SHOVE_COOLDOWN), 32, UiKit.MOON, 3.0, true)
+		if k == "shove" and world.hero.energy() < 1.0:
+			draw_arc(c, r - 5, -PI / 2, -PI / 2 + TAU * world.hero.energy(), 32, UiKit.MOON, 3.0, true)
 		_glyph(all[k][2], c, r * 0.5, Color(0.95, 0.92, 0.86, a + 0.35))
 
 
@@ -179,6 +190,23 @@ func _glyph(g: String, c: Vector2, r: float, col: Color) -> void:
 			var t := UiKit.icon_texture(Game.s.ammo)
 			if t:
 				draw_texture_rect(t, Rect2(c - Vector2.ONE * r * 1.35, Vector2.ONE * r * 2.7), false)
+		"sword", "heavy":
+			var d := Vector2(0.72, -0.72) * r
+			draw_line(c - d * 0.55, c + d * 1.1, col, 5.0 if g == "heavy" else 4.0, true)
+			draw_line(c - d * 0.3 - d.orthogonal() * 0.42, c - d * 0.3 + d.orthogonal() * 0.42, col, 3.5, true)
+			draw_line(c - d * 0.55, c - d * 0.95, col, 3.0, true)
+			if g == "heavy":
+				draw_arc(c + Vector2(-r * 0.05, r * 0.05), r * 1.15, 0.15, 1.45, 16, col, 3.0, true)
+			else:
+				draw_arc(c, r * 1.05, -PI * 0.95, -PI * 0.55, 16, col, 2.5, true)
+		"shield":
+			draw_polyline(PackedVector2Array([c + Vector2(0, -r * 0.95), c + Vector2(r * 0.75, -r * 0.6), c + Vector2(r * 0.68, r * 0.2), c + Vector2(0, r * 1.0),
+				c + Vector2(-r * 0.68, r * 0.2), c + Vector2(-r * 0.75, -r * 0.6), c + Vector2(0, -r * 0.95)]), col, 3.0, true)
+			draw_circle(c + Vector2(0, -r * 0.05), r * 0.2, col)
+		"dodge":
+			draw_arc(c, r * 0.75, -PI * 0.75, PI * 0.75, 24, col, 3.5, true)
+			var t := c + Vector2.from_angle(PI * 0.75) * r * 0.75
+			draw_polyline(PackedVector2Array([t + Vector2(r * 0.52, -r * 0.02), t, t + Vector2(r * 0.06, r * 0.5)]), col, 3.5, true)
 		"pause":
 			for x in [-0.4, 0.4]:
 				draw_line(c + Vector2(r * x, -r * 0.6), c + Vector2(r * x, r * 0.6), col, 5.0)

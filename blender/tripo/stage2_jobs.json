@@ -17,6 +17,52 @@
  },
  "leo_sword": {
   "task": "01a29e5b-e6cc-7653-8c25-876be6fe76a9",
-  "model_id": "01a29e5d-099a-71bb-aad3-5eda94723701"
+  "model_id": "01a29e5d-099a-71bb-aad3-5eda94723701",
+  "export_task": "01a29e72-fe19-78ec-b6f7-97ab9627f7af",
+  "export_id": "01a29e74-5cb2-79b0-8321-4471240808c4"
+ },
+ "leo_rig": {
+  "task": "01a29e72-fa8e-7ca4-aa22-30efe0c01a4a",
+  "model_id": "01a29e73-79d5-7f3a-b481-bde95515a420",
+  "export_task": "01a29e84-4958-76eb-a02a-88e8d4287d16",
+  "export_id": "01a29e84-f0cd-71a1-b248-ea3964742d61",
+  "_used": "idle walk run jump_down fall victory_celebration hurt cast_a_spell hit_to_body_01 roll lunge (legs) drink beckon throw; the others were made but own key poses look better",
+  "text_to_motion": {
+   "combo": "01a29e7c-ba4e-7d35-936d-162b4d5d346b",
+   "roll": "01a29e7d-4827-7c99-914a-9fabb4026416",
+   "heavy": "01a29e7d-466e-788b-96de-e762699ff0b3",
+   "drink": "01a29e7d-093b-7245-802c-f281aa583c4c",
+   "lunge": "01a29e7d-3304-74fa-bc65-8e25b58de2a5",
+   "block": "01a29e7d-49e2-7753-bbe5-d656a04ade73",
+   "throw": "01a29e81-a278-7d62-9505-9a3b3d2e8a24",
+   "beckon": "01a29e81-8f74-7aea-8aee-8dcaf50f1593",
+   "slashA": "01a29e82-f718-7ccc-ba3c-296472bb4b97",
+   "slashB": "01a29e83-63a5-7c1e-afff-c98c09bc6a3b",
+   "slashC": "01a29e82-fdfa-7082-98bc-b147b22ecd82"
+  },
+  "retarget_tasks": {
+   "idle": "01a29e7c-9e12-730f-9bc5-4c8af7c65d6f",
+   "walk": "01a29e7c-9fc9-73ae-a828-4f74758b75f7",
+   "run": "01a29e7c-d3d1-7c00-9dd4-8646d8aa609c",
+   "jump_down": "01a29e7c-d5e0-777c-ac40-957c0c4c720c",
+   "fall": "01a29e7c-d7e8-7cd5-addc-6fc37dc1d768",
+   "victory_celebration": "01a29e7c-de25-7dd0-85d6-a5146eb1ec69",
+   "hurt": "01a29e7d-17f8-7467-bf4a-707f13445f62",
+   "cast_a_spell": "01a29e7d-1a2d-7b04-94ee-5c3c5a870d3e",
+   "hit_to_body_01": "01a29e7d-1c8b-7479-b088-078ffda99fc2",
+   "combo": "01a29e7d-5a4e-7c8c-b065-93b8c720e760",
+   "roll": "01a29e7d-7d67-7cf0-b3d4-47754fb45d21",
+   "heavy": "01a29e7d-7f2f-7ce0-a46e-92855066638a",
+   "drink": "01a29e7d-8120-7b38-84b0-076b1e3bc90b",
+   "lunge": "01a29e7d-8341-70b5-8f3f-84882bc62305",
+   "block": "01a29e7d-8509-7654-9e6d-87841656ec9a",
+   "wave_goodbye_02": "01a29e81-6827-7710-9d20-21558cd2c537",
+   "greet_01": "01a29e81-6a09-7bad-868e-c73d7c38d3b0",
+   "beckon": "01a29e82-ddd8-7103-8a0c-df43b79df634",
+   "throw": "01a29e82-f6b2-7512-aa1b-c84242618fa9",
+   "slashA": "01a29e83-0463-742e-9db6-56c38a59885d",
+   "slashB": "01a29e83-7dc2-76aa-9d51-b4b7854fac33",
+   "slashC": "01a29e83-1028-7907-8b18-157180b4e3ac"
+  }
  }
 }

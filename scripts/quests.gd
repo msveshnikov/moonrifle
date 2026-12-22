@@ -106,9 +106,10 @@ static func _make(id: String, felix: String, target: Dictionary, n := 0, of := 0
 ## The text with the names of the buttons of the device in use.
 static func how(k: String, args := []) -> String:
 	var t := Tx.t(k, args)
-	for a in {"{use}": "interact", "{aim}": "aim", "{fire}": "fire"}:
+	var keys := {"{use}": "interact", "{aim}": "aim", "{fire}": "fire", "{heavy}": "heavy", "{dodge}": "dodge"}
+	for a in keys:
 		if a in t:
-			var act: String = {"{use}": "interact", "{aim}": "aim", "{fire}": "fire"}[a]
+			var act: String = keys[a]
 			t = t.replace(a, Tx.t("btn_" + act) if Game.touch else Game.key_label(act))
 	return t
 

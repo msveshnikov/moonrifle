@@ -68,3 +68,16 @@
 - The APK is signed with the debug key: a later build with another key needs a reinstall, which removes the save.
 - Outside draws about 1 million triangles and 430 draw calls at the forest edge. If phones are too slow, start with the trees.
 - No second ring, no boss of the mist: the crimson wall is the end of stage 1.
+
+## Task 6
+- **Felix still talks to Selena.** With `--hero=leo` he says "проснулась" and "the rifle is on your back". These lines are voiced; Leo needs lines of his own (task 10).
+- **No human has played Leo.** Timing was tuned on sequences of frames, by statistics and by a bot. Mouse, gamepad and phone feel, and the sound, need a person.
+  The gamepad was not tried at all; the touch buttons were pressed by the bot.
+- `hurt_leo` and `hero_death_leo` are Selena's sounds at a lower pitch. The other new sounds are synthesized and nobody has listened to them.
+- **Small and quick beasts:** about one cut in eight misses a squirrel (hopping, 0.3 m high). All others are hit whenever Leo stands free; a rock or a trunk between them stops the blade on purpose.
+- **An unaware bear dies in one combo:** the second cut makes it rear up and shows the weak spot, the third one goes in. Raise `sword.body.bear` or its answer in task 7 or 10 if this is too easy.
+- The coat may cut slightly into the thigh in the roll and in the deepest lunge.
+- Runes, charges and upgrades still speak of the rifle; Leo's upgrades come with task 10. The hooks `Game.effect("sword_damage")` and `Game.effect("stamina_cost")` exist.
+- The puppet hero was tested inside one game, not over a network.
+- Loading a save made by 0.2 was not tried with a real file: format, version and path of Selena's save are unchanged.
+- One of nine headless runs of `autotest.sh leo` at 20 frames a second gave no result within 100 s while Blender was busy on the same machine; the other eight passed. Not explained.

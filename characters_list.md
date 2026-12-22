@@ -6,6 +6,7 @@ the feet, all clips in place. Speeds are the ground speeds at which the feet do 
 | Character | Height | Triangles (budget) | Bones | Walk, m/s | Run, m/s | Weak spot (radius) | Damage |
 |---|---|---|---|---|---|---|---|
 | **Selena** | 1.70 m, 1.97 with the hat | 35000 (35k) + rifle 5200 (4k) | 78 | 1.15 | 4.18 | | |
+| **Leo** | 1.80 m, 1.83 with the hair | 35000 (35k) + sword | 108 | 1.28 | 4.66 | | |
 | **Felix** | 0.35 m at the shoulder | 14894 (15k) | 23 | 0.40 | | | |
 | **Wolf** | 0.90 m at the shoulder | 13094 (15k) | 31 | 0.83 | 5.23 | chest (0.13 m) | 18 |
 | **Fox** | 0.60 m at the shoulder | 12896 (15k) | 45 | 0.74 | 3.89 | forehead (0.10 m) | 12 |
@@ -47,6 +48,46 @@ Every beast has 1 HP: one hit in the weak spot kills. Damage is out of Selena's 
 | `joy` | 5.67 |  | victory |
 | `defeat` | 8.46 |  | sad gesture, standing |
 | `sit_hurt` | 4.96 |  | sits on the ground, hurt (waking up, Felix talks) |
+
+## Leo
+
+`*_sword`, the fight clips: sword in `SOCKET_hand`. The other clips: sword in `SOCKET_back`. `SOCKET_shield` = left palm,
+`MARK_blade_base` and `MARK_blade_tip` = the edge. `leo.json` holds the way of the blade (`fight`), in the space of the body.
+
+| Clip | Length, s | Loop | Notes |
+|---|---|---|---|
+| `idle` | 5.29 | yes |  |
+| `walk` | 2.33 | yes | ground speed 1.28 m/s |
+| `run` | 1.25 | yes | ground speed 4.66 m/s |
+| `idle_sword` | 2.58 | yes |  |
+| `walk_sword` | 2.33 | yes | ground speed 1.28 m/s |
+| `run_sword` | 1.25 | yes | ground speed 4.66 m/s |
+| `slash_1` | 0.62 |  | cuts 0.15–0.33 s, next move from 0.36 s, moves him 0.38 m; down from his right shoulder |
+| `slash_2` | 0.60 |  | cuts 0.12–0.30 s, next move from 0.36 s, moves him 0.34 m; back up from his left |
+| `slash_3` | 0.85 |  | cuts 0.19–0.36 s, next move from 0.62 s, moves him 0.58 m; overhead, the strong end of the combo |
+| `heavy` | 1.29 |  | cuts 0.56–0.74 s, next move from 1.00 s, moves him 0.70 m; slams the ground at 0.67 s |
+| `lunge` | 0.92 |  | cuts 0.14–0.46 s, next move from 0.62 s, moves him 2.60 m |
+| `block` | 1.58 | yes | loop, the rune shield is an effect of the game |
+| `block_walk` | 2.33 | yes | ground speed 1.28 m/s |
+| `block_hit` | 0.38 |  | moves him -0.22 m |
+| `parry` | 0.54 |  | moves him -0.00 m; the shield throws the bite back |
+| `stagger` | 1.08 |  | his guard is broken |
+| `dodge` | 0.62 |  |  |
+| `jump` | 0.54 |  |  |
+| `fall` | 1.00 | yes |  |
+| `jump_down` | 1.75 |  |  |
+| `jump_sword` | 0.54 |  |  |
+| `fall_sword` | 1.00 | yes |  |
+| `jump_down_sword` | 1.75 |  |  |
+| `hurt` | 0.54 |  |  |
+| `hurt_sword` | 0.54 |  |  |
+| `death` | 3.00 |  | falls backwards and stays |
+| `cast` | 5.42 |  |  |
+| `joy` | 5.67 |  |  |
+| `sit_hurt` | 5.42 |  | waking up |
+| `drink` | 1.85 |  |  |
+| `throw` | 1.50 |  |  |
+| `wave` | 2.46 |  |  |
 
 ## Felix
 

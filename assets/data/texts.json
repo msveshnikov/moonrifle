@@ -7,6 +7,10 @@
   "ru": "Ведьма, ружьё и очень саркастичный кот",
   "en": "A witch, a rifle and a very sarcastic cat"
  },
+ "subtitle_leo": {
+  "ru": "Меч, магия и очень саркастичный кот",
+  "en": "A sword, some magic and a very sarcastic cat"
+ },
  "new_game": {
   "ru": "Новая игра",
   "en": "New game"
@@ -99,6 +103,10 @@
   "ru": "Помощь в прицеливании (геймпад, экран)",
   "en": "Aim assist (gamepad, touch)"
  },
+ "assist_leo": {
+  "ru": "Камера следит за боем",
+  "en": "Camera follows the fight"
+ },
  "big_ui": {
   "ru": "Крупный интерфейс (ТВ)",
   "en": "Large interface (TV)"
@@ -135,13 +143,25 @@
   "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nПКМ — прицел, время замедляется · ЛКМ — выстрел\nQ / колесо / 1–3 — тип заряда · F — толчок\nE — действие · Esc — пауза",
   "en": "WASD — move · Shift — sprint · Space — jump\nRMB — aim, time slows down · LMB — fire\nQ / wheel / 1–3 — charge type · F — shove\nE — interact · Esc — pause"
  },
+ "controls_mouse_leo": {
+  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nЛКМ — удар, три подряд — серия, на бегу — выпад\nF / средняя кнопка — тяжёлый удар · Q / C — перекат\nПКМ — щит: подними в последний миг, чтобы парировать\nE — действие · Esc — пауза",
+  "en": "WASD — move · Shift — sprint · Space — jump\nLMB — slash, three in a row — combo, while sprinting — lunge\nF / middle button — heavy attack · Q / C — roll\nRMB — shield: raise it at the last moment to parry\nE — interact · Esc — pause"
+ },
  "controls_pad": {
   "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nLT — прицел · RT — выстрел · LB / RB — тип заряда\nB — толчок · X — действие · Start — пауза",
   "en": "Left stick — move, press — sprint · A — jump\nLT — aim · RT — fire · LB / RB — charge type\nB — shove · X — interact · Start — pause"
  },
+ "controls_pad_leo": {
+  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nRT — удар, серия, на бегу — выпад · RB — тяжёлый удар\nLT — щит, в последний миг — парирование · B — перекат\nX — действие · Start — пауза",
+  "en": "Left stick — move, press — sprint · A — jump\nRT — slash, combo, lunge while sprinting · RB — heavy attack\nLT — shield, at the last moment — parry · B — roll\nX — interact · Start — pause"
+ },
  "controls_touch": {
   "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: прицел, выстрел, прыжок, толчок, действие\nПока целишься, можно наводить наклоном телефона",
   "en": "Left — stick, all the way — sprint · right — look around\nButtons: aim, fire, jump, shove, interact\nWhile aiming you can also tilt the phone"
+ },
+ "controls_touch_leo": {
+  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: удар, тяжёлый удар, щит (держать), перекат, прыжок, действие\nУдар на бегу — выпад. Щит в последний миг — парирование",
+  "en": "Left — stick, all the way — sprint · right — look around\nButtons: slash, heavy attack, shield (hold), roll, jump, interact\nSlash while sprinting — lunge. Shield at the last moment — parry"
  },
  "lmb": {
   "ru": "ЛКМ",
@@ -447,9 +467,17 @@
   "ru": "прицел",
   "en": "the aim button"
  },
+ "btn_aim_leo": {
+  "ru": "щит",
+  "en": "the shield button"
+ },
  "btn_fire": {
   "ru": "выстрел",
   "en": "the fire button"
+ },
+ "btn_fire_leo": {
+  "ru": "удар",
+  "en": "the slash button"
  },
  "q_hall": {
   "ru": "Спустись в большой зал",
@@ -466,6 +494,10 @@
  "q_hunt_how": {
   "ru": "Через большие ворота и по мосту — в лес. Держи {aim}, наведи на светящуюся звезду зверя и нажми {fire}. Подбери, что он обронил.",
   "en": "Go through the great gate and over the bridge into the forest. Hold {aim}, point at the glowing star on a beast and press {fire}. Pick up what it drops."
+ },
+ "q_hunt_how_leo": {
+  "ru": "Через большие ворота и по мосту — в лес. {fire} — удар мечом, три подряд — серия, на бегу — выпад. {aim} в последний миг перед укусом — и звезда зверя открыта. Подбери, что он обронил.",
+  "en": "Go through the great gate and over the bridge into the forest. {fire} is a slash, three in a row make a combo, while sprinting it is a lunge. {aim} at the last moment before a bite, and the star of the beast lies open. Pick up what it drops."
  },
  "q_brew": {
   "ru": "Свари лунные эссенции",
@@ -507,6 +539,10 @@
   "ru": "Отнеси растения в кузню: в котле свари огненную или разрывную эссенцию.",
   "en": "Take the plants to the forge and brew a fire or burst essence in the cauldron."
  },
+ "q_charge_how_leo": {
+  "ru": "Отнеси растения в кузню: в котле свари огненную или разрывную эссенцию. Заряды пригодятся ружью сестры.",
+  "en": "Take the plants to the forge and brew a fire or burst essence in the cauldron. The charges will serve your sister's rifle."
+ },
  "q_charge_anvil": {
   "ru": "Эссенция готова. Отнеси её на рунную наковальню рядом с котлом и сделай заряды.",
   "en": "The essence is ready. Take it to the rune anvil beside the cauldron and make charges."
@@ -547,9 +583,17 @@
   "ru": "Вырежи руну на ружье",
   "en": "Carve a rune into the rifle"
  },
+ "q_rune_leo": {
+  "ru": "Вырежи руну на ружье сестры",
+  "en": "Carve a rune into your sister's rifle"
+ },
  "q_rune_how": {
   "ru": "Рунный верстак стоит в библиотеке справа. Руна усиливает ружьё навсегда: больше зарядов или медленнее время.",
   "en": "The rune bench is in the library, on the right. A rune makes the rifle stronger for good: more charges or slower time."
+ },
+ "q_rune_how_leo": {
+  "ru": "Рунный верстак стоит в библиотеке справа. Руна усиливает ружьё Селены навсегда.",
+  "en": "The rune bench is in the library, on the right. A rune makes Selena's rifle stronger for good."
  },
  "q_rune_crystal": {
   "ru": "Нужен лунный кристалл. Иногда он остаётся от волков, кабанов и лис, а от медведя — всегда.",
@@ -563,6 +607,10 @@
   "ru": "Ищи их по всему лесу за мостом. Пока тебя нет, приходят новые. Ружьё заряжают на наковальне в кузне.",
   "en": "Look for them all over the forest beyond the bridge. New ones come while you are away. Charges are made on the anvil in the forge."
  },
+ "q_ring_how_leo": {
+  "ru": "Ищи их по всему лесу за мостом. Пока тебя нет, приходят новые. Ежа в клубке раскрывает тяжёлый удар, зайца догоняет выпад.",
+  "en": "Look for them all over the forest beyond the bridge. New ones come while you are away. A heavy blow opens a curled hedgehog, a lunge catches a hare."
+ },
  "q_bear": {
   "ru": "Победи медведя",
   "en": "Defeat the bear"
@@ -570,6 +618,10 @@
  "q_bear_how": {
   "ru": "Он в самой глубине леса. Звезда у него на груди открывается, только когда он ревёт или бьёт: дождись и стреляй.",
   "en": "He is in the depth of the forest. The star on his chest opens only when he roars or swipes: wait for it, then shoot."
+ },
+ "q_bear_how_leo": {
+  "ru": "Он в самой глубине леса. Звезда у него на груди открывается, когда он ревёт или бьёт. Поднятый в последний миг щит откроет её надолго: бей.",
+  "en": "He is in the depth of the forest. The star on his chest opens when he roars or swipes. A shield raised at the last moment opens it for longer: strike."
  },
  "q_free": {
   "ru": "Первое кольцо свободно",
@@ -587,6 +639,10 @@
   "ru": "Они остались в лесу, где ты упала. Ищи красный луч.",
   "en": "They stayed in the forest where you fell. Look for the red beam."
  },
+ "q_cache_how_leo": {
+  "ru": "Они остались в лесу, где ты упал. Ищи красный луч.",
+  "en": "They stayed in the forest where you fell. Look for the red beam."
+ },
  "q_need_brew": {
   "ru": "Лунных эссенций: %d из %d. Трофеи у тебя есть — свари их в котле, в кузне под залом.",
   "en": "Moon essences: %d of %d. You have trophies: brew them in the cauldron, in the forge under the hall."
@@ -602,5 +658,17 @@
  "q_need_gather": {
   "ru": "Звери теперь мирные: просто собери то, что они обронили.",
   "en": "The beasts are peaceful now: just pick up what they have shed."
+ },
+ "shake": {
+  "ru": "Тряска камеры",
+  "en": "Camera shake"
+ },
+ "btn_heavy": {
+  "ru": "тяжёлый удар",
+  "en": "the heavy attack button"
+ },
+ "btn_dodge": {
+  "ru": "перекат",
+  "en": "the roll button"
  }
 }

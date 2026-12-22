@@ -208,3 +208,32 @@ cellar vaults along the walls of the forge (2.3 m).
 - Felix says one line at each new task when he is near and answers with the current task when she talks to him. These lines are text only.
 - **A moon crystal lies between the pages of the book**, otherwise the first rune would depend on a rare drop.
 - **After the dawn the beasts shed trophies**, so that a task left over from the castle can still be finished when nobody fights any more.
+
+## Task 6: Leo
+
+### Body and clips
+- **Rig and captures from Tripo** (`leo_rig` in `stage2_jobs.json`). Used from the captures: idle, walk, run, landing, death, joy, sitting hurt, cast, stagger, roll, the legs of
+  the lunge, drink, throw, wave. The captured slashes, heavy blow and block were weak or slow, so these are **own key poses** (`leo_moves.py`) with IK for the feet and both hands.
+- **The coat has 30 bones of its own.** Its movement is a cloth simulation baked into every clip (`lib_coat.py`); the game computes nothing. Leo has 108 bones, clips of 48 frames a second.
+- **His roughness texture is raised by 1.55** (`cloth()` in `build_leo.py`): Tripo made the coat as smooth as vinyl (0.42, Selena has 0.70) and the moon slid over it. Colours are untouched.
+- Every clip in which he may stand in the castle exists with the sword on his back, the fighting ones with the sword in his hand (`*_sword`).
+
+### Code
+- `hero.gd` is the common body, `hero_selena.gd` and `hero_leo.gd` add the weapon. `Hero.make("leo")` builds one. `--hero=leo` picks him and uses **its own save** `save_leo.json`.
+- **For the network:** what a hero does goes out as `acted(action, data)` and is repeated with `perform(action, data)`; `net_state()` and `net_apply()` carry the rest.
+  A hero with `puppet = true` has no camera and no input, hurts no beast, and a bite on him comes out as the signal `bitten` for his owner.
+- **The way of the blade is baked** in `leo.json` at 96 samples a second. A hit is the sweep of the edge between two moments in steps of 1/120 s, so it does not depend on the frame rate.
+
+### Fight
+- **Each move steps to its prey** (soft aiming at the nearest beast in the direction of the stick or the view) and **bends the spine** so that the edge goes through a hare as well as through a bear.
+- **The weak spot comes first:** a touch of the body waits 45 ms for it. It has to be hit exactly on a beast on its guard; one that lies open forgives 10 cm.
+- **A hit in the weak spot kills**, as with the rifle. Light cuts take about three hits for a wolf. A curled hedgehog has a shell that only the heavy blow breaks.
+- **Hit stop is local** (60 to 150 ms for him and his prey), never the time of the world, because a second player lives in the same world. Leo has no slow motion.
+- **Parry:** the shield went up at most 0.22 s before the bite. The beast reels for 2.3 s (bear 1.9) and lies open. The shield lasts 1.6 s, covers his front only, each bite costs stamina.
+  Without stamina the guard breaks: he reels and takes 35 % of the damage.
+- **Roll:** 3.6 m, nothing hurts him from 0.03 to 0.42 s. Without the stick he rolls away from the beast he fights.
+- A button pressed up to 0.42 s too early still counts (it was 0.32 s, and a press right at the start of a slash was lost).
+- Light cuts do not stop a bear, nor a boar in its charge; the heavy blow knocks everything down, the bear only reels.
+- **Camera:** 2.9 m, over the right shoulder by 0.72 m, otherwise his own back hides the beast. When he falls it rises and looks at him.
+- Camera shake can be switched off in the settings, for both heroes.
+- Texts: `<key>_leo` in `texts.json` wins when Leo is played.

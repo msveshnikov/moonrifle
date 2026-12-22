@@ -52,7 +52,11 @@ func _ready() -> void:
 	add_child(menus)
 	Game.settings_changed.connect(_quality)
 	if Game.flags.has("autotest"):
-		var t: Node = load("res://scripts/autotest.gd").new()
+		var t: Node = load("res://scripts/autotest%s.gd" % ("_leo" if Game.hero_id == "leo" else "")).new()
+		t.world = self
+		add_child(t)
+	elif Game.flags.has("duel"):
+		var t: Node = load("res://scripts/duel.gd").new()
 		t.world = self
 		add_child(t)
 	elif Game.flags.has("tour"):
@@ -134,15 +138,21 @@ func start(id: String, spawn: String) -> void:
 func _make_hero() -> void:
 	if hero:
 		hero.queue_free()
-	hero = Hero.new()
-	hero.name = "Selena"
+	hero = Hero.make(Game.hero_id)
 	hero.input = HeroInputLocal.new()
 	hero.add_child(hero.input)
 	add_child(hero)
 	hero.camera.make_current()
-	hero.fired.connect(_on_fired)
+	_listen(hero)
 	hero.died.connect(_on_died)
 	hero.hurt_by.connect(func(a: float): ui.hurt(a))
+
+
+## What any hero does to the world, the puppet of another player too.
+func _listen(h: Hero) -> void:
+	h.struck.connect(_on_struck.bind(h))
+	if h is HeroSelena:
+		h.fired.connect(_on_fired.bind(h))
 
 
 # ------------------------------------------------------------------ levels
@@ -354,7 +364,7 @@ func _respawn() -> void:
 				_spawn(z, i)
 
 
-func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary) -> void:
+func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary, by: Hero) -> void:
 	var a: Dictionary = Game.loot.ammo[ammo]
 	ShotFx.shot(level, from, to, ammo)
 	Sfx.play_at({"ammo_moon": "shot_moon", "ammo_fire": "shot_fire", "ammo_burst": "shot_burst"}[ammo], from, 2.0)
@@ -362,9 +372,9 @@ func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary) -> voi
 	if b or hit.world:
 		ShotFx.impact(level, to, ammo, hit.weak)
 	if b:
-		hero.combat_t = 0.0
+		by.combat_t = 0.0
 		Sfx.play_at("hit_weak" if hit.weak else "hit_body", to, 0.0)
-		b.hit(a, hit.weak, hero.global_position)
+		b.hit(a, hit.weak, by.global_position)
 		if hit.weak:
 			ui.hit_marker(true)
 			_hit_stop = 0.12
@@ -375,11 +385,25 @@ func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary) -> voi
 		Sfx.play_at("explosion", to, 3.0)
 		Game.shake = maxf(Game.shake, 0.5)
 		for o: Beast in get_tree().get_nodes_in_group("beasts"):
-			if o != b and o.global_position.distance_to(to) < float(a.area.radius) + o.reach():
-				o.damage(a.area.damage, hero.global_position)
+			if not by.puppet and o != b and o.global_position.distance_to(to) < float(a.area.radius) + o.reach():
+				o.damage(a.area.damage, by.global_position)
 	for o: Beast in get_tree().get_nodes_in_group("beasts"):
 		o.hear(to, 7.0)
 		o.hear(from, 11.0)
+
+
+## The blade of Leo met a beast. {act, weak, at, dir, stop, heavy, strong, damage}
+func _on_struck(b: Beast, hit: Dictionary, by: Hero) -> void:
+	var how := b.slash(hit, by.global_position)
+	if how == "":
+		return
+	Sfx.play_at({"weak": "hit_weak", "shell": "block"}.get(how, "sword_heavy" if hit.strong else "sword_body"), hit.at, 0.0)
+	if how == "weak":
+		Sfx.play_at("sword_heavy", hit.at, -4.0)
+	ShotFx.cut(level, hit.at, hit.dir, hit.weak, hit.strong)
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):
+		if o != b:
+			o.hear(hit.at, 6.0)
 
 
 func _on_killed(b: Beast, weak: bool) -> void:
@@ -837,9 +861,7 @@ func _slow_motion(rdt: float) -> void:
 		Engine.time_scale = 1.0
 		return
 	_hit_stop = maxf(0.0, _hit_stop - rdt)
-	var want := 1.0
-	if hero.aiming:
-		want = Game.effect("aim_time_scale", Hero.SLOW)
+	var want := hero.time_wanted()
 	if _hit_stop > 0.0:
 		want = 0.12
 	Engine.time_scale = move_toward(Engine.time_scale, want, rdt * 5.0)

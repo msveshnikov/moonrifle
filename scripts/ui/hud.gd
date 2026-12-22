@@ -251,12 +251,13 @@ func _process(dt: float) -> void:
 		return
 	var rdt := dt / maxf(Engine.time_scale, 0.01)
 	_bar.value = move_toward(_bar.value, h.health / h.max_health, rdt * 1.2)
-	_bar.shove = 1.0 - h.shove_t / Hero.SHOVE_COOLDOWN
+	_bar.energy = h.energy()
+	_bar.wide = h is HeroLeo
 	_bar.visible = world.level_id == "outside" or h.health < h.max_health
-	_ammo.visible = world.level_id == "outside" or world.level_id == "forge"
+	_ammo.visible = h is HeroSelena and (world.level_id == "outside" or world.level_id == "forge")
 	_bar.queue_redraw()
-	_cross.hero = h
-	_cross.visible = h.aim_blend > 0.3 and h.alive and not world.menus.is_open()
+	_cross.hero = h as HeroSelena
+	_cross.visible = h is HeroSelena and h.aim_blend > 0.3 and h.alive and not world.menus.is_open()
 	_cross.step(rdt)
 	_hurt = move_toward(_hurt, 0.0, rdt * 1.2)
 	var low := clampf(1.0 - h.health / 45.0, 0.0, 1.0) * (0.55 + 0.2 * sin(Time.get_ticks_msec() * 0.006))
@@ -420,7 +421,8 @@ func loading(on: bool, part := 0.0, text := "") -> void:
 # ------------------------------------------------------------------ drawn parts
 class Bar extends Control:
 	var value := 1.0
-	var shove := 1.0
+	var energy := 1.0                          ## how far the shove is loaded, or the stamina
+	var wide := false
 	func _draw() -> void:
 		var r := Rect2(0, 0, size.x, 14)
 		draw_rect(r.grow(2), Color(0.02, 0.02, 0.05, 0.8))
@@ -428,11 +430,16 @@ class Bar extends Control:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * value, r.size.y)), c)
 		draw_rect(Rect2(r.position, Vector2(r.size.x * value, 5)), Color(1, 1, 1, 0.16))
 		draw_rect(r.grow(2), UiKit.BRASS, false, 1.5)
-		draw_rect(Rect2(0, 19, size.x * clampf(shove, 0, 1), 3), Color(UiKit.MOON, 0.9 if shove >= 1.0 else 0.5))
+		if wide:
+			var e := Rect2(0, 19, size.x, 7)
+			draw_rect(e.grow(1.5), Color(0.02, 0.02, 0.05, 0.8))
+			draw_rect(Rect2(e.position, Vector2(e.size.x * clampf(energy, 0, 1), e.size.y)), Color(UiKit.MOON, 0.95) if energy > 0.22 else Color(0.95, 0.62, 0.3))
+			return
+		draw_rect(Rect2(0, 19, size.x * clampf(energy, 0, 1), 3), Color(UiKit.MOON, 0.9 if energy >= 1.0 else 0.5))
 
 
 class Crosshair extends Control:
-	var hero: Hero
+	var hero: HeroSelena
 	var hit := 0.0
 	var hit_weak := false
 	var _on := 0.0
@@ -454,7 +461,7 @@ class Crosshair extends Control:
 			var d := Vector2.RIGHT.rotated(k * PI / 2.0)
 			draw_line(d * (r + 3), d * (r + 9), c, 1.6, true)
 		if hero.shot_t > 0.0:
-			draw_arc(Vector2.ZERO, r + 13, -PI / 2, -PI / 2 + TAU * (1.0 - hero.shot_t / Hero.SHOT_COOLDOWN), 32, Color(c, 0.5 * a), 2.0, true)
+			draw_arc(Vector2.ZERO, r + 13, -PI / 2, -PI / 2 + TAU * (1.0 - hero.shot_t / HeroSelena.SHOT_COOLDOWN), 32, Color(c, 0.5 * a), 2.0, true)
 		if hit > 0.0:
 			var h := Color(1.0, 0.8, 0.4, hit) if hit_weak else Color(1, 1, 1, hit * 0.8)
 			var o := 10.0 + (1.0 - hit) * (26.0 if hit_weak else 8.0)

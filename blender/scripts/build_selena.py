@@ -729,4 +729,5 @@ def main():
     print("DONE selena")
 
 
-main()
+if __name__ == "__main__":
+    main()

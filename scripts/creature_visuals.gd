@@ -88,9 +88,9 @@ func fade_curse(to: float, seconds: float) -> Tween:
 	return _tween
 
 
-func hit_flash(seconds := 0.18) -> void:
-	material.set_shader_parameter("flash", 0.7)
-	create_tween().tween_method(func(f: float): material.set_shader_parameter("flash", f), 0.7, 0.0, seconds)
+func hit_flash(seconds := 0.18, power := 0.7) -> void:
+	material.set_shader_parameter("flash", power)
+	create_tween().tween_method(func(f: float): material.set_shader_parameter("flash", f), power, 0.0, seconds)
 
 
 func weak_position() -> Vector3:

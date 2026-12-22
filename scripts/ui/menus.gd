@@ -297,6 +297,7 @@ func settings() -> void:
 	_slider(g, "sens", 0.3, 2.5)
 	_switch(g, "invert_y")
 	_switch(g, "assist")
+	_switch(g, "shake")
 	_switch(g, "guide")
 	if Game.touch:
 		_switch(g, "gyro")

@@ -24,8 +24,10 @@ var home := Vector3.ZERO
 var hero: Hero                             ## whom it watches
 var min_z := 25.0                          ## beasts turn back at the bridge
 var burn_t := 0.0
+var open_t := 0.0                          ## parried or knocked down: the weak spot lies open to everybody
 var bites := 0                             ## statistics for the autotest
 
+var _stop_t := 0.0                         ## hit stop: it hangs in the cut for a moment
 var _t := 0.0                              ## time in the state
 var _for := 0.0                            ## planned length of the state
 var _goal := Vector3.ZERO
@@ -128,13 +130,17 @@ func weak_facing() -> Vector3:
 
 
 func weak_visible(from: Vector3) -> bool:
-	if look.weak_glow < 0.35 or look.curse < 0.15:
+	if look.curse < 0.15:
+		return false
+	if open_t > 0.0:
+		return true
+	if look.weak_glow < 0.35:
 		return false
 	return weak_facing().dot((from - look.weak_position()).normalized()) > -0.25
 
 
 func weak_radius() -> float:
-	return maxf(0.085, info.weak_spot.radius)
+	return maxf(0.085, info.weak_spot.radius) + (0.05 if open_t > 0.0 else 0.0)
 
 
 func reach() -> float:
@@ -235,6 +241,71 @@ func shoved(dir: Vector3) -> void:
 		_go(STAGGER, 1.3 if kind != "bear" else 0.8)
 
 
+## A cut of the sword, see HeroLeo._cut(). A weak spot kills like a precise shot; a heavy blow breaks the shell and knocks down.
+func slash(h: Dictionary, from: Vector3) -> String:
+	if state == DEAD or peaceful():
+		return ""
+	look.hit_flash(0.16, 0.5 if h.weak else 0.22)
+	if h.weak:
+		hp = 0.0
+		die(true)
+		_hang(h.stop)
+		return "weak"
+	var sw: Dictionary = Game.loot.sword
+	var shell: bool = kind == "hedgehog" and state in [CURL, ALERT] and not h.heavy
+	hp -= float(h.damage) * float(sw.body.get(kind, 1.0)) * (float(sw.shell) if shell else 1.0)
+	if hp <= 0.0:
+		_vel = h.dir * 3.0
+		die(false)
+		_hang(h.stop)
+		return "body"
+	_voice("hurt")
+	var charging := state == CHARGE
+	_provoke(from)
+	if h.heavy:
+		knocked(h.dir)
+	elif not shell and kind != "bear" and (h.strong or (kind != "boar" and not charging)):
+		_vel = h.dir * (3.2 if h.strong else 1.4)
+		if state != STAGGER or open_t <= 0.0:
+			_clip("hurt", 0.05, 1.0, true)
+			_go(STAGGER, 0.55 if h.strong else 0.42)
+	_hang(h.stop)
+	return "shell" if shell else "body"
+
+
+func _hang(seconds: float) -> void:
+	_stop_t = seconds
+	look.player.speed_scale = 0.03
+
+
+## The heavy blow: it lies for a moment. The bear only reels.
+func knocked(dir: Vector3) -> void:
+	_vel = dir * (4.5 / maxf(0.8, float(info.shoulder_m)))
+	_reel(1.7 if kind != "bear" else 0.9, kind != "bear")
+
+
+## Its bite met the shield at the last moment: it reels and the weak spot is open.
+func parried(from: Vector3) -> void:
+	if state == DEAD or peaceful():
+		return
+	_vel = _flat(global_position - from).normalized() * 3.0
+	_voice("hurt")
+	_reel(2.3 if kind != "bear" else 1.9, false)
+
+
+func _reel(seconds: float, down: bool) -> void:
+	open_t = seconds
+	if kind == "hedgehog":                     # rolled over, like after the shove
+		_clip("attack", 0.1, 1.0, true)
+		look.player.seek(0.5, true)
+		look.player.pause()
+	elif down:
+		_clip("death", 0.06, 1.5, true)
+	else:
+		_clip("hurt", 0.05, 0.45, true)
+	_go(STAGGER, seconds)
+
+
 func die(weak: bool) -> void:
 	state = DEAD
 	remove_from_group("beasts")
@@ -281,6 +352,11 @@ func _r(a: Array) -> float:
 
 
 func _process(dt: float) -> void:
+	if _stop_t > 0.0:
+		_stop_t -= dt
+		if _stop_t > 0.0:
+			return
+		look.player.speed_scale = _pace_after()
 	if state == DEAD:
 		_gravity(dt)
 		return
@@ -298,6 +374,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	_roar_t += dt
 	_voice_t -= dt
+	open_t = maxf(0.0, open_t - dt)
 	if burn_t > 0.0:
 		burn_t -= dt
 		hp -= 0.12 * dt
@@ -315,6 +392,13 @@ func _process(dt: float) -> void:
 	_weak_window(dt)
 	_gravity(dt)
 	rotation.y = _yaw
+
+
+## The speed of the clip that hung in a hit stop.
+func _pace_after() -> float:
+	if state == STAGGER and open_t > 0.0:
+		return 1.5 if look.player.assigned_animation == "death" else 0.45
+	return 1.0
 
 
 func _think(dt: float, near: Hero, d: float) -> void:
@@ -388,7 +472,9 @@ func _think(dt: float, near: Hero, d: float) -> void:
 		STUN, STAGGER:
 			_slide(dt)
 			if _t > _for:
-				if look.player.assigned_animation == "attack":
+				open_t = 0.0
+				if look.player.assigned_animation in ["attack", "death"]:
+					look.player.speed_scale = 1.0
 					look.player.play("idle", 0.3)
 				_after_stagger()
 		REST:
@@ -439,7 +525,7 @@ func _sense(near: Hero, d: float) -> void:
 	if near == null or peaceful() or near.global_position.z < min_z:
 		return
 	var sight := float(info.sight_m) * float(b.notice)
-	if near.input.move.length() < 0.45 and not near.input.sprint:
+	if near.sneaking():
 		sight *= 0.65                       # standing or sneaking
 	var ahead := global_basis.z.dot(_flat(near.global_position - global_position).normalized())
 	if ahead < -0.2:
@@ -576,8 +662,10 @@ func _attacking(dt: float) -> void:
 		if _flat(to).length() < 0.95 + reach() + float(info.clips.attack.get("lunge_m", 0.1)) and front > 0.25 and absf(to.y) < 1.4:
 			_hit_done = true
 			bites += 1
-			hero.hurt(float(info.damage), global_position)
-			Sfx.play_at("bite", global_position, 0.0 if kind in ["wolf", "bear", "boar"] else -6.0)
+			if not hero.hurt(float(info.damage), global_position, self):
+				Sfx.play_at("bite", global_position, 0.0 if kind in ["wolf", "bear", "boar"] else -6.0)
+			if state != ATTACK:                  # parried
+				return
 		elif _t > float(w[1]):
 			_hit_done = true
 	if _t > _for:
@@ -605,8 +693,10 @@ func _charge(dt: float) -> void:
 	if not _hit_done and want.length() < 0.75 + reach() and want.normalized().dot(_dir) > 0.3:
 		_hit_done = true
 		bites += 1
-		hero.hurt(float(info.damage), global_position)
-		Sfx.play_at("bite", global_position)
+		if not hero.hurt(float(info.damage), global_position, self):
+			Sfx.play_at("bite", global_position)
+		if state != CHARGE:
+			return
 	if _t > 0.4 and is_on_wall() and get_wall_normal().dot(_dir) < -0.6:
 		_vel = -_dir * 1.5
 		_clip(b.stun_clip, 0.05, 0.5, true)
