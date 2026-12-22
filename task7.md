@@ -19,8 +19,14 @@ All text and speech in Russian and English. Check Russian stress in speech as in
 2. A remote hero is a hero with a network input source: position, look, action events, interpolation; no camera or HUD of its own.
 3. Level owner simulates beasts and drops; ownership passes on when he leaves the level. Doors, lights, stations, quests, cache, dawn
    and Felix are shared. Nothing may happen twice: give kills, pick-ups and payments an id.
-4. Menu: invite (code, copy link, `?join=` in the browser), enter a code, "open the castle to a helper" and "help somebody" through a
-   lobby room, off by default. Choice of a name. Pair indicator, partner's portrait and health, marker, gestures and pings. No chat.
+4. Joining as the design says: on start, look for a game that is played alone right now and ask "join as Leo?"; no = the own game as
+   Selena; nobody there or no connection = no question and no waiting (at most 2 seconds). Games are announced in lobby rooms;
+   mind MAX_PER_ROOM of the relay (shard the lobby, solo players stay in it only as long as needed). Two people answering "yes" at
+   once: one gets in, the other gets the next game or his own. Private game by code and `?join=`. "Accept helpers" on by default, say
+   goodbye to a partner from the pause menu (he is not offered that game again). Name, pair indicator, partner's portrait and health,
+   marker, gestures and pings. No chat.
+   Saves as in the design: the guest's own save is never overwritten; the shared adventure goes to a separate slot; "go on from here
+   alone" after Selena leaves. Test every way of leaving: menu, closed tab, lost network, both at once.
 5. Partner play: down and revive, thrown potions, moon shot into the raised sword, focus instead of slow motion, armoured beasts,
    the pair scaling. One table `assets/data/coop.json` holds all numbers.
 6. Potions in the cauldron: recipes, icons, drink and throw on all three kinds of controls. They work alone too.
