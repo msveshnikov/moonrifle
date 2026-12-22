@@ -59,13 +59,13 @@
 
 ## Task 5
 - **Not tried on a real GPU, a real phone or in a real browser.** The build server has none of them. The game was played by a bot and rendered with a software renderer in
-  Mobile and Compatibility; the web files were only checked to be served correctly. Frame rate, touch comfort, the direction of the gyroscope and a gamepad need a human.
+  Mobile and Compatibility; the packed web files were played by the bot too, but outside a browser. Frame rate, touch comfort, the direction of the gyroscope and a gamepad need a human.
 - **Nobody has listened to the sound.** Levels were set by measurement. Voice, effects and the synthesized music need an ear.
 - **Music is a stand-in**, see `assets/audio/CREDITS.md` for the file names of the real tracks.
 - The free plans of ElevenLabs and Suno do not allow commercial use.
 - The camera can pass through curtains and plants (they have no collision), most of all beside the bed.
 - Beasts go straight to their goal and step aside when something blocks them, without a navigation mesh. In a dense group of trees they may get stuck for a while.
-- The Windows file is about 370 MB because the textures are at full size. It is not signed, SmartScreen warns.
+- The Windows file is about 360 MB because the textures are at full size. It is not signed, SmartScreen warns.
 - The APK is signed with the debug key: a later build with another key needs a reinstall, which removes the save.
 - Outside draws about 1 million triangles and 430 draw calls at the forest edge. If phones are too slow, start with the trees.
 - No second ring, no boss of the mist: the crimson wall is the end of stage 1.

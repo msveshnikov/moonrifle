@@ -493,15 +493,27 @@ func _show_cache() -> void:
 	if Game.s.cache.is_empty():
 		return
 	cache_node = pop.drop("cache", LevelBuilder.v3(Game.s.cache.pos) + Vector3.UP * 0.3)
-	var beam := MeshInstance3D.new()             # to be found from afar
-	var c := CylinderMesh.new()
-	c.top_radius = 0.05
-	c.bottom_radius = 0.16
-	c.height = 7.0
-	c.radial_segments = 8
-	c.material = ShotFx._mat(Color(1.0, 0.25, 0.2), "", 0.35)
-	beam.mesh = c
-	beam.position.y = 3.4
+	var im := Image.create(32, 64, false, Image.FORMAT_RGBA8)      # a soft beam, to be found from afar
+	for y in 64:
+		for x in 32:
+			var u := (x - 15.5) / 15.5
+			im.set_pixel(x, y, Color(1, 1, 1, exp(-u * u * 7.0) * (1.0 - absf(u)) * pow(y / 63.0, 1.3)))
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.disable_fog = true
+	m.albedo_texture = ImageTexture.create_from_image(im)
+	m.albedo_color = Color(0.9, 0.16, 0.12, 0.4)
+	m.render_priority = 5                                       # over the mist wall behind it
+	var beam := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 7.0)
+	q.material = m
+	beam.mesh = q
+	beam.scale = Vector3.ONE / cache_node.scale.x                # the glow is twice its normal size
+	beam.position.y = 3.2 / cache_node.scale.x
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cache_node.add_child(beam)
 

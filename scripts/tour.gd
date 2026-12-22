@@ -15,6 +15,8 @@ func run() -> void:
 	Game.s.intro = true
 	Game.s.doors = {"INT_door_greenhouse": true, "INT_door_library": true}
 	Game.s.ring1 = Game.flags.has("dawn")
+	if Game.flags.has("cache"):                      # --cache: lost trophies at 0, 0, 40
+		Game.s.cache = {"pos": [0, 0.2, 40], "items": {"fang": 2}}
 	if Game.flags.has("lit"):
 		for l in Game.LEVELS:
 			for g in LevelBuilder.load_layout(l).lights:

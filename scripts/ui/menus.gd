@@ -245,9 +245,9 @@ func settings() -> void:
 		_switch(g, "fullscreen")
 	for k in ["master", "music", "sfx", "voice"]:
 		_slider(g, k, 0.0, 1.0)
-	sc.custom_minimum_size = Vector2(690, minf(g.get_combined_minimum_size().y + 8, root.size.y - 176))
 	v.add_child(UiKit.button(Tx.t("back"), back))
 	_open(c)
+	sc.custom_minimum_size = Vector2(690, minf(g.get_combined_minimum_size().y + 8, root.size.y - 176))      # only now with the fonts of the theme
 
 
 func _apply() -> void:
