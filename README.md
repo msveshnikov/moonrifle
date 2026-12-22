@@ -178,6 +178,9 @@ bash tools/autotest.sh shots                                              # the 
 godot --path . -- --tour="hall;outside:0,0.6,30,0" --lit --nohud           # pictures of chosen places (level:x,y,z,yaw)
 bash tools/build.sh [windows] [android] [web]                             # build/<target>; Android and web get lighter textures
 ```
+Trailer: `tools/promo/promo.gd` films the clips (`godot --fixed-fps 30 --path . --resolution 1920x1080 res://tools/promo/promo.tscn -- --quality=2 --clips=castle,cat,... --out=<folder>`),
+`python tools/promo/make.py <folder> <out.mp4>` cuts them with captions, voice, effects and music (`--sheet` for a quick look).
+
 Flags after `--`: `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
 Music: `assets/audio/music/<theme>_<n>.ogg` (themes `menu`, `castle`, `forest`, `fight`, `dawn`), the takes of a theme play at random. Licences: `assets/audio/CREDITS.md`.
 Tasks: the chain is in `scripts/quests.gd`, its texts are `q_*` in `assets/data/texts.json`, the lines of Felix in `assets/data/felix_lines.json`.
