@@ -26,6 +26,7 @@ func run() -> void:
 	await _beasts()
 	await _puppet()
 	await _death()
+	await _potions()
 	await _system()
 	await _touch()
 	check("no missing sounds", Sfx.missing.is_empty(), ", ".join(Sfx.missing.keys()))
@@ -349,7 +350,7 @@ func _puppet() -> void:
 		var h := Hero.make(who)
 		h.puppet = true
 		world.add_child(h)
-		world._listen(h)
+		world.listen(h)
 		check("a puppet %s has no camera" % who, h.camera == null)
 		h.global_position = hero.global_position + Vector3(2.0, 0, 0)
 		h.armed = true

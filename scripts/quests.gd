@@ -37,7 +37,7 @@ static func _done(id: String) -> bool:
 		"candles": return Game.lit_count("library") >= 4
 		"book": return s.pages.size() >= PAGES
 		"rune": return not s.upgrades.is_empty()
-		"ring": return s.ring1 or int(s.kills) >= 12
+		"ring": return s.ring1 or int(s.kills) >= Game.ring_need()
 		"bear": return s.ring1 or s.zones_killed.has("ZONE_bear_1")
 	return false
 
@@ -62,7 +62,7 @@ static func current() -> String:
 # ------------------------------------------------------------------ the step she is on
 ## {id, title, how, n, of, felix, target}; target = {level, and one of: door, station, light, beast, cache} or {}.
 static func step() -> Dictionary:
-	if not Game.s.cache.is_empty():
+	if not Game.s.cache.get("items", {}).is_empty():       # in a pair it may hold only what the other one has lost
 		return _make("cache", "hint_cache", {"level": "outside", "cache": true})
 	var id := current()
 	var moon := Game.count("essence_moon")
@@ -91,11 +91,11 @@ static func step() -> Dictionary:
 		"rune":
 			return _rune()
 		"ring":
-			return _make(id, "q_ring", _prey(GAME), int(Game.s.kills), 12)
+			return _make(id, "q_ring_pair" if Game.paired else "q_ring", _prey(GAME), int(Game.s.kills), Game.ring_need())
 		"bear":
 			return _make(id, "hint_bear", _prey(["bear"]))
 	if not Game.s.ring1:                               # 12 beasts and the bear, only the sunrise is missing
-		return _make("ring", "q_ring", _prey(GAME), int(Game.s.kills), 12)
+		return _make("ring", "q_ring", _prey(GAME), int(Game.s.kills), Game.ring_need())
 	return _make("free", "hint_dawn", {})
 
 

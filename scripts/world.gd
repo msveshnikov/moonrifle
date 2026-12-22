@@ -23,7 +23,9 @@ var playing := false
 var busy := false                          ## a door, a death: no pause and no interaction
 var use := {}                              ## what E does now: {kind, name, text, ...}
 var preset := ""
+var coop: Coop                             ## the second player, see coop.gd
 
+var _arrive: Variant = null                ## a guest appears near this point, not at a door
 var _interactables := []
 var _t := 0.0
 var _respawn_t := 0.0
@@ -50,6 +52,10 @@ func _ready() -> void:
 	menus = Menus.new()
 	menus.world = self
 	add_child(menus)
+	coop = Coop.new(self)
+	add_child(coop)
+	ui.pair.coop = coop
+	ui.pair.touch = touch
 	Game.settings_changed.connect(_quality)
 	if Game.flags.has("autotest"):
 		var t: Node = load("res://scripts/autotest%s.gd" % ("_leo" if Game.hero_id == "leo" else "")).new()
@@ -61,6 +67,10 @@ func _ready() -> void:
 		add_child(t)
 	elif Game.flags.has("tour"):
 		var t: Node = load("res://scripts/tour.gd").new()
+		t.world = self
+		add_child(t)
+	elif Game.flags.has("coop"):
+		var t: Node = load("res://scripts/coop_test.gd").new()
 		t.world = self
 		add_child(t)
 	else:
@@ -80,7 +90,7 @@ func _notification(what: int) -> void:
 			else:
 				get_tree().quit()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
-			if playing and not Game.flags.has("autotest") and not Game.flags.has("tour"):
+			if playing and not Game.flags.has("autotest") and not Game.flags.has("tour") and not Game.flags.has("coop"):
 				quit_save()
 				if not busy and not menus.is_open():
 					pause()
@@ -101,15 +111,19 @@ func show_title() -> void:
 		hero.queue_free()
 		hero = null
 	ui.visible = false
+	Game.slot = ""
+	Game.hero_id = "leo" if Game.flags.get("hero", "") == "leo" else "selena"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sfx.ambience("")
 	Sfx.set_theme("menu")
+	coop.at_title()
 	menus.title()
 
 
 func new_game() -> void:
 	Game.s = Game.fresh()
 	await start("bedroom", "MARK_respawn")
+	coop.files.unpack_gifts()
 
 
 func continue_game() -> void:
@@ -118,6 +132,17 @@ func continue_game() -> void:
 		return
 	Game.bank_trip()
 	await start("hall" if Game.s.intro else "bedroom", "MARK_spawn")
+	coop.files.unpack_gifts()
+
+
+## An adventure that was begun with somebody else goes on alone.
+func play_adventure(path: String) -> void:
+	if not Game.load_save(path):
+		return
+	CoopFiles.make_own(path)
+	Game.bank_trip()
+	Game.save()
+	await start("hall", "MARK_spawn")
 
 
 func start(id: String, spawn: String) -> void:
@@ -128,6 +153,7 @@ func start(id: String, spawn: String) -> void:
 	_make_hero()
 	ui.visible = true
 	playing = true
+	coop.started()
 	await go(id, spawn)
 	if not Game.s.intro:
 		Game.s.intro = true
@@ -135,21 +161,42 @@ func start(id: String, spawn: String) -> void:
 			felix.speak(Tx.felix().intro[0])
 
 
+## This player comes as Leo into the world of another one, beside her.
+func start_guest(id: String, at: Vector3, first: Callable) -> void:
+	coop.own_game()
+	menus.close_all()
+	step = {}
+	_quest_say = ""
+	Quests.update()
+	_make_hero()
+	ui.visible = true
+	playing = true
+	coop.started()
+	first.call()
+	_arrive = at
+	await go(id, "MARK_spawn", "join")
+	pair_begins()
+
+
 func _make_hero() -> void:
 	if hero:
+		hero.remove_from_group("heroes")
 		hero.queue_free()
 	hero = Hero.make(Game.hero_id)
 	hero.input = HeroInputLocal.new()
 	hero.add_child(hero.input)
 	add_child(hero)
 	hero.camera.make_current()
-	_listen(hero)
+	listen(hero)
+	hero.acted.connect(coop.acted)
+	if hero is HeroSelena:
+		hero.lit_sword.connect(func(_leo): coop.charge_sword())
 	hero.died.connect(_on_died)
 	hero.hurt_by.connect(func(a: float): ui.hurt(a))
 
 
 ## What any hero does to the world, the puppet of another player too.
-func _listen(h: Hero) -> void:
+func listen(h: Hero) -> void:
 	h.struck.connect(_on_struck.bind(h))
 	if h is HeroSelena:
 		h.fired.connect(_on_fired.bind(h))
@@ -164,6 +211,7 @@ func go(id: String, spawn: String, why := "enter") -> void:
 	Engine.time_scale = 1.0
 	var from := level_id
 	var came_back := id != "outside" and from == "outside"
+	coop.leaving()
 	_clear_level()
 	await _load_assets(id)
 	_build(id, why)
@@ -174,6 +222,7 @@ func go(id: String, spawn: String, why := "enter") -> void:
 		m = level.find_child("MARK_spawn", true, false) as Node3D
 	var data: Dictionary = m.get_meta("data")
 	hero.teleport(LevelBuilder.v3(data.pos) + Vector3.UP * 0.05, data.yaw)
+	coop.flasks.level_built()
 	if spawn == "MARK_respawn":                    # seen from the room: she by the window, the cat on the bed
 		hero.cam_yaw = deg_to_rad(240.0) + PI
 	Game.s.level = id
@@ -187,10 +236,18 @@ func go(id: String, spawn: String, why := "enter") -> void:
 		Game.save()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if _arrive != null:                            # beside the partner, looking the way they look at each other
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var p := coop.place_near(_arrive)
+		var d: Vector3 = _arrive - p
+		hero.teleport(p + Vector3.UP * 0.05, rad_to_deg(atan2(d.x, d.z)) if d.length() > 0.3 else 0.0)
+		_arrive = null
 	level_ready.emit(id)
 	ui.loading(false)
-	hero.frozen = why != "enter"
+	hero.frozen = why not in ["enter", "join"]
 	busy = false
+	coop.arrived()
 	ui.banner(Tx.t(id), 2.2)
 	_greet(came_back and why == "enter", from)
 	Game.s.visited[id] = true
@@ -268,11 +325,14 @@ func _build(id: String, why: String) -> void:
 			if s:
 				s.queue_free()
 	_collect_interactables()
-	felix = Felix.make(pop, id, why)
+	coop.decide(id)
+	felix = Felix.make(pop, id, "enter" if why == "join" else why, coop.felix_post(id))
 	if felix:
 		felix.says.connect(ui.felix_says)
+		felix.spoke.connect(coop.felix_said)
 	if id == "outside":
-		_spawn_beasts()
+		if coop.owner_here:
+			spawn_beasts()
 		_show_cache()
 		if Game.s.ring1:
 			_shed()
@@ -313,7 +373,7 @@ func _quality() -> void:
 
 
 func _greet(came_back: bool, from: String) -> void:
-	if not felix or not Game.s.intro:
+	if not felix or not Game.s.intro or not coop.felix_lives():
 		return
 	if level_id == "outside":
 		felix.say("gate_dawn" if Game.s.ring1 else "gate_leave")
@@ -330,38 +390,50 @@ func _greet(came_back: bool, from: String) -> void:
 
 
 # ------------------------------------------------------------------ beasts
-func _spawn_beasts() -> void:
-	var dawn: bool = Game.s.ring1
+## [zone, index] of every beast that belongs here now: more of them for two heroes.
+func _places() -> Array:
+	var list := []
 	for z in pop.data.zones:
 		for i in int(z.count):
-			var id := "%s_%d" % [z.name, i + 1]
-			if not dawn and Game.s.dead.has(id):
-				if z.respawn.on_return or float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0:
-					Game.s.dead.erase(id)
-				else:
-					continue
-			_spawn(z, i)
+			list.append([z, i])
+	if Game.paired and not Game.s.ring1:
+		list += coop.extra(pop.data.zones)
+	return list
 
 
-func _spawn(z: Dictionary, i: int) -> Beast:
+func spawn_beasts() -> void:
+	var dawn: bool = Game.s.ring1
+	for q in _places():
+		var z: Dictionary = q[0]
+		var id := "%s_%d" % [z.name, q[1] + 1]
+		if not dawn and Game.s.dead.has(id):
+			if z.respawn.on_return or float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0:
+				Game.s.dead.erase(id)
+			else:
+				continue
+		spawn(z, q[1])
+
+
+func spawn(z: Dictionary, i: int) -> Beast:
 	var b := Beast.make(pop, z, i)
 	b.min_z = float(layout.play.z[0]) if layout.play is Dictionary else 25.0
 	b.killed.connect(_on_killed)
 	beasts.append(b)
+	coop.spawned(b)
 	return b
 
 
 ## Zones refill with time, never near a hero.
 func _respawn() -> void:
-	if Game.s.ring1:
+	if Game.s.ring1 or not coop.owner_here:
 		return
-	for z in pop.data.zones:
-		for i in int(z.count):
-			var id := "%s_%d" % [z.name, i + 1]
-			if Game.s.dead.has(id) and float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0 \
-					and hero.global_position.distance_to(LevelBuilder.v3(z.members[i].pos)) > float(z.respawn.min_hero_distance):
-				Game.s.dead.erase(id)
-				_spawn(z, i)
+	for q in _places():
+		var z: Dictionary = q[0]
+		var id := "%s_%d" % [z.name, q[1] + 1]
+		if Game.s.dead.has(id) and float(Game.s.time) - float(Game.s.dead[id]) > float(z.respawn.minutes) * 60.0 \
+				and coop.far_from_heroes(LevelBuilder.v3(z.members[q[1]].pos), float(z.respawn.min_hero_distance)):
+			Game.s.dead.erase(id)
+			spawn(z, q[1])
 
 
 func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary, by: Hero) -> void:
@@ -394,29 +466,52 @@ func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary, by: He
 
 ## The blade of Leo met a beast. {act, weak, at, dir, stop, heavy, strong, damage}
 func _on_struck(b: Beast, hit: Dictionary, by: Hero) -> void:
+	hit["toss"] = coop.tosses(hit.act, b)
 	var how := b.slash(hit, by.global_position)
 	if how == "":
 		return
-	Sfx.play_at({"weak": "hit_weak", "shell": "block"}.get(how, "sword_heavy" if hit.strong else "sword_body"), hit.at, 0.0)
-	if how == "weak":
-		Sfx.play_at("sword_heavy", hit.at, -4.0)
-	ShotFx.cut(level, hit.at, hit.dir, hit.weak, hit.strong)
+	show_cut(hit.at, hit.dir, hit.weak, hit.strong, how)
+	coop.struck(hit, how)
 	for o: Beast in get_tree().get_nodes_in_group("beasts"):
 		if o != b:
 			o.hear(hit.at, 6.0)
 
 
+func show_cut(at: Vector3, dir: Vector3, weak: bool, strong: bool, how: String) -> void:
+	Sfx.play_at({"weak": "hit_weak", "shell": "block"}.get(how, "sword_heavy" if strong else "sword_body"), at, 0.0)
+	if how == "weak":
+		Sfx.play_at("sword_heavy", at, -4.0)
+	ShotFx.cut(level, at, dir, weak, strong)
+
+
 func _on_killed(b: Beast, weak: bool) -> void:
 	beasts.erase(b)
+	var life := int(Game.s.life.get(b.id, 0))
+	if not b.remote:
+		coop.killed(b, weak, life)
 	pop.trigger("beast_killed", b.look.weak_position())
 	Sfx.play_at("curse_lift", b.global_position, -2.0)
 	ui.toast(Tx.t("weak_kill" if weak else "kill"), UiKit.GOLD if weak else UiKit.TEXT)
-	Game.killed(b.zone, b.id)
+	Game.killed(b.zone, b.id, life)
 	for d in Game.loot.drops[b.kind]:
 		if randf() < float(d.chance) + float(d.get("curse", 0.0)) * float(b.zone.curse):
 			_drop(d.item, randi_range(int(d.count[0]), int(d.count[1])), b.global_position)
-	if Game.ring_ready(pop.data.ring):
+	check_ring()
+
+
+## Also after a kill on the other side, or when a partner has left and fewer kills are enough.
+func check_ring() -> void:
+	if not Game.s.ring1 and Game.ring_ready(pop.data.ring if level_id == "outside" and pop else Population.load_data("outside").ring):
 		_dawn()
+
+
+## The partner's side has seen the sun rise.
+func dawn_breaks() -> void:
+	if level_id == "outside" and level and not busy:
+		_dawn()
+	else:
+		Game.s.ring1 = true
+		Game.s.dead = {}
 
 
 func _drop(item: String, n: int, at: Vector3) -> void:
@@ -479,7 +574,18 @@ func _dawn() -> void:
 
 
 # ------------------------------------------------------------------ death
-func _on_died(h: Hero) -> void:
+func _on_died(_h: Hero) -> void:
+	use = {}
+	Engine.time_scale = 1.0
+	if coop.can_fall():                        # the partner has some seconds to help
+		ui.death()
+		coop.fall()
+	else:
+		really_dead()
+
+
+func really_dead() -> void:
+	var h := hero
 	busy = true
 	use = {}
 	Game.s.deaths = int(Game.s.deaths) + 1
@@ -495,7 +601,11 @@ func _on_died(h: Hero) -> void:
 		var play: Dictionary = layout.play
 		if p.z < float(play.z[0]) or not h.is_on_floor() or absf(p.x) > absf(float(play.x[0])) - 1.0:
 			p = (level.find_child(Game.loot.death.fallback, true, false) as Node3D).global_position
-		Game.s.cache = {"pos": [p.x, p.y, p.z], "items": lost}
+		var other: Dictionary = Game.s.cache.get("other", {})
+		Game.s.cache = {"pos": [p.x, p.y, p.z], "items": lost, "id": randi() % 1000000000}
+		if not other.is_empty():               # what the partner has lost moves along
+			Game.s.cache["other"] = other
+		coop.cache_moved()
 	Game.s.trip = {}
 	await get_tree().create_timer(3.4, false).timeout
 	if h != hero or not playing:
@@ -522,6 +632,14 @@ func _wake(lost: bool) -> void:
 	if lost:
 		ui.toast(Tx.t("cache_lost"), UiKit.BAD)
 	Game.save()
+
+
+func show_cache_again() -> void:
+	if cache_node:
+		cache_node.queue_free()
+		cache_node = null
+	if level_id == "outside" and level and pop:
+		_show_cache()
 
 
 func _show_cache() -> void:
@@ -553,11 +671,15 @@ func _show_cache() -> void:
 	cache_node.add_child(beam)
 
 
-func take_cache() -> void:
-	for k in Game.s.cache.items:
-		Game.give(k, int(Game.s.cache.items[k]), true)
-		ui.item_toast(k, int(Game.s.cache.items[k]))
+## In a pair everybody gets his own back, whoever has found it (`by_mate`).
+func take_cache(by_mate := false) -> void:
+	var c: Dictionary = Game.s.cache
+	for k in c.items:
+		Game.give(k, int(c.items[k]), true)
+		ui.item_toast(k, int(c.items[k]))
 	Game.s.cache = {}
+	if not by_mate:
+		coop.cache_taken(int(c.get("id", 0)))
 	if cache_node:
 		cache_node.queue_free()
 		cache_node = null
@@ -597,6 +719,10 @@ func _find_use() -> Dictionary:
 				best = {"kind": "felix", "data": {"name": "felix"}}
 	if cache_node and p.distance_to(LevelBuilder.v3(Game.s.cache.pos)) < 2.0:
 		best = {"kind": "cache", "data": {"name": "cache"}}
+	if Game.paired:
+		var r := coop.use_here()
+		if not r.is_empty():
+			return r
 	if best.is_empty():
 		return {}
 	best = best.duplicate()
@@ -655,6 +781,8 @@ func interact() -> void:
 			felix.talk()
 		"cache":
 			take_cache()
+		"raise":
+			coop.raise()
 		"station":
 			if not i.ok:
 				Sfx.play("error", -6.0)
@@ -669,6 +797,10 @@ func _use_door(d: Dictionary) -> void:
 		ui.toast(Tx.t("sealed_long"), UiKit.DIM)
 		return
 	if d.locked and not Game.door_open(d.name):
+		if coop.asks() and Game.can_pay(d.cost):     # Selena's side sells: nobody pays twice for one door
+			if coop.order("door", d.name, d.cost):
+				hero.gesture("cast")
+			return
 		if not Game.pay(d.cost):
 			Sfx.play("error", -6.0)
 			if felix and not felix.talking():
@@ -698,15 +830,8 @@ func unseal(d: Dictionary) -> void:
 	busy = true
 	Game.s.doors[d.name] = true
 	Game.changed.emit()
-	Sfx.play_at("unseal", LevelBuilder.v3(d.pos), 2.0)
-	var s := level.find_child(d.seal, true, false) as Node3D
 	hero.gesture("cast")
-	Effects.burst(level, "anvil_runes", LevelBuilder.v3(d.pos) + Vector3.UP * 1.8, {"amount": 2.0})
-	if s:
-		var tw := s.create_tween().set_parallel(true)
-		tw.tween_property(s, "scale", Vector3.ONE * 0.02, 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
-		tw.tween_property(s, "position:y", s.position.y + 1.7, 1.3)
-		tw.chain().tween_callback(s.queue_free)
+	_seal_breaks(d)
 	await get_tree().create_timer(1.4, false).timeout
 	if felix:
 		felix.say("open_" + d.target)
@@ -714,12 +839,44 @@ func unseal(d: Dictionary) -> void:
 	busy = false
 
 
+## A door that the partner has opened, or paid for.
+func door_opened(n: String) -> void:
+	Game.changed.emit()
+	ui.toast(Tx.t("door_opened"), UiKit.GOLD)
+	for d in layout.get("doors", []):
+		if d.name == n and level and not busy:
+			_seal_breaks(d)
+
+
+func _seal_breaks(d: Dictionary) -> void:
+	Sfx.play_at("unseal", LevelBuilder.v3(d.pos), 2.0)
+	var s := level.find_child(d.seal, true, false) as Node3D
+	Effects.burst(level, "anvil_runes", LevelBuilder.v3(d.pos) + Vector3.UP * 1.8, {"amount": 2.0})
+	if s:
+		var tw := s.create_tween().set_parallel(true)
+		tw.tween_property(s, "scale", Vector3.ONE * 0.02, 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(s, "position:y", s.position.y + 1.7, 1.3)
+		tw.chain().tween_callback(s.queue_free)
+
+
 func light(group: String) -> void:
 	if Game.is_lit(level_id, group):
 		return
 	Game.set_lit(level_id, group)
-	Sfx.play_at("ignite", (level.find_child(group, true, false) as Node3D).global_position, 0.0)
 	hero.gesture("cast")
+	_lamp_burns(group)
+	Game.save()
+
+
+## A lamp that the partner has lit.
+func lamp_lit(id: String, group: String) -> void:
+	Game.set_lit(id, group)
+	if id == level_id and level and not busy and level.find_child(group, true, false):
+		_lamp_burns(group)
+
+
+func _lamp_burns(group: String) -> void:
+	Sfx.play_at("ignite", (level.find_child(group, true, false) as Node3D).global_position, 0.0)
 	pop.trigger("light:" + group)
 	var n := Game.lit_count(level_id)
 	var all: int = layout.lights.size()
@@ -731,11 +888,10 @@ func light(group: String) -> void:
 		Effects.light_sweep(level, groups, "lit_room", hero.global_position)
 		Sfx.play("room_lit", -2.0)
 		ui.big_title(Tx.t(level_id), Tx.t("room_lit"))
-		if felix:
+		if felix and coop.felix_lives():
 			felix.say("room_lit")
 	else:
 		ui.toast(Tx.t("rooms_lit", [n, all]), UiKit.GOLD)
-	Game.save()
 
 
 func _use_station(d: Dictionary) -> void:
@@ -762,7 +918,13 @@ func harvest(d: Dictionary) -> void:
 	Game.give(h.item, int(h.count))
 	ui.item_toast(h.item, int(h.count))
 	if first:
-		ui.toast(Tx.t("new_ammo", [Game.item_name("ammo_" + d.ammo)]), UiKit.GOLD)
+		station_found(d.name)
+
+
+func station_found(n: String) -> void:
+	for a in Game.AMMO:
+		if Game.loot.ammo[a].get("unlocked_by", "") == n:
+			ui.toast(Tx.t("new_ammo", [Game.item_name(a)]), UiKit.GOLD)
 
 
 ## Called by the crafting panels: the animation and the effect, the panel stays open.
@@ -774,7 +936,11 @@ func crafted(station: String, d: Dictionary, r: Dictionary, first: bool) -> void
 
 func spend_upgrade(u: Dictionary) -> bool:
 	var lv := int(Game.s.upgrades.get(u.id, 0))
-	if lv >= u.levels.size() or not Game.pay(u.levels[lv].cost):
+	if lv >= u.levels.size():
+		return false
+	if coop.asks():
+		return coop.order("rune", u.id, u.levels[lv].cost, lv)
+	if not Game.pay(u.levels[lv].cost):
 		return false
 	Game.s.upgrades[u.id] = lv + 1
 	Game.changed.emit()
@@ -790,7 +956,61 @@ func pause() -> void:
 
 func to_menu() -> void:
 	Game.save()
+	if Game.paired:
+		Net.bye()
 	show_title()
+
+
+# ------------------------------------------------------------------ the pair
+func pair_begins() -> void:
+	menus.close_all()                             # the friend has come while his code was on the screen
+	coop.tougher(true)
+	refresh_mode()
+	ui.big_title(Tx.t("pair_title"), Tx.t("pair_text_leo" if Net.guest else "pair_text", [coop.mate_name()]))
+	Sfx.play("pair", 0.0)
+	ui.pair.begins()
+	if felix and coop.felix_lives():
+		felix.say("pair")
+
+
+## `why`: bye | timeout. Selena goes on; a guest chooses.
+func pair_ends(why: String, who: String, was_guest: bool) -> void:
+	Sfx.play("pair_over", -2.0)
+	refresh_mode()
+	if was_guest:
+		while busy and playing:                    # in a door, or falling asleep
+			await get_tree().process_frame
+		if not playing or Game.paired:
+			return
+		menus.left_alone(who, why)
+		return
+	ui.banner(Tx.t("mate_left" if why == "bye" else "mate_gone", [who]), 3.5)
+	if felix:
+		felix.say("pair_left")
+
+
+## "Go on from here alone": the same place, but as Selena, in a file of its own.
+func go_on_alone() -> void:
+	menus.close_all()
+	var p := hero.global_position
+	var yaw := rad_to_deg(hero.model.rotation.y)
+	CoopFiles.make_own(Game.slot)
+	step = {}
+	_make_hero()
+	hero.armed = level_id == "outside"
+	hero.in_moonlight = level_id == "outside"
+	hero.teleport(p, yaw)
+	coop.started()
+	show_cache_again()
+	Game.changed.emit()
+	Game.save()
+	busy = false
+
+
+func own_game_again() -> void:
+	Game.slot = ""
+	Game.hero_id = "selena"
+	continue_game()
 
 
 ## The pointer, the time and the input follow what is on the screen.
@@ -798,7 +1018,7 @@ func refresh_mode() -> void:
 	var open := menus.is_open()
 	if hero and hero.input:
 		hero.input.enabled = playing and not open
-	get_tree().paused = open and menus.pauses()
+	get_tree().paused = open and menus.pauses() and not Game.paired      # a menu of one never stops the world of two
 	if playing and not open and not Game.touch and not Game.flags.has("autotest") and not Game.flags.has("tour"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
@@ -833,9 +1053,20 @@ func _process(dt: float) -> void:
 		use = _find_use()
 		if hero.input.take("interact"):
 			interact()
+		if hero.input.take("drink"):
+			coop.flasks.drink()
+		if hero.input.take("throw"):
+			coop.flasks.throw()
+		for q in [["potion_next", 1], ["potion_prev", -1]]:
+			if hero.input.take(q[0]):
+				Game.next_potion(q[1])
+				Sfx.play("toggle", -8.0)
+		if hero.input.take("mark") and Game.paired:
+			ui.pair.toggle()
 	elif not busy:
 		use = {}
-		hero.input.take("interact")
+		if not hero.down:                      # the fallen one gives up with it
+			hero.input.take("interact")
 	else:
 		use = {}
 	if level_id == "outside" and hero.alive and not busy:
@@ -845,6 +1076,8 @@ func _process(dt: float) -> void:
 		if _respawn_t > 3.0:
 			_respawn_t = 0.0
 			_respawn()
+	if felix:
+		felix.led = not coop.felix_lives()
 	_slow_motion(rdt)
 	_music()
 	_quests(dt)
@@ -857,6 +1090,9 @@ func _process(dt: float) -> void:
 
 
 func _slow_motion(rdt: float) -> void:
+	if Game.paired:                              # nobody slows the time of another player; see Beast.focused
+		Engine.time_scale = 1.0
+		return
 	if menus.is_open():
 		Engine.time_scale = 1.0
 		return
@@ -888,7 +1124,7 @@ var _idle_t := 0.0
 
 ## Standing around in the castle for long: Felix offers a hint.
 func _bored(dt: float) -> void:
-	if level_id == "outside" or busy or menus.is_open() or hero.input.move.length() > 0.1:
+	if level_id == "outside" or busy or menus.is_open() or not coop.felix_lives() or hero.input.move.length() > 0.1:
 		_idle_t = 0.0
 		return
 	_idle_t += dt
@@ -911,18 +1147,17 @@ func _quests(dt: float) -> void:
 		return
 	_quest_t = 0.25
 	for id in Quests.update():
-		ui.quest_done(Tx.t("q_" + id))
-		Sfx.play("quest", -4.0)
-		if id == "book":                      # so that the rune bench has something to start with
-			Game.give("crystal", 1)
-			ui.item_toast("crystal", 1)
-			ui.toast(Tx.t("book_crystal"), UiKit.GOLD)
+		quest_over(id)
+	if level_id == "outside" and not busy:
+		check_ring()
 	var next := Quests.step()
 	if next.id != step.get("id", "") or next.felix != step.get("felix", ""):
 		_quest_say = next.felix
 	if next != step:
 		step = next
 		ui.quest(step)
+	if not coop.felix_lives():                   # the other side lets him speak about it
+		_quest_say = ""
 	if _quest_say == "" or not felix or busy or menus.is_open():
 		return
 	if felix.talking() or felix.global_position.distance_to(hero.global_position) > 16.0:
@@ -932,6 +1167,16 @@ func _quests(dt: float) -> void:
 	if _quest_pause <= 0.0:
 		felix.say(_quest_say)
 		_quest_say = ""
+
+
+## Done here or on the partner's side: both hear of it, both get the present.
+func quest_over(id: String) -> void:
+	ui.quest_done(Tx.t("q_" + id))
+	Sfx.play("quest", -4.0)
+	if id == "book":                          # so that the rune bench has something to start with
+		Game.give("crystal", 1)
+		ui.item_toast("crystal", 1)
+		ui.toast(Tx.t("book_crystal"), UiKit.GOLD)
 
 
 ## After the dawn nobody fights, so the beasts leave a trophy at their places: no task can get stuck for want of one.

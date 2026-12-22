@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## The numbers come from creatures.json, behaviours.json and the zone in outside_population.json.
 
 signal killed(beast: Beast, weak: bool)
+signal asked(beast: Beast, what: Dictionary)      ## remote: a blow of the hero of this screen, for the owner of the level to count
 
 enum { WANDER, ALERT, FLEE, CIRCLE, LUNGE, ATTACK, RETREAT, WINDUP, CHARGE, STUN, CHASE, ROAR, REST, RETURN, CURL, STAGGER, DEAD }
 
@@ -26,6 +27,15 @@ var min_z := 25.0                          ## beasts turn back at the bridge
 var burn_t := 0.0
 var open_t := 0.0                          ## parried or knocked down: the weak spot lies open to everybody
 var bites := 0                             ## statistics for the autotest
+# two players, see coop.gd
+var nid := 0                               ## number in the messages: zone * 100 + index
+var remote := false                        ## the partner owns the level and thinks for it: this body only follows
+var track := NetTrack.new()
+var paired := false                        ## tougher: more health, packs share their prey, attack in twos
+var hp_max := 1.0
+var armor := false: set = set_armor        ## a crust over the weak spot
+var focused := false                       ## a rifle is aimed at it: with two players only this beast is slow, not the world
+var pace := 1.0
 
 var _stop_t := 0.0                         ## hit stop: it hangs in the cut for a moment
 var _t := 0.0                              ## time in the state
@@ -50,6 +60,11 @@ var _dir := Vector3.FORWARD
 var _normals := []                         ## [skeleton, bone, normal of the weak spot in bone space]
 var _rng := RandomNumberGenerator.new()
 var _fire_fx: Node3D
+var _rate := 1.0                           ## speed of the clip before `pace`
+var _clip_n := 0                           ## counts the starts of clips, so that the partner restarts them too
+var _shown_n := -1
+var _rolled := false
+var _crust: Node3D
 
 
 static func make(pop: Population, z: Dictionary, i: int) -> Beast:
@@ -57,6 +72,7 @@ static func make(pop: Population, z: Dictionary, i: int) -> Beast:
 	x.zone = z
 	x.kind = z.who
 	x.id = "%s_%d" % [z.name, i + 1]
+	x.nid = pop.data.zones.find_custom(func(q): return q.name == z.name) * 100 + i
 	x.name = "Beast_" + x.id
 	x.info = CreatureVisuals.data(z.who)
 	x.model = pop.spawn_beast(z, i)
@@ -130,7 +146,7 @@ func weak_facing() -> Vector3:
 
 
 func weak_visible(from: Vector3) -> bool:
-	if look.curse < 0.15:
+	if look.curse < 0.15 or armor:
 		return false
 	if open_t > 0.0:
 		return true
@@ -163,6 +179,7 @@ func set_mood(dawn: bool) -> void:
 	b_name = zone.dawn.behaviour if dawn else zone.behaviour
 	b = Population.behaviour(b_name)
 	if dawn:
+		armor = false
 		look.weak_glow = 0.0
 		hero = null
 		if state != DEAD:
@@ -177,25 +194,69 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3) -> void:
 	if state == DEAD:
 		return
 	look.hit_flash()
-	hp -= float(ammo.damage_weak if weak else ammo.damage_body)
+	if remote:
+		asked.emit(self, {"k": "shot", "weak": weak, "ammo": Game.loot.ammo.find_key(ammo)})
+		return
+	var crust := armor
+	if crust:
+		weak = false
+		if ammo.has("burn") or ammo.has("area"):
+			break_armor()
+	hp -= float(ammo.damage_weak if weak else ammo.damage_body) * (_crust_factor() if crust else 1.0)
 	if weak or hp <= 0.0:
 		die(weak)
 		return
 	if ammo.has("burn"):
 		ignite(float(ammo.burn.seconds))
 	_voice("hurt")
-	_provoke(from)
+	if state != STAGGER:                       # a crust that has just burst makes it reel
+		_provoke(from)
 
 
+## Everything near a burst charge.
 func damage(amount: float, from: Vector3) -> void:
 	if state == DEAD or peaceful():
 		return
-	hp -= amount
 	look.hit_flash()
+	if remote:
+		asked.emit(self, {"k": "blast"})
+		return
+	if armor:
+		break_armor()
+		amount *= _crust_factor()
+	hp -= amount
 	if hp <= 0.0:
 		die(false)
-	else:
+	elif state != STAGGER:
 		_provoke(from)
+
+
+func _crust_factor() -> float:
+	return float(Net.coop_data().armor.body)
+
+
+func set_armor(v: bool) -> void:
+	if v == armor:
+		return
+	armor = v
+	if v and look and look.socket:
+		_crust = Crust.make(float(info.weak_spot.radius))
+		look.socket.add_child(_crust)
+	elif _crust:
+		if is_inside_tree() and not peaceful() and state != DEAD:
+			Crust.shatter(get_parent(), _crust.global_position, float(info.weak_spot.radius))
+			Sfx.play_at("crust", _crust.global_position, 1.0)
+		_crust.queue_free()
+		_crust = null
+	look.star.scale = Vector3.ONE * (0.01 if v else 1.0)
+
+
+## The crust bursts: it reels and the weak spot lies open.
+func break_armor() -> void:
+	if not armor:
+		return
+	armor = false
+	_reel(float(Net.coop_data().armor.open), false)
 
 
 func ignite(seconds: float) -> void:
@@ -222,19 +283,22 @@ func _provoke(from: Vector3) -> void:
 
 
 func hear(at: Vector3, radius: float) -> void:
+	if remote:
+		return
 	if state in [WANDER, RETURN] and not peaceful() and not _asleep and global_position.distance_to(at) < radius:
 		_provoke(at)
 
 
 func shoved(dir: Vector3) -> void:
+	if remote:
+		asked.emit(self, {"k": "shove", "yaw": roundi(rad_to_deg(atan2(dir.x, dir.z)))})
+		return
 	var heavy: float = clampf(float(info.shoulder_m) / 0.9, 0.35, 2.0)
 	_vel = dir * (9.0 / maxf(0.7, heavy))
 	_vy = 2.2 / maxf(0.8, heavy)
 	_voice("hurt")
 	if kind == "hedgehog":                 # it rolls over: the belly is open
-		_clip("attack", 0.1, 1.0, true)
-		look.player.seek(0.5, true)
-		look.player.pause()
+		_roll_over()
 		_go(STAGGER, 2.2)
 	else:
 		_clip("hurt", 0.05, 0.6, true)
@@ -246,6 +310,24 @@ func slash(h: Dictionary, from: Vector3) -> String:
 	if state == DEAD or peaceful():
 		return ""
 	look.hit_flash(0.16, 0.5 if h.weak else 0.22)
+	if remote:
+		_hang(h.stop)
+		asked.emit(self, {"k": "cut", "act": h.act, "weak": h.weak, "glow": h.get("glow", false), "yaw": roundi(rad_to_deg(atan2(h.dir.x, h.dir.z)))})
+		return "weak" if h.weak else ("shell" if armor or (kind == "hedgehog" and state in [CURL, ALERT] and not h.heavy) else "body")
+	if armor:
+		hp -= float(h.damage) * float(Game.loot.sword.body.get(kind, 1.0)) * _crust_factor()
+		_vel = h.dir * 2.0
+		if hp <= 0.0:
+			die(false)
+			_hang(h.stop)
+			return "body"
+		_voice("hurt")
+		if h.heavy or h.get("glow", false):
+			break_armor()
+		else:
+			_provoke(from)
+		_hang(h.stop)
+		return "shell"
 	if h.weak:
 		hp = 0.0
 		die(true)
@@ -264,6 +346,9 @@ func slash(h: Dictionary, from: Vector3) -> String:
 	_provoke(from)
 	if h.heavy:
 		knocked(h.dir)
+		if h.get("toss", false):                  # up it goes, into the sights of the other one
+			_vy = float(Net.coop_data().toss.up)
+			open_t = maxf(open_t, float(Net.coop_data().toss.open))
 	elif not shell and kind != "bear" and (h.strong or (kind != "boar" and not charging)):
 		_vel = h.dir * (3.2 if h.strong else 1.4)
 		if state != STAGGER or open_t <= 0.0:
@@ -288,6 +373,9 @@ func knocked(dir: Vector3) -> void:
 func parried(from: Vector3) -> void:
 	if state == DEAD or peaceful():
 		return
+	if remote:
+		asked.emit(self, {"k": "parry"})
+		return
 	_vel = _flat(global_position - from).normalized() * 3.0
 	_voice("hurt")
 	_reel(2.3 if kind != "bear" else 1.9, false)
@@ -296,9 +384,7 @@ func parried(from: Vector3) -> void:
 func _reel(seconds: float, down: bool) -> void:
 	open_t = seconds
 	if kind == "hedgehog":                     # rolled over, like after the shove
-		_clip("attack", 0.1, 1.0, true)
-		look.player.seek(0.5, true)
-		look.player.pause()
+		_roll_over()
 	elif down:
 		_clip("death", 0.06, 1.5, true)
 	else:
@@ -306,7 +392,20 @@ func _reel(seconds: float, down: bool) -> void:
 	_go(STAGGER, seconds)
 
 
+func _roll_over() -> void:
+	_clip("attack", 0.1, 1.0, true)
+	look.player.seek(0.5, true)
+	look.player.pause()
+	_rolled = true
+
+
 func die(weak: bool) -> void:
+	if state == DEAD and not remote:
+		return
+	if remote:                                 # it falls where the owner of the level saw it fall
+		_vel = Vector3.ZERO
+	pace = 1.0
+	armor = false
 	state = DEAD
 	remove_from_group("beasts")
 	hero = null
@@ -356,7 +455,10 @@ func _process(dt: float) -> void:
 		_stop_t -= dt
 		if _stop_t > 0.0:
 			return
-		look.player.speed_scale = _pace_after()
+		_set_rate(_pace_after())
+	if remote and state != DEAD:
+		_follow(dt)
+		return
 	if state == DEAD:
 		_gravity(dt)
 		return
@@ -371,6 +473,9 @@ func _process(dt: float) -> void:
 			_pause()
 		return
 	dt = minf(dt, 0.1)
+	pace = move_toward(pace, float(Net.coop_data().focus.pace) if focused else 1.0, dt * 5.0)
+	dt *= pace
+	look.player.speed_scale = _rate * pace
 	_t += dt
 	_roar_t += dt
 	_voice_t -= dt
@@ -474,7 +579,9 @@ func _think(dt: float, near: Hero, d: float) -> void:
 			if _t > _for:
 				open_t = 0.0
 				if look.player.assigned_animation in ["attack", "death"]:
-					look.player.speed_scale = 1.0
+					_set_rate(1.0)
+					_rolled = false
+					_clip_n += 1
 					look.player.play("idle", 0.3)
 				_after_stagger()
 		REST:
@@ -504,7 +611,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 		RETURN:
 			_run(home, float(info.run_speed) * 0.5, dt)
 			if _flat(home - global_position).length() < 1.5 or _t > 20.0:
-				hp = 1.0
+				hp = hp_max
 				_bites_left = 1
 				_pause()
 			elif _t > 1.5:
@@ -553,8 +660,34 @@ func _sense(near: Hero, d: float) -> void:
 			if zone.get("pack"):
 				for o: Beast in get_tree().get_nodes_in_group("beasts"):
 					if o != self and o.zone.get("pack") == zone.pack and o.state in [WANDER, RETURN]:
-						o.hero = near
+						o.hero = o._share(near)
 						o._go(ALERT)
+
+
+## A pack divides itself between two heroes who stand together.
+func _share(first: Hero) -> Hero:
+	if not paired or nid % 2 == 0:
+		return first
+	for h: Hero in get_tree().get_nodes_in_group("heroes"):
+		if h != first and h.alive and h.global_position.distance_to(first.global_position) < float(Net.coop_data().pair.split) and h.global_position.z > min_z:
+			return h
+	return first
+
+
+## With two players a pack stands around its prey instead of in one bunch: every beast has its own part of the circle.
+func _slot(a: float) -> float:
+	var all := []
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):
+		if o.hero == hero and o.b_name == b_name and o.state in [CIRCLE, LUNGE, ATTACK, RETREAT]:
+			all.append(o)
+	if all.size() < 2 or all[0] == self:
+		return a
+	all.sort_custom(func(x, y): return x.nid < y.nid)
+	var i := all.find(self)
+	if i == 0:
+		return a
+	var lead := _flat(all[0].global_position - hero.global_position)
+	return atan2(lead.x, lead.z) + TAU * i / all.size()
 
 
 func _wander(dt: float) -> void:
@@ -626,6 +759,8 @@ func _circle(dt: float) -> void:
 	var to := _flat(global_position - hero.global_position)
 	var r: float = (float(b.circle_radius[0]) + float(b.circle_radius[1])) * 0.5
 	var a := atan2(to.x, to.z) + _side * 0.55
+	if paired:
+		a = _slot(a)
 	var goal := hero.global_position + Vector3(sin(a), 0, cos(a)) * r
 	var far := to.length() > r + 5.0
 	_run(goal, float(info.run_speed) * (0.95 if far else float(b.circle_speed)), dt)
@@ -637,7 +772,7 @@ func _circle(dt: float) -> void:
 		for o: Beast in get_tree().get_nodes_in_group("beasts"):
 			if o != self and o.hero == hero and o.state in [LUNGE, ATTACK] and o.b_name == b_name:
 				busy += 1
-		if busy < int(b.max_attackers):
+		if busy < maxi(int(b.max_attackers), int(Net.coop_data().pair.attackers) if paired else 0):
 			_go(LUNGE)
 			_voice("attack")
 		else:
@@ -762,7 +897,14 @@ func _clip(c: String, blend := 0.2, speed := 1.0, restart := false) -> void:
 		p.stop(true)
 	if p.current_animation != c:
 		p.play(c, blend)
-	p.speed_scale = speed
+		_clip_n += 1
+		_rolled = false
+	_set_rate(speed)
+
+
+func _set_rate(v: float) -> void:
+	_rate = v
+	look.player.speed_scale = v * pace
 
 
 func _face(at: Vector3, dt: float, deg_s: float) -> void:
@@ -795,7 +937,7 @@ func _run(to: Vector3, speed: float, dt: float) -> void:
 			_dodge = 0.55
 			_dodge_dir = signf(n.cross(d).y) if absf(n.cross(d).y) > 0.05 else (1.0 if _rng.randf() < 0.5 else -1.0)
 			_dodge_dir = -_dodge_dir if _blocked > 1.0 else _dodge_dir
-	if _flat(get_real_velocity()).length() < speed * 0.3:
+	if _flat(get_real_velocity()).length() < speed * 0.3 * pace:
 		_blocked += dt
 	else:
 		_blocked = maxf(0.0, _blocked - dt * 2.0)
@@ -828,11 +970,112 @@ func _gravity(dt: float) -> void:
 		_slide(dt)
 		if is_on_floor() and _vel.length() < 0.05:
 			return
-	velocity = _vel + Vector3.UP * _vy
+	velocity = (_vel + Vector3.UP * _vy) * pace
 	move_and_slide()
 	if global_position.y < -12.0:
 		global_position = home + Vector3.UP * 0.3
 		_vy = 0.0
+
+
+# ------------------------------------------------------------------ two players
+## [number, life, x, y, z (cm), yaw (deg), state, clip, starts of clips, speed of the clip (%), health (%), flags]
+func row(life: int) -> Array:
+	var c := look.player.assigned_animation
+	var f := int(armor) | int(open_t > 0.0) << 1 | int(burn_t > 0.0) << 2 | int(_rolled) << 3 | int(look.weak_glow > 0.5) << 4 | int(hero is HeroLeo) << 5 \
+		| int(hero != null) << 6 | int(_asleep) << 7
+	return [nid, life, roundi(global_position.x * 100), roundi(global_position.y * 100), roundi(global_position.z * 100), roundi(rad_to_deg(wrapf(_yaw, -PI, PI))),
+		state, info.clips.keys().find(c), _clip_n % 1000, roundi(_rate * pace * 100), roundi(hp / hp_max * 100), f]
+
+
+func net_row(ms: int, r: Array) -> void:
+	var d := {"p": Vector3(r[2], r[3], r[4]) * 0.01, "yaw": deg_to_rad(r[5]), "state": int(r[6]), "clip": int(r[7]), "n": int(r[8]), "rate": r[9] * 0.01, "hp": r[10] * 0.01, "f": int(r[11])}
+	if not track.empty() and ms - track.last_ms() > 260:       # it stood still and nothing was sent: it did not glide all that time
+		var hold := track.last().duplicate()
+		track.add(ms - 100, hold)
+	track.add(ms, d)
+
+
+func set_remote(v: bool) -> void:
+	if v == remote:
+		return
+	remote = v
+	focused = false
+	if v:
+		track.clear()
+		_shown_n = -1
+		return
+	# the partner has left the level: this side thinks on from what was seen last
+	if state == DEAD:
+		return
+	hp *= hp_max
+	_vel = Vector3.ZERO
+	_vy = 0.0
+	_yaw = rotation.y
+	_rolled = false
+	_goal = Vector3.INF
+	if state in FIGHT or state in [STAGGER, STUN, ALERT] and not peaceful():
+		open_t = 0.0
+		hero = Hero.nearest(get_tree(), global_position)
+		_after_stagger()
+	else:
+		_pause()
+
+
+## The picture of a beast that the partner's computer moves.
+func _follow(dt: float) -> void:
+	var d := track.at(Net.play_ms())
+	if d.is_empty():
+		return
+	var cam := get_viewport().get_camera_3d()
+	var far := cam != null and cam.global_position.distance_to(d.p) > SLEEP_AT + 12.0
+	if far != _asleep:
+		_asleep = far
+		model.visible = not far
+		look.player.active = not far
+	var was := global_position
+	global_position = d.p
+	_vel = _vel.lerp((global_position - was) / maxf(dt, 0.001), 0.2)
+	_yaw = d.yaw
+	rotation.y = _yaw
+	state = clampi(d.state, WANDER, STAGGER)
+	hp = d.hp
+	var f: int = d.f
+	armor = bool(f & 1) and not peaceful()
+	open_t = 1.0 if f & 2 else 0.0
+	if f & 4 and burn_t <= 0.0:
+		ignite(1.0)
+	elif not f & 4 and _fire_fx:
+		burn_t = 0.0
+		_fire_fx.queue_free()
+		_fire_fx = null
+	if not peaceful():
+		look.weak_glow = move_toward(look.weak_glow, 1.0 if f & 16 else 0.0, dt * 7.0)
+	hero = null
+	if f & 64:
+		for h: Hero in get_tree().get_nodes_in_group("heroes"):
+			if (h is HeroLeo) == bool(f & 32):
+				hero = h
+	var names: Array = info.clips.keys()
+	if d.n != _shown_n and d.clip >= 0 and d.clip < names.size():
+		_shown_n = d.n
+		_clip(names[d.clip], 0.12, d.rate, true)
+		_on_clip(names[d.clip])
+		if f & 8:
+			_roll_over()
+	if not _rolled:
+		_set_rate(d.rate)
+
+
+## Sounds that go with what is seen.
+func _on_clip(c: String) -> void:
+	match c:
+		"roar":
+			Sfx.play_at("bear_roar", global_position, 3.0)
+			Game.shake = maxf(Game.shake, 0.4)
+		"attack":
+			_voice("attack")
+		"hurt":
+			_voice("hurt")
 
 
 # ------------------------------------------------------------------ voice

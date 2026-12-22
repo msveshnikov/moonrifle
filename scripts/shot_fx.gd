@@ -186,6 +186,7 @@ class Trail extends MeshInstance3D:
 	var _pts := []                             ## [base, tip, age, strength]
 	var _count := 0
 	var _im := ImmediateMesh.new()
+	var power := 1.0                           ## more when the sword is charged
 
 	func _init() -> void:
 		top_level = true
@@ -226,7 +227,7 @@ class Trail extends MeshInstance3D:
 				var p: Array = _pts[i]
 				var a := pow(1.0 - float(p[2]) / LIFE, 1.5) * float(p[3])
 				for s in 2:
-					var e: float = lane[2 + s] * a
+					var e: float = lane[2 + s] * a * power
 					_im.surface_set_color(Color(0.22 * e, 0.40 * e, 0.80 * e, 1.0))
 					_im.surface_add_vertex((p[0] as Vector3).lerp(p[1], lane[s]))
 			_im.surface_end()

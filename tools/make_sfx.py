@@ -259,7 +259,55 @@ def roll():
     return cloth + thump
 
 
+# ---- potions and the pair
+def crust():
+    """Stone shell that breaks: a knock, then pieces."""
+    s = 1.0; n = int(s * R)
+    x = sweep(260, 60, s, .3) * env(n, .001, .06) * 1.3 + band(noise(s), 300, 3200) * env(n, .001, .05) * 1.4
+    for _ in range(22):
+        f = rng.uniform(500, 2300); k = int((.02 + rng.exponential(.13)) * R)
+        y = modes([f, f * 1.7, f * 2.6], [.022, .016, .01], [1, .6, .4], .12) * rng.uniform(.15, .8)
+        x[k:k + len(y)] += y[:max(0, n - k)]
+    return room(x, .5, .2)
+
+
+def gulp():
+    s = .75; x = np.zeros(int(s * R))
+    for at in (.05, .27, .49):
+        y = sweep(210, 430, .11, .7) * np.hanning(int(.11 * R)) + .5 * band(noise(.11), 300, 1400) * np.hanning(int(.11 * R))
+        k = int(at * R); x[k:k + len(y)] += y
+    return x
+
+
+def glass():
+    x = np.zeros(int(.8 * R))
+    for _ in range(18):
+        f = rng.uniform(2600, 8200); k = int(rng.exponential(.05) * R)
+        y = modes([f, f * 1.47], [rng.uniform(.02, .11), .03], [1, .5], .3) * rng.uniform(.1, .6)
+        x[k:k + len(y)] += y[:max(0, len(x) - k)]
+    n = len(x)
+    return x * .6 + band(noise(.8), 700, 4200) * env(n, .001, .09) * .6 + sweep(500, 180, .8, .4) * env(n, .001, .05) * .5
+
+
+def clink():
+    return fit(modes([2150, 3320, 5210], [.09, .06, .04], [1, .6, .4], .4) * .7 + sweep(170, 80, .4, .4) * env(int(.4 * R), .001, .04), .4)
+
+
+def moon_sword():
+    s = 1.6; n = int(s * R); t = np.linspace(0, 1, n)
+    x = .5 * chime([523, 784, 1046, 1568, 2093], s, .06, .7) + .35 * sweep(300, 1250, s, .6) * np.sin(np.pi * t ** .5) ** 2
+    return room(x + band(noise(s), 2500, 9000) * np.sin(np.pi * t ** .4) ** 2 * .18, .8, .3)
+
+
 ONE = {
+    "crust": crust, "potion_drink": gulp, "potion_break": glass, "potion_lands": clink, "sword_charged": moon_sword,
+    "potion_work": lambda: .8 * chime([440, 587, 880, 1174], 1.2, .05, .4) + fit(band(noise(.9), 900, 5000) * np.hanning(int(.9 * R)), 1.2) * .25,
+    "throw": lambda: swing(.34, 380, 1900, .4, .2),
+    "pair": lambda: room(chime([392, 494, 587, 784], 2.4, .16, 1.0) + .8 * fit(np.concatenate([np.zeros(int(.1 * R)), chime([587, 740, 880, 1175], 2.2, .16, 1.0)]), 2.4), 1.0, .35),
+    "pair_over": lambda: room(chime([784, 587, 494, 392], 2.0, .17, .8), 1.0, .3),
+    "mark": lambda: chime([988, 1318], .6, .08, .2),
+    "down": lambda: room(sweep(300, 90, 1.2, .5) * env(int(1.2 * R), .01, .4) + .5 * modes([110, 165, 196], [.8, .6, .5], [1, .6, .5], 1.2), .8, .35),
+    "raise": lambda: room(chime([330, 440, 554, 659, 880], 1.6, .08, .6), .8, .3),
     "shot_burst": burst_shot, "explosion": explosion, "hit_weak": shatter, "curse_lift": lift, "shove": shove, "ignite": ignite, "page": page,
     "brew": brew, "unseal": unseal, "sealed": sealed, "anvil": anvil, "dawn": dawn_sting,
     "swing_1": lambda: swing(.30, 500, 3600), "swing_2": lambda: swing(.28, 560, 4100, .4), "swing_3": lambda: swing(.32, 460, 3300, .45),

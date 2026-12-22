@@ -2,6 +2,7 @@ class_name HeroSelena
 extends Hero
 ## Selena: the rifle with its slow aim and the aim assist, three kinds of charges and the shove.
 
+signal lit_sword(leo: HeroLeo)              ## a moon charge met the raised sword of the partner
 signal fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary)
 
 const AIM_WALK := 1.7
@@ -129,6 +130,8 @@ func fire() -> void:
 	_kick = 0.075
 	shake(0.25)
 	_tell("fire", {"to": hit.point, "ammo": a, "weak": hit.weak, "world": hit.world or hit.beast != null})
+	if hit.sword and a == "ammo_moon":
+		lit_sword.emit(hit.sword)
 	fired.emit(muzzle.global_position, hit.point, a, hit)
 
 
@@ -143,7 +146,7 @@ func trace(from: Vector3, dir: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * RANGE, LAYER_WORLD, [get_rid()])
 	var w := space.intersect_ray(q)
 	var far: float = from.distance_to(w.position) if w else RANGE
-	var out := {"point": from + dir * far, "normal": w.normal if w else -dir, "beast": null, "weak": false, "world": not w.is_empty()}
+	var out := {"point": from + dir * far, "normal": w.normal if w else -dir, "beast": null, "weak": false, "world": not w.is_empty(), "sword": null}
 	var help := 1.0
 	if input and input.device != "mouse" and Game.settings.assist:
 		help = 1.5
@@ -161,6 +164,13 @@ func trace(from: Vector3, dir: Vector3) -> Dictionary:
 			out.weak = true
 			out.point = from + dir * t
 			out.normal = -dir
+	for h: Hero in get_tree().get_nodes_in_group("heroes"):      # the raised sword of the partner drinks the charge
+		if h != self and h is HeroLeo and h.blocking() and not h.away and Game.s.ammo == "ammo_moon":
+			var p: Vector3 = h.sword_spot()
+			var t := (p - from).dot(dir)
+			if t > 0.8 and t < best and (from + dir * t).distance_to(p) < float(Net.coop_data().glow.radius) * help:
+				out.merge({"beast": null, "weak": false, "world": true, "sword": h, "point": p, "normal": -dir}, true)
+				return out
 	q = PhysicsRayQueryParameters3D.create(from, from + dir * far, LAYER_BEAST)
 	q.collide_with_areas = true
 	q.collide_with_bodies = false
@@ -174,6 +184,27 @@ func trace(from: Vector3, dir: Vector3) -> Dictionary:
 			out.point = h.position
 			out.normal = h.normal
 	return out
+
+
+## The beast she aims at, not only at its weak spot: with two players it alone slows down.
+func focus() -> Beast:
+	if not aiming or not alive:
+		return null
+	if target:
+		return target
+	var best: Beast = null
+	var near := deg_to_rad(float(Net.coop_data().focus.angle))
+	for b: Beast in get_tree().get_nodes_in_group("beasts"):
+		if not b.can_be_hit():
+			continue
+		var d := b.look.weak_position() - camera.global_position
+		if d.length() > 50.0:
+			continue
+		var a := (-camera.global_basis.z).angle_to(d)
+		if a < near:
+			near = a
+			best = b
+	return best
 
 
 func _beast_under_crosshair() -> Beast:

@@ -1,0 +1,34 @@
+{
+ "format": 1,
+ "note": "Every number of playing together, and of the potions. Written by hand. Seconds and metres. See docs/protocol.md.",
+ "net": {
+  "hero_hz": 15, "beast_hz": 10, "full_every": 2.0,
+  "delay": [0.09, 0.4],
+  "quiet": 3.0, "lost_after": 20.0, "lost_loading": 60.0, "grace": 60.0, "retry": 2.0,
+  "look": 2.0, "look_again": 12.0, "ask_open": 45.0, "again_after": 60.0,
+  "lobby_full": 12, "lobby_shards": 6
+ },
+ "pair": {
+  "count": 1.5, "health": 1.6, "ring_kills": 18,
+  "attackers": 2, "split": 22.0,
+  "armor": {"fox": 0.35, "wolf": 0.4, "boar": 0.6},
+  "extra_from_hero": 25.0
+ },
+ "armor": {"body": 0.3, "open": 2.5},
+ "down": {"seconds": 20.0, "reach": 2.3, "raise": 1.2, "health": 0.4},
+ "glow": {"shot_seconds": 8.0, "radius": 0.55, "damage": 2.0},
+ "focus": {"pace": 0.35, "angle": 8.0},
+ "toss": {"kinds": ["hare", "squirrel", "hedgehog", "fox"], "up": 6.2, "open": 1.6},
+ "potions": {
+  "potion_heal": {"health": 60.0},
+  "potion_moon": {"charges": 3, "seconds": 20.0},
+  "potion_stone": {"seconds": 45.0, "damage": 0.5},
+  "potion_speed": {"seconds": 30.0, "speed": 1.3},
+  "potion_torch": {"seconds": 120.0, "light": 11.0}
+ },
+ "throw": {"reach": 15.0, "angle": 40.0, "catch": 1.8, "base": 0.35, "per_metre": 0.045, "arc": 1.6, "pick": 1.4},
+ "mark": {"seconds": 7.0, "reach": 60.0, "pause": 0.8},
+ "start": {"ammo_moon": 6, "potion_heal": 2, "potion_moon": 1},
+ "gift": {"tuft": 4, "fang": 3, "acorn": 2, "quill": 2, "bristle": 2, "claw": 1, "crystal": 1, "essence_moon": 2, "essence_fire": 1, "essence_burst": 1},
+ "spawn": {"near": 1.8, "far": 12.0, "beast": 6.0, "boss": 16.0}
+}

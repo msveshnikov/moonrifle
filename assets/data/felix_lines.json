@@ -380,5 +380,41 @@
    "ru": "Звери больше не кусаются. Зато линяют. Собери, что они обронили, пригодится.",
    "en": "The beasts don't bite any more. They do shed, though. Pick it up, it will come in handy."
   }
+ ],
+ "pair": [
+  {
+   "id": "pair_1",
+   "ru": "О, Лео. Вытри сапоги. И меч тоже.",
+   "en": "Oh, Leo. Wipe your boots. And the sword."
+  },
+  {
+   "id": "pair_2",
+   "ru": "Теперь вас двое, а рыбы столько же. Плохая математика.",
+   "en": "Now there are two of you and the same amount of fish. Bad maths."
+  },
+  {
+   "id": "pair_3",
+   "ru": "Вся семья в сборе. Кормить меня можно по очереди.",
+   "en": "The family is together again. You may take turns feeding me."
+  }
+ ],
+ "pair_left": [
+  {
+   "id": "pair_left_1",
+   "ru": "Стало тише. Мне нравится. Почти.",
+   "en": "It is quieter now. I like it. Almost."
+  },
+  {
+   "id": "pair_left_2",
+   "ru": "Гость ушёл. Проверь, на месте ли ложки.",
+   "en": "The guest is gone. Count the spoons."
+  }
+ ],
+ "q_ring_pair": [
+  {
+   "id": "q_ring_pair_1",
+   "ru": "Остался сам лес. Вас двое, так что и зверей хватит на двоих.",
+   "en": "Now the forest itself. There are two of you, so there are beasts enough for two."
+  }
  ]
 }

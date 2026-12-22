@@ -10,3 +10,4 @@ __pycache__/
 renders/game/
 autotest_leo.log
 renders/duel/
+renders/coop/

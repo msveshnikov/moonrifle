@@ -24,6 +24,8 @@ const LAYER_WORLD := 1
 const LAYER_BEAST := 8
 const CLIPS_CAST := [2.05, 3.9]            ## the part of `cast` where the hands work
 const CLIPS_JOY := [0.8, 3.9]
+const MOVES := {"cast": ["cast", 2.05, 3.9, 1.25], "joy": ["joy", 0.8, 3.9, 1.25], "drink": ["cast", 2.05, 3.0, 1.5], "throw": ["cast", 2.7, 3.5, 1.9],
+	"wave": ["cast", 2.05, 3.3, 1.3], "raise": ["cast", 2.05, 3.7, 1.35]}      ## gesture -> clip, from, to, speed
 
 var who := ""                              ## selena | leo: the model, the clips, the buttons and the texts
 var puppet := false                        ## another player's hero
@@ -47,6 +49,10 @@ var player: AnimationPlayer
 var weapon: Node3D
 var eye := 1.55
 var on_ground := true
+var buffs := {}                            ## potion -> seconds left: potion_stone, potion_speed, potion_torch, potion_moon (the glowing sword)
+var down := false                          ## fallen, but the partner can still raise this hero
+var away := false                          ## a puppet whose owner is on another level or lost: nobody sees or bites it
+var track: NetTrack                        ## a puppet moved by time-stamped samples of the network
 
 # what the subclasses set in _init()
 var _weapon_node := ""
@@ -69,6 +75,9 @@ var _dist := 3.4
 var _pull := 1.0
 var _fall_from := 0.0
 var _net := {}                             ## the last state from the owner
+var _lamp: OmniLight3D
+var _aura: Node3D
+var _moves := MOVES
 
 
 ## Bends the spine: with the pitch of the camera while Selena aims, towards the prey while Leo swings.
@@ -98,7 +107,7 @@ static func make(name_of_hero: String) -> Hero:
 static func nearest(tree: SceneTree, to: Vector3) -> Hero:
 	var best: Hero = null
 	for h: Hero in tree.get_nodes_in_group("heroes"):
-		if h.alive and (best == null or h.global_position.distance_squared_to(to) < best.global_position.distance_squared_to(to)):
+		if h.alive and not h.away and (best == null or h.global_position.distance_squared_to(to) < best.global_position.distance_squared_to(to)):
 			best = h
 	return best
 
@@ -255,6 +264,8 @@ func _process(dt: float) -> void:
 		return
 	rdt = minf(rdt, 0.1)
 	if puppet:
+		if away:
+			return
 		_count_down(rdt)
 		_follow(rdt)
 		_animate(rdt)
@@ -282,7 +293,61 @@ func _count_down(rdt: float) -> void:
 	invulnerable = maxf(0.0, invulnerable - rdt)
 	_hold = maxf(0.0, _hold - rdt)
 	_kick = move_toward(_kick, 0.0, rdt * 0.35)
+	for k in buffs.keys():
+		buffs[k] -= rdt
+		if buffs[k] <= 0.0:
+			buffs.erase(k)
+	_show_buffs(rdt)
 	_timers(rdt)
+
+
+# ------------------------------------------------------------------ potions
+func potion(k: String) -> Dictionary:
+	return Net.coop_data().potions[k]
+
+
+func buffed(k: String) -> bool:
+	return buffs.has(k)
+
+
+## A potion works, drunk or thrown.
+func enchant(k: String) -> void:
+	var d := potion(k)
+	if d.has("health"):
+		health = minf(max_health, health + float(d.health))
+	if k == "potion_moon" and who == "selena":
+		Game.give("ammo_moon", int(d.charges))
+	elif d.has("seconds"):
+		buffs[k] = maxf(float(buffs.get(k, 0.0)), float(d.seconds))
+	Potions.splash(self, k)
+	_tell("enchant", {"item": k})
+
+
+func _show_buffs(dt: float) -> void:
+	var torch := buffed("potion_torch")
+	if torch and _lamp == null:
+		_lamp = OmniLight3D.new()
+		_lamp.light_color = Color(1.0, 0.66, 0.34)
+		_lamp.omni_range = float(potion("potion_torch").light)
+		_lamp.omni_attenuation = 0.8
+		_lamp.light_energy = 0.0
+		_lamp.position = Vector3(0.35, 2.1, 0.0)
+		add_child(_lamp)
+	if _lamp:
+		var want := (2.6 + 0.25 * sin(Time.get_ticks_msec() * 0.011) + 0.2 * sin(Time.get_ticks_msec() * 0.027)) if torch else 0.0
+		_lamp.light_energy = move_toward(_lamp.light_energy, want, dt * 6.0)
+		if not torch and _lamp.light_energy <= 0.0:
+			_lamp.queue_free()
+			_lamp = null
+	var any := buffed("potion_stone") or buffed("potion_speed") or torch
+	if any and _aura == null:
+		_aura = Potions.Aura.new()
+		add_child(_aura)
+	elif not any and _aura:
+		_aura.queue_free()
+		_aura = null
+	if _aura:
+		_aura.show_of(self)
 
 
 # ------------------------------------------------------------------ two players
@@ -297,12 +362,16 @@ func perform(action: String, data := {}) -> void:
 	match action:
 		"gesture":
 			gesture(data.clip)
+		"enchant":
+			Potions.splash(self, data.item)
 		"hurt":
 			_show_hurt()
 		"die":
 			die()
 		"revive":
 			revive()
+		"rise":
+			rise(0.4)
 
 
 ## What a puppet needs several times a second. Only plain numbers.
@@ -323,10 +392,16 @@ func net_apply(d: Dictionary) -> void:
 
 ## A puppet glides to where its owner is.
 func _follow(dt: float) -> void:
+	var was := global_position
+	if track:
+		var d := track.at(Net.play_ms())
+		if d.is_empty():
+			return
+		_net = d
+		_from_track(d)
 	if _net.is_empty():
 		return
-	var was := global_position
-	var f := 1.0 - exp(-dt * 14.0)
+	var f := 1.0 if track else 1.0 - exp(-dt * 14.0)
 	global_position = was.lerp(_net.p, f)
 	model.rotation.y = lerp_angle(model.rotation.y, _net.yaw, f)
 	cam_yaw = lerp_angle(cam_yaw, _net.cam, f)
@@ -337,8 +412,24 @@ func _follow(dt: float) -> void:
 	on_ground = _net.ground
 	_air = 0.0 if on_ground else _air + dt
 	var v := (global_position - was) / dt
+	if v.length() > 40.0:                      # a jump to another place is no run
+		v = Vector3.ZERO
 	_speed = lerpf(_speed, Vector2(v.x, v.z).length(), 1.0 - exp(-dt * 12.0))
 	_steps(dt)
+
+
+## The rest of a sample: health, life and death, the weapon, the potions.
+func _from_track(d: Dictionary) -> void:
+	health = d.hp
+	if armed != bool(d.armed):
+		armed = d.armed
+	down = d.down
+	if alive and not d.alive:
+		die()
+	elif not alive and d.alive:
+		alive = true
+		_hold = 0.0
+	buffs = d.buffs.duplicate()
 
 
 # ------------------------------------------------------------------ look
@@ -356,11 +447,10 @@ func _look_by(l: Vector2, _dt: float) -> Vector2:
 
 ## A part of a clip where the hero stands and does nothing else (cast, joy).
 func gesture(clip: String) -> float:
-	var seg: Array = {"cast": CLIPS_CAST, "joy": CLIPS_JOY}.get(clip, [0.0, player.get_animation(clip).length])
-	var speed := 1.25
-	player.play(clip, 0.2, speed)
-	player.seek(seg[0], true)
-	_hold = (seg[1] - seg[0]) / speed
+	var m: Array = _moves[clip] if _moves.has(clip) else [clip, 0.0, player.get_animation(clip).length, 1.25]
+	player.play(m[0], 0.15 if clip in ["drink", "throw"] else 0.2, m[3])
+	player.seek(m[1], true)
+	_hold = (m[2] - m[1]) / m[3]
 	_hold_clip = clip
 	_tell("gesture", {"clip": clip})
 	return _hold
@@ -376,10 +466,12 @@ func hurt(amount: float, from: Vector3, by: Beast = null) -> bool:
 		return false
 	combat_t = 0.0
 	invulnerable = 0.9
+	if buffed("potion_stone"):
+		amount *= float(potion("potion_stone").damage)
 	health -= amount
 	var d := global_position - from
 	d.y = 0.0
-	_push = d.normalized() * (2.5 + amount * 0.08)
+	_push = d.normalized() * (2.5 + minf(amount, 60.0) * 0.08)
 	shake(0.35 + amount * 0.01)
 	hurt_by.emit(amount)
 	if health <= 0.0:
@@ -406,13 +498,28 @@ func die() -> void:
 	aiming = false
 	input.clear()
 	Sfx.play_at("hero_death" if who == "selena" else "hero_death_" + who, global_position)
+	buffs.clear()
 	_play("death", 0.12, 1.0, true)
 	_tell("die")
 	died.emit(self)
 
 
-func revive() -> void:
+## Raised by the partner: on the feet at once, with a part of the health.
+func rise(part: float) -> void:
 	alive = true
+	down = false
+	health = max_health * part
+	combat_t = 0.0
+	invulnerable = 2.0
+	_hold = 0.0
+	_play("idle" + (_suffix if armed else ""), 0.35)
+	_tell("rise")
+
+
+func revive() -> void:
+	buffs.clear()
+	alive = true
+	down = false
 	health = max_health
 	combat_t = 99.0
 	invulnerable = 1.0
@@ -432,7 +539,7 @@ func _move(dt: float, free: bool) -> void:
 		if top == WALK or top == RUN:
 			if m.length() > 0.05:
 				want = want.normalized()
-		want *= top
+		want *= top * (float(potion("potion_speed").speed) if buffed("potion_speed") else 1.0)
 	var h := Vector3(velocity.x, 0, velocity.z) - _push
 	if not free:
 		h = Vector3.ZERO

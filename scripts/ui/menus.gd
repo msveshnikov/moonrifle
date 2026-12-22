@@ -6,6 +6,10 @@ var world: Node3D
 var root: Control
 var stack: Array[Control] = []
 var _crafted := {}
+var _potions := false                      ## the page of the cauldron
+var _note := ""                            ## one line on the title: why joining came to nothing
+var _note_t := 0.0
+var _asked := {}                           ## the game that is offered now
 
 
 func _ready() -> void:
@@ -61,7 +65,7 @@ func _focus(c: Control) -> void:
 func back() -> void:
 	if stack.is_empty():
 		return
-	if stack.back().get_meta("title", false):
+	if stack.back().get_meta("title", false) or stack.back().get_meta("stay", false):
 		return
 	Sfx.play("back", -8.0)
 	var c: Control = stack.pop_back()
@@ -85,7 +89,13 @@ func _input(e: InputEvent) -> void:
 	if not is_open():
 		return
 	if e.is_action_pressed("pause") or e.is_action_pressed("ui_cancel"):
-		back()
+		if stack.back().has_meta("wait"):          # it ends by itself in some seconds
+			pass
+		elif stack.back().has_meta("ask"):         # Escape is no answer: not now, but the own menu stays
+			world.coop.own_game()
+			back()
+		else:
+			back()
 		get_viewport().set_input_as_handled()
 
 
@@ -157,6 +167,8 @@ func title() -> void:
 		list.append(UiKit.button(Tx.t("new_game"), func(): _sure(Tx.t("new_sure"), func(): world.new_game()), 25))
 	else:
 		list.append(UiKit.button(Tx.t("new_game"), func(): world.new_game(), 25))
+	if Net.enabled:
+		list.append(UiKit.button(Tx.t("together"), together, 25))
 	list.append(UiKit.button(Tx.t("settings"), settings, 25))
 	list.append(UiKit.button("English" if Game.lang() == "ru" else "Русский", func():
 		Game.settings.lang = "en" if Game.lang() == "ru" else "ru"
@@ -174,7 +186,276 @@ func title() -> void:
 	cr.offset_left = 84
 	cr.offset_bottom = -14
 	c.add_child(cr)
+	var note := UiKit.shadowed(UiKit.label("", 21, UiKit.MOON, "bold"))
+	note.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	note.offset_top = -58
+	note.name = "Note"
+	c.add_child(note)
 	_open(c, false)
+	if Net.invited() != "" and not _link_used:
+		_link_used = true
+		_join_by_link.call_deferred(Net.invited())
+
+
+# ------------------------------------------------------------------ playing together
+var _link_used := false
+
+
+func at_title() -> bool:
+	return not stack.is_empty() and stack[0].get_meta("title", false)
+
+
+func _process(dt: float) -> void:
+	if not at_title():
+		return
+	_note_t -= dt
+	var l := stack[0].get_node_or_null("Note") as Label
+	if l:
+		l.text = _note if _note_t > 0.0 else ""
+
+
+func note(text: String) -> void:
+	_note = text
+	_note_t = 7.0
+
+
+## A question or the waiting for a partner is on the screen.
+func asking() -> bool:
+	return not stack.is_empty() and stack.back().has_meta("ask")
+
+
+func close_question() -> void:
+	if asking():
+		_asked = {}
+		back()
+
+
+## Somebody plays as Selena right now. {} = the game has gone meanwhile.
+func offer(o: Dictionary) -> void:
+	if o.is_empty():
+		if asking() and not _asked.is_empty():
+			close_question()
+			note(Tx.t("offer_gone"))
+		return
+	if not at_title() or stack.size() > 1:        # he is in the settings: later
+		Net.stop_looking()
+		return
+	_asked = o
+	_question(Tx.t("offer_named", [o.name]) if o.name != "" else Tx.t("offer"), Tx.t("offer_more"), func():
+		_waiting()
+		Net.accept(), func():
+		world.coop.own_game()
+		back()
+		if Game.has_save():
+			world.continue_game()
+		else:
+			world.new_game())
+	Sfx.play("pair", -8.0)
+
+
+func _join_by_link(code: String) -> void:
+	world.coop.own_game()
+	_question(Tx.t("link_ask", [code]), Tx.t("offer_more"), func():
+		_waiting()
+		Net.join(code), func():
+		back()
+		world.coop.look_now())
+
+
+func _faces(h: HBoxContainer) -> void:
+	for k in ["selena", "leo"]:
+		var t := TextureRect.new()
+		t.texture = load("res://assets/ui/portrait_%s.png" % k)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.custom_minimum_size = Vector2(118, 118)
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", UiKit.box(UiKit.NIGHT, UiKit.BRASS, 2, 4))
+		p.add_child(t)
+		h.add_child(p)
+
+
+func _question(text: String, more: String, yes: Callable, no: Callable) -> void:
+	var c := _dim()
+	c.set_meta("ask", true)
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 16)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 18)
+	v.add_child(h)
+	_faces(h)
+	for q in [[text, 26, UiKit.GOLD], [more, 18, UiKit.TEXT]]:
+		var l := UiKit.label(q[0], q[1], q[2], "bold" if q[1] > 20 else "text")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 620
+		v.add_child(l)
+	var b := HBoxContainer.new()
+	b.alignment = BoxContainer.ALIGNMENT_CENTER
+	b.add_theme_constant_override("separation", 18)
+	v.add_child(b)
+	for x: Button in [UiKit.button(Tx.t("offer_yes"), yes, 24), UiKit.button(Tx.t("offer_no"), no, 24)]:
+		x.custom_minimum_size = Vector2(290, 54)
+		b.add_child(x)
+	c.set_meta("no", no)
+	_open(c)
+
+
+func _waiting() -> void:
+	if asking():
+		var c: Control = stack.pop_back()
+		root.remove_child(c)
+		c.queue_free()
+	var d := _dim()
+	d.set_meta("ask", true)
+	d.set_meta("wait", true)
+	var fr := UiKit.Frame.new(40)
+	_center(d, fr)
+	_title(_column(fr, 12), Tx.t("joining"), 32)
+	_open(d)
+
+
+## The screen "Together": look for a game, enter a code, the name, and the adventures one can go on with alone.
+func together() -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(32)
+	_center(c, fr)
+	var v := _column(fr, 12)
+	_title(v, Tx.t("together"))
+	var t := UiKit.label(Tx.t("together_text"), 18, UiKit.TEXT)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 640
+	v.add_child(t)
+	var find := UiKit.button(Tx.t("find_game"), func():
+		note(Tx.t("searching"))
+		world.coop.look_now()
+		back(), 22)
+	v.add_child(find)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	h.add_child(UiKit.label(Tx.t("code"), 20))
+	var e := _line("", "ABCD", 4, 150)
+	h.add_child(e)
+	var go := func(_x = ""):
+		var code := Net.clean_code(e.text)
+		if code.length() != 4:
+			Sfx.play("error", -6.0)
+			return
+		world.coop.own_game()
+		_waiting()
+		Net.join(code)
+	e.text_submitted.connect(go)
+	h.add_child(UiKit.button(Tx.t("join_code"), go, 20))
+	var n := HBoxContainer.new()
+	n.add_theme_constant_override("separation", 12)
+	v.add_child(n)
+	n.add_child(UiKit.label(Tx.t("your_name"), 20))
+	var w := _line(Game.settings.name, Tx.t("no_name"), 16, 260)
+	w.text_changed.connect(func(x: String):
+		Game.settings.name = Net.clean_name(x)
+		Game.save_settings())
+	n.add_child(w)
+	var list := CoopFiles.adventures()
+	if not list.is_empty():
+		v.add_child(UiKit.label(Tx.t("adventures"), 20, UiKit.GOLD, "bold"))
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		var sc := ScrollContainer.new()
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.follow_focus = true
+		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(box)
+		for a in list.slice(0, 30):
+			var d := Time.get_datetime_dict_from_unix_time(a.at + Time.get_time_zone_from_system().bias * 60)
+			var who: String = a.name if a.name != "" else Tx.t("selena")
+			var b := UiKit.button("%s   ·   %02d.%02d   ·   %s" % [Tx.t("adventure_alone" if a.solo else "adventure_with", [who]), d.day, d.month, Tx.t("beasts_n", [a.kills])],
+				func(): world.play_adventure(a.path), 18)
+			b.tooltip_text = Tx.t("adventure_tip")
+			box.add_child(b)
+		v.add_child(sc)
+		sc.custom_minimum_size.y = minf(52.0 * mini(list.size(), 3), root.size.y - 470)
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+
+
+func _line(text: String, hint: String, most: int, w: float) -> LineEdit:
+	var e := LineEdit.new()
+	e.text = text
+	e.placeholder_text = hint
+	e.max_length = most
+	e.custom_minimum_size = Vector2(w, 44)
+	e.add_theme_font_size_override("font_size", 22)
+	e.add_theme_stylebox_override("normal", UiKit.box(Color(0.03, 0.03, 0.07, 0.9), UiKit.BRASS, 1, 12))
+	e.add_theme_stylebox_override("focus", UiKit.box(Color(0, 0, 0, 0), UiKit.GOLD, 2, 12))
+	return e
+
+
+## From the pause menu of Selena: a room for one friend, by code or by link.
+func invite() -> void:
+	var code := Net.invite()
+	if code == "":
+		Sfx.play("error", -6.0)
+		return
+	var c := _dim()
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 14)
+	_title(v, Tx.t("invite"))
+	var k := UiKit.label("  ".join(code.split("")), 64, UiKit.MOON, "bold")
+	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(k)
+	var t := UiKit.label(Tx.t("invite_text"), 18)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.custom_minimum_size.x = 580
+	v.add_child(t)
+	var l := UiKit.label(Net.link(), 18, UiKit.DIM)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	v.add_child(UiKit.button(Tx.t("copy_link"), func():
+		DisplayServer.clipboard_set(Net.link())
+		world.ui.toast(Tx.t("copied"), UiKit.GOLD)))
+	v.add_child(UiKit.button(Tx.t("invite_play"), func(): close_all()))
+	v.add_child(UiKit.button(Tx.t("invite_stop"), func():
+		Net.cancel_invite()
+		back()
+		back()))
+	_open(c)
+
+
+## Selena has gone, this side was her guest.
+func left_alone(who: String, why: String) -> void:
+	close_all()
+	var c := _dim()
+	c.set_meta("stay", true)
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 16)
+	_title(v, Tx.t("mate_left" if why == "bye" else "mate_gone", [who]), 32)
+	var t := UiKit.label(Tx.t("alone_text"), 19)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.custom_minimum_size.x = 560
+	v.add_child(t)
+	v.add_child(UiKit.button(Tx.t("alone_on"), func(): world.go_on_alone(), 23))
+	v.add_child(UiKit.button(Tx.t("alone_own") if FileAccess.file_exists(Game.SAVE) else Tx.t("to_menu"), func():
+		if FileAccess.file_exists(Game.SAVE):
+			world.own_game_again()
+		else:
+			world.to_menu(), 23))
+	_open(c)
+
+
+## A thing has been bought on the other side: the open bench shows it.
+func refresh_station() -> void:
+	if not stack.is_empty() and stack.back().has_meta("again"):
+		var a: Array = stack.back().get_meta("again")
+		_fill(stack.back(), a[0], a[1])
+		_focus(stack.back())
 
 
 func _sure(text: String, f: Callable) -> void:
@@ -200,9 +481,25 @@ func pause() -> void:
 	_center(c, fr)
 	var v := _column(fr, 12)
 	_title(v, Tx.t("pause"), 42)
-	for b: Button in [UiKit.button(Tx.t("resume"), back, 24), UiKit.button(Tx.t("quests"), journal, 24), UiKit.button(Tx.t("settings"), settings, 24), UiKit.button(Tx.t("to_menu"), func(): world.to_menu(), 24)]:
-		b.custom_minimum_size = Vector2(330, 52)
+	var list := [UiKit.button(Tx.t("resume"), back, 24), UiKit.button(Tx.t("quests"), journal, 24)]
+	if Game.paired:
+		var who: String = world.coop.mate_name()
+		list.append(UiKit.button(Tx.t("say_bye", [who]), func(): _sure(Tx.t("bye_guest" if Net.guest else "bye_host", [who]), func():
+			if Net.guest:
+				world.to_menu()
+			else:
+				close_all()
+				Net.bye(true)
+				world.ui.banner(Tx.t("mate_left", [who]), 3.0)), 24))
+	elif Net.enabled and Game.hero_id == "selena":
+		list.append(UiKit.button(Tx.t("invite"), invite, 24))
+	list += [UiKit.button(Tx.t("settings"), settings, 24), UiKit.button(Tx.t("to_menu"), func(): world.to_menu(), 24)]
+	for b: Button in list:
+		b.custom_minimum_size = Vector2(330, 48)
 		v.add_child(b)
+	if root.size.y < 660.0:                      # large letters on a phone: the buttons are enough
+		_open(c)
+		return
 	var k := UiKit.label(Tx.t("controls_" + {"touch": "touch", "pad": "pad"}.get("touch" if Game.touch else Game.last_device, "mouse")), 17, UiKit.DIM)
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(k)
@@ -299,6 +596,8 @@ func settings() -> void:
 	_switch(g, "assist")
 	_switch(g, "shake")
 	_switch(g, "guide")
+	if Net.enabled:
+		_switch(g, "helpers")
 	if Game.touch:
 		_switch(g, "gyro")
 		_slider(g, "gyro_sens", 0.3, 2.5)
@@ -381,6 +680,7 @@ func station(k: String, d: Dictionary) -> void:
 	fr.offset_right = -30
 	c.add_child(fr)
 	c.set_meta("frame", fr)
+	c.set_meta("again", [k, d])
 	_fill(c, k, d)
 	_open(c, false)
 
@@ -393,21 +693,35 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 	var v := _column(fr, 8)
 	_title(v, Tx.t(k + "_title"), 28)
 	v.add_child(_stock(k))
+	if k == "cauldron":
+		var tabs := HBoxContainer.new()
+		tabs.add_theme_constant_override("separation", 8)
+		for t in 2:
+			var b := UiKit.button(Tx.t(["tab_essences", "tab_potions"][t]), func():
+				_potions = t == 1
+				_fill(c, k, d)
+				_focus(c), 19)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(_potions == (t == 1))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tabs.add_child(b)
+		v.add_child(tabs)
 	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
 	if k == "runebench":
 		for u in Game.loot.upgrades:
 			list.add_child(_upgrade_row(c, k, d, u))
 	else:
 		for r in Game.loot.recipes:
-			if r.station == k:
+			if r.station == k and (k != "cauldron" or (r.make.keys()[0] in Game.POTIONS) == _potions):
 				list.add_child(_recipe_row(c, k, d, r))
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.follow_focus = true
 	sc.add_child(list)
 	v.add_child(sc)
-	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - 250))
+	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - (308 if k == "cauldron" else 250)))
 	v.add_child(UiKit.button(Tx.t("back"), back, 20))
 	fr.reset_size()
 
@@ -417,7 +731,7 @@ func _stock(k: String) -> Control:
 	var h := HFlowContainer.new()
 	h.custom_minimum_size.x = 610
 	h.add_theme_constant_override("h_separation", 14)
-	var items: Array = {"cauldron": Game.TROPHIES + Game.PLANTS + Game.ESSENCES, "anvil": Game.ESSENCES + Game.AMMO, "runebench": Game.ESSENCES + ["claw", "crystal"]}[k]
+	var items: Array = {"cauldron": Game.TROPHIES + Game.PLANTS + Game.ESSENCES + Game.POTIONS, "anvil": Game.ESSENCES + Game.AMMO, "runebench": Game.ESSENCES + ["claw", "crystal"]}[k]
 	for i in items:
 		var n := Game.count(i)
 		if n == 0 and i not in ["essence_moon", "ammo_moon"]:
@@ -448,8 +762,18 @@ func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control
 	var open := Game.recipe_open(r)
 	var arrow := UiKit.label("→", 26, UiKit.GOLD)
 	var made := HBoxContainer.new()
+	made.add_theme_constant_override("separation", 9)
 	made.add_child(UiKit.icon(makes, 42))
 	made.add_child(UiKit.label("×%d" % n, 22, UiKit.TEXT, "bold"))
+	if makes in Game.POTIONS:                    # what it does is worth a line
+		var w := VBoxContainer.new()
+		w.add_theme_constant_override("separation", 0)
+		w.add_child(UiKit.label("%s  %d/%d" % [Game.item_name(makes), Game.count(makes), Game.potion_max(makes)], 17, Game.item_color(makes).lerp(Color.WHITE, 0.4), "bold"))
+		var what := UiKit.label(Tx.t("desc_" + makes), 14, UiKit.DIM)
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		what.custom_minimum_size.x = 215
+		w.add_child(what)
+		made.add_child(w)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var parts := [UiKit.cost_row(r.use), arrow, made, gap]
@@ -462,6 +786,10 @@ func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control
 		if makes in Game.AMMO:
 			most = mini(most, ceili(float(Game.ammo_max(makes) - Game.count(makes)) / n))
 			if Game.count(makes) >= Game.ammo_max(makes):
+				parts.append(UiKit.label(Tx.t("full"), 15, UiKit.DIM))
+		elif makes in Game.POTIONS:
+			most = mini(most, floori(float(Game.potion_max(makes) - Game.count(makes)) / n + 0.5))      # the last brew may spill one
+			if Game.count(makes) >= Game.potion_max(makes):
 				parts.append(UiKit.label(Tx.t("full"), 15, UiKit.DIM))
 		var one := UiKit.button(Tx.t("make"), func(): _craft(c, k, d, r, 1), 18)
 		one.disabled = most < 1

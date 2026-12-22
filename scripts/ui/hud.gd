@@ -6,6 +6,8 @@ var world: Node3D
 var root: Control
 var _bar: Bar
 var _ammo: HBoxContainer
+var _flask: HBoxContainer                  ## the potion in the hand
+var pair: PairHud                          ## the other player
 var _cross: Crosshair
 var _prompt: PanelContainer
 var _prompt_text: Label
@@ -53,6 +55,9 @@ func _ready() -> void:
 	marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(marker)
+	pair = PairHud.new()
+	pair.world = world
+	root.add_child(pair)
 	_cross = Crosshair.new()
 	_cross.set_anchors_preset(Control.PRESET_CENTER)
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,6 +102,10 @@ func _corner() -> void:
 	_ammo = HBoxContainer.new()
 	_ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ammo.add_theme_constant_override("separation", 16)
+	_flask = HBoxContainer.new()
+	_flask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flask.add_theme_constant_override("separation", 6)
+	left.add_child(_flask)
 	left.add_child(_ammo)
 	_bar = Bar.new()
 	_bar.custom_minimum_size = Vector2(270, 18)
@@ -141,8 +150,8 @@ func _middle() -> void:
 	_toasts.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_toasts.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_toasts.offset_right = -28
-	_toasts.offset_top = -120
-	_toasts.offset_bottom = -120
+	_toasts.offset_top = -100
+	_toasts.offset_bottom = -100
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	root.add_child(_toasts)
@@ -235,6 +244,7 @@ func _refresh() -> void:
 		h.add_child(UiKit.shadowed(UiKit.label(str(n), 32 if on else 19, (UiKit.TEXT if n > 0 else UiKit.BAD) if on else UiKit.DIM, "bold")))
 		h.modulate.a = 1.0 if on else 0.75
 		_ammo.add_child(h)
+	_flasks()
 	_use_id = ""
 	if world:
 		if not _step.is_empty():
@@ -242,7 +252,32 @@ func _refresh() -> void:
 		var ring: bool = world.level_id == "outside" and not Game.s.ring1 and _step.get("id", "") not in ["ring", "bear"]
 		_ring.visible = ring
 		if ring:
-			_ring.text = "%s: %d/12%s" % [Tx.t("ring"), mini(int(Game.s.kills), 12), "" if Game.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")]
+			_ring.text = "%s: %d/%d%s" % [Tx.t("ring"), mini(int(Game.s.kills), Game.ring_need()), Game.ring_need(), "" if Game.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")]
+
+
+## The chosen potion with its keys; the others small beside it.
+func _flasks() -> void:
+	for c in _flask.get_children():
+		_flask.remove_child(c)
+		c.queue_free()
+	var now := Game.potion()
+	_flask.visible = now != "" and not Game.touch      # there it is a button
+	if not _flask.visible:
+		return
+	_flask.add_child(UiKit.icon(now, 46))
+	_flask.add_child(UiKit.shadowed(UiKit.label(str(Game.count(now)), 27, UiKit.TEXT, "bold")))
+	for a in ["drink", "throw"]:
+		var k := UiKit.label(Game.key_label(a), 15, UiKit.NIGHT, "bold")
+		k.add_theme_stylebox_override("normal", UiKit.box(UiKit.GOLD, UiKit.GOLD, 0, 7, 4))
+		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_flask.add_child(k)
+		_flask.add_child(UiKit.shadowed(UiKit.label(Tx.t("do_" + a), 16, UiKit.TEXT)))
+	for k in Game.POTIONS:
+		if k != now and Game.count(k) > 0:
+			var i := UiKit.icon(k, 26)
+			i.modulate.a = 0.75
+			i.size_flags_vertical = Control.SIZE_SHRINK_END
+			_flask.add_child(i)
 
 
 func _process(dt: float) -> void:
@@ -385,11 +420,15 @@ func hit_marker(weak: bool) -> void:
 	_cross.hit_weak = weak
 
 
+var _death_tw: Tween
 func death() -> void:
-	create_tween().tween_property(self, "_death", 1.0, 1.5)
+	_death_tw = create_tween()
+	_death_tw.tween_property(self, "_death", 1.0, 1.5)
 
 
 func death_over() -> void:
+	if _death_tw:
+		_death_tw.kill()
 	_death = 0.0
 	_hurt = 0.0
 

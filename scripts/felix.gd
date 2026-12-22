@@ -5,6 +5,7 @@ extends Node3D
 ## the others start with a meow or a purr.
 
 signal says(text: String, seconds: float)
+signal spoke(line: String, args: Array)    ## the partner hears it too
 
 const TALK_RADIUS := 2.0
 
@@ -15,6 +16,7 @@ var model: Node3D
 var look: CreatureVisuals
 var busy_until := 0.0                      ## he is talking
 var last_line := ""
+var led := false                           ## with two players there is one Felix: the partner's side moves him
 
 var _b := {}
 var _i := 0
@@ -26,12 +28,14 @@ var _pet := 0.0
 var _y := 0.0
 
 
-static func make(p: Population, lv: String, why := "enter") -> Felix:
+static func make(p: Population, lv: String, why := "enter", at_post := "") -> Felix:
 	var f := Felix.new()
 	f.name = "FelixActor"
 	f.pop = p
 	f.level = lv
-	f.post = f._choose(why)
+	f.post = p.post(at_post) if at_post != "" else {}
+	if f.post.is_empty():
+		f.post = f._choose(why)
 	if f.post.is_empty():
 		return null
 	p.add_child(f)
@@ -80,6 +84,8 @@ func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	_t += dt
 	_pet = maxf(0.0, _pet - dt)
+	if led:
+		return
 	var h := Hero.nearest(get_tree(), global_position)
 	if not h:
 		return
@@ -92,6 +98,16 @@ func _process(dt: float) -> void:
 		"sit", "idle":
 			if d < float(_b.get("look_at_hero", 0)):
 				_face(h.global_position, dt, 70)
+
+
+## Where he is on the partner's side.
+func follow(p: Vector3, yaw: float, clip: String) -> void:
+	global_position = p
+	_y = position.y
+	rotation.y = yaw
+	if look.player.assigned_animation != clip and look.player.has_animation(clip):
+		look.player.play(clip, 0.25)
+		look.player.speed_scale = 1.0
 
 
 func _loop(dt: float, d: float) -> void:
@@ -181,6 +197,7 @@ func speak(line: Dictionary, args := []) -> String:
 		Sfx.play_at(line.get("sound", "meow"), global_position, -2.0, randf_range(0.92, 1.06))
 	busy_until = Time.get_ticks_msec() / 1000.0 + secs
 	says.emit(text, secs)
+	spoke.emit(line.id, args)
 	return text
 
 

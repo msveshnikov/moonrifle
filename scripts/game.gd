@@ -5,6 +5,7 @@ extends Node
 signal changed                      ## inventory, ammo, rooms: the HUD redraws
 signal toast(text: String, color: Color)
 signal settings_changed
+signal saved                        ## the state went to its file
 
 const SAVE := "user://save.json"
 const SAVE_LEO := "user://save_leo.json"      ## --hero=leo: his own walk through the game, hers stays untouched
@@ -13,12 +14,13 @@ const AMMO := ["ammo_moon", "ammo_fire", "ammo_burst"]
 const TROPHIES := ["tuft", "fang", "acorn", "quill", "bristle", "claw", "crystal"]      # the order in which "any trophy" is taken
 const ESSENCES := ["essence_moon", "essence_fire", "essence_burst"]
 const PLANTS := ["flower_fire", "pod_burst"]
-const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]
+const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]      # the place in this list is the number in the messages: only append
+const POTIONS := Potions.IDS
 
 var s := {}                         ## the saved state, see fresh()
 var settings := {
 	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "guide": true, "big_ui": false,
-	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true,
+	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true, "helpers": true, "name": "",
 }
 var loot := {}
 var touch := false                  ## on-screen controls
@@ -27,6 +29,8 @@ var flags := {}                     ## command line after "--"
 var save_enabled := true
 var hero_id := "selena"            ## the hero of this screen: selena | leo (--hero=leo)
 var shake := 0.0
+var slot := ""                      ## file of an adventure that is not her own game, "" = save_path() by hero
+var paired := false                 ## a partner is here (or his line is broken for a moment): the world never stops, beasts are tougher
 
 
 func _ready() -> void:
@@ -54,6 +58,7 @@ func fresh() -> Dictionary:
 		"doors": {}, "lit": {}, "visited": {}, "stations": {}, "upgrades": {}, "harvest": {}, "dead": {},
 		"kills": 0, "zones_killed": {}, "ring1": false, "cache": {}, "time": 0.0, "recharge": 0.0,
 		"trips": 0, "deaths": 0, "shots": 0, "pages": [], "quests": {}, "said": {}, "level": "bedroom", "intro": false,
+		"potion": "potion_heal", "life": {}, "wid": "", "gifts": [],
 	}
 
 
@@ -74,6 +79,8 @@ func give(item: String, n: int, on_trip := false) -> void:
 	to[item] = int(to.get(item, 0)) + n
 	if item in AMMO:
 		s.items[item] = mini(int(s.items[item]), ammo_max(item))
+	elif item in POTIONS:
+		s.items[item] = mini(int(s.items[item]), potion_max(item))
 	changed.emit()
 
 
@@ -140,7 +147,7 @@ func craft(r: Dictionary, times := 1) -> bool:
 
 
 func item_info(k: String) -> Dictionary:
-	for t in ["trophies", "plants", "essences", "ammo"]:
+	for t in ["trophies", "plants", "essences", "ammo", "potions"]:
 		if loot[t].has(k):
 			return loot[t][k]
 	return {}
@@ -188,6 +195,31 @@ func next_ammo(step := 1) -> void:
 	changed.emit()
 
 
+# ------------------------------------------------------------------ potions
+func potion_max(k: String) -> int:
+	return int(loot.potions[k].max)
+
+
+## The potion in the hand: the chosen one, or the first there is.
+func potion() -> String:
+	if count(s.potion) > 0:
+		return s.potion
+	for k in POTIONS:
+		if count(k) > 0:
+			return k
+	return ""
+
+
+func next_potion(step := 1) -> void:
+	var i := POTIONS.find(potion())
+	for k in POTIONS.size():
+		i = posmod(i + step, POTIONS.size())
+		if count(POTIONS[i]) > 0:
+			break
+	s.potion = POTIONS[i]
+	changed.emit()
+
+
 func recharge_cap() -> int:
 	return int(effect("ammo_moon_recharge_up_to", loot.ammo.ammo_moon.recharge.up_to))
 
@@ -223,15 +255,26 @@ func lit_count(level: String) -> int:
 
 
 # ------------------------------------------------------------------ the ring
-func killed(zone: Dictionary, who: String) -> void:
+## `life` numbers the lives of one place, so that a kill told twice counts once. False when it was known already.
+func killed(zone: Dictionary, who: String, life := -1) -> bool:
+	var known := int(s.life.get(who, 0))
+	if life >= 0 and life < known:
+		return false
+	s.life[who] = (life if life >= 0 else known) + 1
 	s.kills = int(s.kills) + 1
 	s.dead[who] = s.time
 	s.zones_killed[zone.name] = int(s.zones_killed.get(zone.name, 0)) + 1
 	changed.emit()
+	return true
+
+
+## Kills that free the first ring: more for two.
+func ring_need() -> int:
+	return int(Net.coop_data().pair.ring_kills) if paired else 12
 
 
 func ring_ready(ring: Dictionary) -> bool:
-	if s.ring1 or int(s.kills) < int(ring.clear.kills):
+	if s.ring1 or int(s.kills) < maxi(int(ring.clear.kills), ring_need()):
 		return false
 	for z in ring.clear.must:
 		if not s.zones_killed.has(z):
@@ -244,9 +287,12 @@ func save() -> void:
 	if not save_enabled:
 		return
 	write_save(save_path())
+	saved.emit()
 
 
 func save_path() -> String:
+	if slot != "":
+		return slot
 	return SAVE_LEO if hero_id == "leo" else SAVE
 
 
@@ -337,12 +383,16 @@ func _input_map() -> void:
 		"sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E, KEY_ENTER], "shove": [KEY_F], "ammo_next": [KEY_Q], "ammo_prev": [],
 		"journal": [KEY_J, KEY_TAB], "ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
 		"heavy": [KEY_F], "dodge": [KEY_Q, KEY_C],
+		"drink": [KEY_R], "throw": [KEY_G], "potion_next": [KEY_T], "potion_prev": [], "mark": [KEY_V],
+		"mark_1": [KEY_1], "mark_2": [KEY_2], "mark_3": [KEY_3], "mark_4": [KEY_4],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	var pad := {
 		"jump": JOY_BUTTON_A, "shove": JOY_BUTTON_B, "interact": JOY_BUTTON_X, "ammo_next": JOY_BUTTON_RIGHT_SHOULDER,
 		"ammo_prev": JOY_BUTTON_LEFT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START, "journal": JOY_BUTTON_BACK,
 		"heavy": JOY_BUTTON_RIGHT_SHOULDER, "dodge": JOY_BUTTON_B,
+		"drink": JOY_BUTTON_DPAD_UP, "throw": JOY_BUTTON_DPAD_DOWN, "potion_next": JOY_BUTTON_DPAD_RIGHT, "potion_prev": JOY_BUTTON_DPAD_LEFT,
+		"mark": JOY_BUTTON_RIGHT_STICK, "mark_1": JOY_BUTTON_DPAD_UP, "mark_2": JOY_BUTTON_DPAD_RIGHT, "mark_3": JOY_BUTTON_DPAD_DOWN, "mark_4": JOY_BUTTON_DPAD_LEFT,
 	}
 	var axes := {
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0], "move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -394,5 +444,5 @@ func _input(e: InputEvent) -> void:
 ## The label of an action for the prompts, for the device in use.
 func key_label(a: String) -> String:
 	if last_device == "pad":
-		return {"interact": "X", "jump": "A", "shove": "B", "fire": "RT", "aim": "LT", "ammo_next": "RB", "pause": "START", "heavy": "RB", "dodge": "B"}.get(a, "?")
-	return {"interact": "E", "jump": "SPACE", "shove": "F", "fire": Tx.t("lmb"), "aim": Tx.t("rmb"), "ammo_next": "Q", "pause": "ESC", "heavy": "F", "dodge": "Q"}.get(a, "?")
+		return {"interact": "X", "jump": "A", "shove": "B", "fire": "RT", "aim": "LT", "ammo_next": "RB", "pause": "START", "heavy": "RB", "dodge": "B", "drink": "▲", "throw": "▼", "potion_next": "►", "mark": "RS"}.get(a, "?")
+	return {"interact": "E", "jump": "SPACE", "shove": "F", "fire": Tx.t("lmb"), "aim": Tx.t("rmb"), "ammo_next": "Q", "pause": "ESC", "heavy": "F", "dodge": "Q", "drink": "R", "throw": "G", "potion_next": "T", "mark": "V"}.get(a, "?")

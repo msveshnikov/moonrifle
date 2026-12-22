@@ -114,9 +114,13 @@ static func icon(item: String, size := 34) -> TextureRect:
 	return t
 
 
+static var _icons := {}                    # kept: a texture that is only drawn (draw_texture_rect) is held by nobody and turns white
+
 static func icon_texture(item: String) -> Texture2D:
-	var p := "res://assets/ui/icons/%s.png" % item
-	return load(p) if ResourceLoader.exists(p) else null
+	if not _icons.has(item):
+		var p := "res://assets/ui/icons/%s.png" % item
+		_icons[item] = load(p) if ResourceLoader.exists(p) else null
+	return _icons[item]
 
 
 ## A row "icon x2  icon x1"; what is missing is red.

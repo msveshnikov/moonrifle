@@ -184,6 +184,7 @@ func run() -> void:
 	await _rooms()
 	await _ammo()
 	await _ring()
+	await _potions()
 	await _system()
 	await _touch()
 	check("no missing sounds", Sfx.missing.is_empty(), ", ".join(Sfx.missing.keys()))
@@ -664,6 +665,69 @@ func _ring() -> void:
 		await shot("dawn_beast")
 
 
+## Every potion: brewed, drunk, thrown and picked up again.
+func _potions() -> void:
+	for k in Game.POTIONS:
+		Game.take(k, 9)
+	for r in Game.loot.recipes:
+		if r.make.keys()[0] in Game.POTIONS:
+			for k in r.use:
+				Game.give(k, int(r.use[k]))
+			Game.s.stations[r.get("needs", "")] = true
+			var n := Game.count(r.make.keys()[0])
+			check("brewed: " + r.make.keys()[0], Game.craft(r, 1) and Game.count(r.make.keys()[0]) == n + int(r.make.values()[0]), Game.count(r.make.keys()[0]))
+	Game.give("potion_heal", 9)
+	check("no more than three of a kind", Game.count("potion_heal") == 3)
+	hero.health = 30.0
+	Game.s.potion = "potion_heal"
+	bot.press("drink")
+	await wait(1.4)
+	check("the healing potion", hero.health >= 89.0 and Game.count("potion_heal") == 2, hero.health)
+	hero.health = hero.max_health
+	bot.press("drink")
+	await wait(0.4)
+	check("none is wasted on a healthy hero", Game.count("potion_heal") == 2)
+	var charges := Game.count("ammo_moon")
+	Game.take("ammo_moon", 6)
+	var low := Game.count("ammo_moon")
+	Game.s.potion = "potion_moon"
+	bot.press("drink")
+	await wait(1.4)
+	if hero is HeroLeo:
+		check("the moon potion makes the sword shine", hero.glowing() and HeroLeo.damage_of("slash_1", true) > HeroLeo.damage_of("slash_1", false) * 1.5)
+		await shot("sword_glow")
+	else:
+		check("the moon potion gives charges", Game.count("ammo_moon") == low + 3, "%d -> %d" % [low, Game.count("ammo_moon")])
+	Game.give("ammo_moon", charges)
+	for k in ["potion_stone", "potion_speed", "potion_torch"]:
+		Game.s.potion = k
+		bot.press("drink")
+		await wait(1.2)
+	check("three at once", hero.buffed("potion_stone") and hero.buffed("potion_speed") and hero.buffed("potion_torch"), hero.buffs)
+	await shot("potions")
+	var h := hero.health
+	if hero is HeroLeo:
+		await wait(0.3)
+	hero.invulnerable = 0.0
+	hero.hurt(20.0, hero.global_position + hero.forward() * -2.0)
+	check("stone skin halves a bite", is_equal_approx(h - hero.health, 10.0), h - hero.health)
+	await wait(1.2)
+	hero.revive()
+	check("nothing is left after waking up", hero.buffs.is_empty(), hero.buffs)
+	Game.give("potion_heal", 3)
+	Game.s.potion = "potion_heal"
+	bot.press("throw")
+	await wait(0.35)
+	await shot("throw")
+	await wait(1.4)
+	check("a thrown potion lies on the ground", Game.count("potion_heal") == 2 and world.coop.flasks.list.size() == 1, world.coop.flasks.list)
+	await shot("flask_on_ground")
+	if not world.coop.flasks.list.is_empty():
+		hero.teleport(world.coop.flasks.list.values()[0].pos + Vector3.UP * 0.1, 0)
+		await wait(0.4)
+	check("and is picked up again", Game.count("potion_heal") == 3 and world.coop.flasks.list.is_empty(), Game.count("potion_heal"))
+
+
 func _system() -> void:
 	var path := "user://autotest_save.json"
 	var before := JSON.stringify(Game.s)
@@ -708,6 +772,7 @@ func _touch() -> void:
 	hero.teleport(Vector3(0, 0.6, 30), 0)
 	await wait(0.4)
 	Game.last_device = "touch"
+	Game.changed.emit()
 	var tc: TouchControls = world.touch
 	check("touch buttons", tc.visible and tc.buttons().has("fire") and tc.buttons().has("aim"), tc.buttons().keys())
 	var p := hero.global_position

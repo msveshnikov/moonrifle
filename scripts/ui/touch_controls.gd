@@ -50,7 +50,13 @@ func buttons() -> Dictionary:
 			b["fire"] = [Vector2(s.x - 100, s.y - 174), 52.0, "sword"]
 			b["aim"] = [Vector2(s.x - 214, s.y - 190), 42.0, "shield"]
 			b["heavy"] = [Vector2(s.x - 66, s.y - 278), 38.0, "heavy"]
-	if not world.use.is_empty():
+	if Game.potion() != "":                   # a column of small ones on the left, over the stick
+		b["drink"] = [Vector2(48, s.y - 372), 30.0, "potion"]
+		b["throw"] = [Vector2(120, s.y - 372), 26.0, "throw"]
+		b["potion_next"] = [Vector2(182, s.y - 372), 22.0, "next"]
+	if Game.paired:
+		b["mark"] = [Vector2(s.x - 44, 104), 26.0, "mark"]
+	if not world.use.is_empty() or (world.hero and world.hero.down):
 		b["interact"] = [(Vector2(s.x - 172, s.y - 284) if world.hero is HeroLeo else Vector2(s.x - 232, s.y - 180)) if out else Vector2(s.x - 96, s.y - 172), 42.0, "hand"]
 	return b
 
@@ -207,6 +213,21 @@ func _glyph(g: String, c: Vector2, r: float, col: Color) -> void:
 			draw_arc(c, r * 0.75, -PI * 0.75, PI * 0.75, 24, col, 3.5, true)
 			var t := c + Vector2.from_angle(PI * 0.75) * r * 0.75
 			draw_polyline(PackedVector2Array([t + Vector2(r * 0.52, -r * 0.02), t, t + Vector2(r * 0.06, r * 0.5)]), col, 3.5, true)
+		"potion":
+			var t := UiKit.icon_texture(Game.potion())
+			if t:
+				draw_texture_rect(t, Rect2(c - Vector2.ONE * r * 1.6, Vector2.ONE * r * 3.2), false)
+				draw_string_outline(UiKit.font("bold"), c + Vector2(r * 0.9, r * 1.7), str(Game.count(Game.potion())), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color.BLACK)
+				draw_string(UiKit.font("bold"), c + Vector2(r * 0.9, r * 1.7), str(Game.count(Game.potion())), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiKit.TEXT)
+		"throw":
+			draw_arc(c + Vector2(0, r * 0.7), r * 1.05, -PI * 0.92, -PI * 0.25, 20, col, 3.0, true)
+			var t := c + Vector2(0, r * 0.7) + Vector2.from_angle(-PI * 0.25) * r * 1.05
+			draw_polyline(PackedVector2Array([t + Vector2(-r * 0.6, 0), t, t + Vector2(0, -r * 0.6)]), col, 3.0, true)
+		"next":
+			draw_polyline(PackedVector2Array([c + Vector2(-r * 0.35, -r * 0.7), c + Vector2(r * 0.4, 0), c + Vector2(-r * 0.35, r * 0.7)]), col, 3.5, true)
+		"mark":
+			draw_polyline(PackedVector2Array([c + Vector2(-r * 0.9, -r * 0.7), c + Vector2(r * 0.9, -r * 0.7), c + Vector2(r * 0.9, r * 0.45), c + Vector2(-r * 0.1, r * 0.45),
+				c + Vector2(-r * 0.5, r * 0.95), c + Vector2(-r * 0.5, r * 0.45), c + Vector2(-r * 0.9, r * 0.45), c + Vector2(-r * 0.9, -r * 0.7)]), col, 2.5, true)
 		"pause":
 			for x in [-0.4, 0.4]:
 				draw_line(c + Vector2(r * x, -r * 0.6), c + Vector2(r * x, r * 0.6), col, 5.0)

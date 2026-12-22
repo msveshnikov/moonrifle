@@ -140,28 +140,28 @@
   "en": "Controls"
  },
  "controls_mouse": {
-  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nПКМ — прицел, время замедляется · ЛКМ — выстрел\nQ / колесо / 1–3 — тип заряда · F — толчок\nE — действие · Esc — пауза",
-  "en": "WASD — move · Shift — sprint · Space — jump\nRMB — aim, time slows down · LMB — fire\nQ / wheel / 1–3 — charge type · F — shove\nE — interact · Esc — pause"
+  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nПКМ — прицел, время замедляется · ЛКМ — выстрел\nQ / колесо / 1–3 — тип заряда · F — толчок\nE — действие · Esc — пауза\nR — выпить зелье · G — бросить · T — другое · вдвоём V — жесты",
+  "en": "WASD — move · Shift — sprint · Space — jump\nRMB — aim, time slows down · LMB — fire\nQ / wheel / 1–3 — charge type · F — shove\nE — interact · Esc — pause\nR — drink a potion · G — throw it · T — another one · in a pair V — gestures"
  },
  "controls_mouse_leo": {
-  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nЛКМ — удар, три подряд — серия, на бегу — выпад\nF / средняя кнопка — тяжёлый удар · Q / C — перекат\nПКМ — щит: подними в последний миг, чтобы парировать\nE — действие · Esc — пауза",
-  "en": "WASD — move · Shift — sprint · Space — jump\nLMB — slash, three in a row — combo, while sprinting — lunge\nF / middle button — heavy attack · Q / C — roll\nRMB — shield: raise it at the last moment to parry\nE — interact · Esc — pause"
+  "ru": "WASD — ходьба · Shift — бег · Пробел — прыжок\nЛКМ — удар, три подряд — серия, на бегу — выпад\nF / средняя кнопка — тяжёлый удар · Q / C — перекат\nПКМ — щит: подними в последний миг, чтобы парировать\nE — действие · Esc — пауза\nR — выпить зелье · G — бросить · T — другое · вдвоём V — жесты",
+  "en": "WASD — move · Shift — sprint · Space — jump\nLMB — slash, three in a row — combo, while sprinting — lunge\nF / middle button — heavy attack · Q / C — roll\nRMB — shield: raise it at the last moment to parry\nE — interact · Esc — pause\nR — drink a potion · G — throw it · T — another one · in a pair V — gestures"
  },
  "controls_pad": {
-  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nLT — прицел · RT — выстрел · LB / RB — тип заряда\nB — толчок · X — действие · Start — пауза",
-  "en": "Left stick — move, press — sprint · A — jump\nLT — aim · RT — fire · LB / RB — charge type\nB — shove · X — interact · Start — pause"
+  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nLT — прицел · RT — выстрел · LB / RB — тип заряда\nB — толчок · X — действие · Start — пауза\nКрестовина: ▲ выпить зелье, ▼ бросить, ► другое · правый стик — жесты",
+  "en": "Left stick — move, press — sprint · A — jump\nLT — aim · RT — fire · LB / RB — charge type\nB — shove · X — interact · Start — pause\nD-pad: ▲ drink a potion, ▼ throw it, ► another one · right stick — gestures"
  },
  "controls_pad_leo": {
-  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nRT — удар, серия, на бегу — выпад · RB — тяжёлый удар\nLT — щит, в последний миг — парирование · B — перекат\nX — действие · Start — пауза",
-  "en": "Left stick — move, press — sprint · A — jump\nRT — slash, combo, lunge while sprinting · RB — heavy attack\nLT — shield, at the last moment — parry · B — roll\nX — interact · Start — pause"
+  "ru": "Левый стик — ходьба, нажать — бег · A — прыжок\nRT — удар, серия, на бегу — выпад · RB — тяжёлый удар\nLT — щит, в последний миг — парирование · B — перекат\nX — действие · Start — пауза\nКрестовина: ▲ выпить зелье, ▼ бросить, ► другое · правый стик — жесты",
+  "en": "Left stick — move, press — sprint · A — jump\nRT — slash, combo, lunge while sprinting · RB — heavy attack\nLT — shield, at the last moment — parry · B — roll\nX — interact · Start — pause\nD-pad: ▲ drink a potion, ▼ throw it, ► another one · right stick — gestures"
  },
  "controls_touch": {
-  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: прицел, выстрел, прыжок, толчок, действие\nПока целишься, можно наводить наклоном телефона",
-  "en": "Left — stick, all the way — sprint · right — look around\nButtons: aim, fire, jump, shove, interact\nWhile aiming you can also tilt the phone"
+  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: прицел, выстрел, прыжок, толчок, действие\nПока целишься, можно наводить наклоном телефона\nНад стиком — зелье: выпить, бросить, другое",
+  "en": "Left — stick, all the way — sprint · right — look around\nButtons: aim, fire, jump, shove, interact\nWhile aiming you can also tilt the phone\nAbove the stick — the potion: drink, throw, another one"
  },
  "controls_touch_leo": {
-  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: удар, тяжёлый удар, щит (держать), перекат, прыжок, действие\nУдар на бегу — выпад. Щит в последний миг — парирование",
-  "en": "Left — stick, all the way — sprint · right — look around\nButtons: slash, heavy attack, shield (hold), roll, jump, interact\nSlash while sprinting — lunge. Shield at the last moment — parry"
+  "ru": "Слева — стик, до упора — бег · справа — обзор\nКнопки: удар, тяжёлый удар, щит (держать), перекат, прыжок, действие\nУдар на бегу — выпад. Щит в последний миг — парирование\nНад стиком — зелье: выпить, бросить, другое",
+  "en": "Left — stick, all the way — sprint · right — look around\nButtons: slash, heavy attack, shield (hold), roll, jump, interact\nSlash while sprinting — lunge. Shield at the last moment — parry\nAbove the stick — the potion: drink, throw, another one"
  },
  "lmb": {
   "ru": "ЛКМ",
@@ -296,8 +296,8 @@
   "en": "Trophies stored: +%d"
  },
  "cauldron_title": {
-  "ru": "Котёл: трофеи → эссенция",
-  "en": "Cauldron: trophies → essence"
+  "ru": "Котёл",
+  "en": "Cauldron"
  },
  "anvil_title": {
   "ru": "Наковальня: эссенция → заряды",
@@ -600,8 +600,8 @@
   "en": "You need a moon crystal. Wolves, boars and foxes sometimes leave one, the bear always does."
  },
  "q_ring": {
-  "ru": "Сними проклятие с 12 зверей",
-  "en": "Free 12 beasts from the curse"
+  "ru": "Сними проклятие с лесных зверей",
+  "en": "Free the beasts of the forest from the curse"
  },
  "q_ring_how": {
   "ru": "Ищи их по всему лесу за мостом. Пока тебя нет, приходят новые. Ружьё заряжают на наковальне в кузне.",
@@ -670,5 +670,341 @@
  "btn_dodge": {
   "ru": "перекат",
   "en": "the roll button"
+ },
+ "selena": {
+  "ru": "Селена",
+  "en": "Selena"
+ },
+ "leo": {
+  "ru": "Лео",
+  "en": "Leo"
+ },
+ "offer": {
+  "ru": "Прямо сейчас кто-то играет за Селену. Присоединиться к нему за Лео?",
+  "en": "Somebody is playing as Selena right now. Join them as Leo?"
+ },
+ "offer_named": {
+  "ru": "Прямо сейчас %s играет за Селену. Присоединиться за Лео?",
+  "en": "%s is playing as Selena right now. Join as Leo?"
+ },
+ "offer_more": {
+  "ru": "Ты появишься рядом с ней. Твоя собственная игра останется как есть, а добычу ты унесёшь к себе.",
+  "en": "You will appear beside her. Your own game stays as it is, and you take your loot home."
+ },
+ "offer_yes": {
+  "ru": "Да, помочь Селене",
+  "en": "Yes, help Selena"
+ },
+ "offer_no": {
+  "ru": "Нет, своя игра",
+  "en": "No, my own game"
+ },
+ "offer_gone": {
+  "ru": "Эта игра уже закончилась",
+  "en": "That game has just ended"
+ },
+ "link_ask": {
+  "ru": "Тебя зовут в игру %s. Присоединиться за Лео?",
+  "en": "You are invited to game %s. Join as Leo?"
+ },
+ "joining": {
+  "ru": "Лео спешит на помощь…",
+  "en": "Leo is on his way…"
+ },
+ "join_taken": {
+  "ru": "К Селене только что пришёл другой помощник",
+  "en": "Another helper has just joined Selena"
+ },
+ "join_none": {
+  "ru": "Такой игры сейчас нет",
+  "en": "There is no such game right now"
+ },
+ "join_busy": {
+  "ru": "Там уже играют вдвоём: занято",
+  "en": "Two are playing there already"
+ },
+ "join_version": {
+  "ru": "У вас разные версии игры. Обновите обе",
+  "en": "Your versions of the game differ. Update both"
+ },
+ "join_offline": {
+  "ru": "Нет связи с сервером",
+  "en": "No connection to the server"
+ },
+ "together": {
+  "ru": "Вдвоём",
+  "en": "Play together"
+ },
+ "together_text": {
+  "ru": "Селена — ружьё, Лео — меч. Когда кто-то играет за Селену один, игра сама предлагает прийти к нему. Чтобы позвать друга, начни игру и открой «Позвать друга» в паузе.",
+  "en": "Selena has the rifle, Leo has the sword. When somebody plays alone as Selena, the game offers to join them. To call a friend, start a game and open “Invite a friend” in the pause menu."
+ },
+ "find_game": {
+  "ru": "Найти Селену",
+  "en": "Find a Selena"
+ },
+ "searching": {
+  "ru": "Ищем, кто играет один…",
+  "en": "Looking for somebody who plays alone…"
+ },
+ "code": {
+  "ru": "Код друга",
+  "en": "Friend’s code"
+ },
+ "join_code": {
+  "ru": "Войти за Лео",
+  "en": "Join as Leo"
+ },
+ "your_name": {
+  "ru": "Твоё имя",
+  "en": "Your name"
+ },
+ "no_name": {
+  "ru": "без имени",
+  "en": "no name"
+ },
+ "adventures": {
+  "ru": "Продолжить общее приключение одному",
+  "en": "Go on alone with a shared adventure"
+ },
+ "adventure_with": {
+  "ru": "Приключение вдвоём: %s",
+  "en": "Adventure with %s"
+ },
+ "adventure_alone": {
+  "ru": "Дальше в одиночку: %s",
+  "en": "On alone, after %s"
+ },
+ "adventure_tip": {
+  "ru": "Откроется копия, как игра за Селену. Само приключение останется",
+  "en": "Opens a copy as a game of Selena. The adventure itself stays"
+ },
+ "beasts_n": {
+  "ru": "зверей: %d",
+  "en": "beasts: %d"
+ },
+ "invite": {
+  "ru": "Позвать друга",
+  "en": "Invite a friend"
+ },
+ "invite_text": {
+  "ru": "Назови другу этот код или пришли ссылку. Он войдёт за Лео. Чужим эту игру не предложат.",
+  "en": "Tell your friend the code or send the link. They will join as Leo. Strangers are not offered this game."
+ },
+ "copy_link": {
+  "ru": "Скопировать ссылку",
+  "en": "Copy the link"
+ },
+ "copied": {
+  "ru": "Ссылка скопирована",
+  "en": "The link is copied"
+ },
+ "invite_play": {
+  "ru": "Играть и ждать",
+  "en": "Play while waiting"
+ },
+ "invite_stop": {
+  "ru": "Больше не ждать",
+  "en": "Stop waiting"
+ },
+ "say_bye": {
+  "ru": "Попрощаться: %s",
+  "en": "Say goodbye to %s"
+ },
+ "bye_host": {
+  "ru": "%s уйдёт из твоей игры. Больше ему эту игру не предложат. Попрощаться?",
+  "en": "%s will leave your game and will not be offered it again. Say goodbye?"
+ },
+ "bye_guest": {
+  "ru": "Ты уйдёшь в главное меню, добыча останется у тебя. Попрощаться с игроком %s?",
+  "en": "You go back to the main menu and keep your loot. Say goodbye to %s?"
+ },
+ "helpers": {
+  "ru": "Принимать помощников",
+  "en": "Accept helpers"
+ },
+ "pair_title": {
+  "ru": "Селена и Лео снова вместе",
+  "en": "Selena and Leo, together again"
+ },
+ "pair_text": {
+  "ru": "На помощь пришёл Лео: %s. Зверей теперь больше, и они крепче",
+  "en": "Leo has come to help: %s. There are more beasts now, and they are tougher"
+ },
+ "pair_text_leo": {
+  "ru": "%s рядом. Зверей теперь больше, и они крепче",
+  "en": "%s is beside you. There are more beasts now, and they are tougher"
+ },
+ "mate_left": {
+  "ru": "%s прощается и уходит",
+  "en": "%s says goodbye and leaves"
+ },
+ "mate_gone": {
+  "ru": "%s: связь пропала",
+  "en": "%s: the connection is gone"
+ },
+ "line_lost": {
+  "ru": "%s: связь прервалась. Ждём минуту",
+  "en": "%s: the line broke. Waiting for a minute"
+ },
+ "line_back": {
+  "ru": "%s снова на связи",
+  "en": "%s is back"
+ },
+ "mate_lost": {
+  "ru": "нет связи, ждём",
+  "en": "no connection, waiting"
+ },
+ "mate_weak": {
+  "ru": "слабая связь",
+  "en": "weak connection"
+ },
+ "mate_down": {
+  "ru": "нужна помощь! %d",
+  "en": "needs help! %d"
+ },
+ "mate_door": {
+  "ru": "в пути",
+  "en": "on the way"
+ },
+ "mate_asleep": {
+  "ru": "просыпается в спальне",
+  "en": "wakes up in the bedroom"
+ },
+ "mate_menu": {
+  "ru": "в меню",
+  "en": "in the menu"
+ },
+ "mate_rune": {
+  "ru": "Новая руна у вас обоих: %s",
+  "en": "A new rune for both of you: %s"
+ },
+ "already_bought": {
+  "ru": "Это уже куплено, цена вернулась",
+  "en": "Already bought, the price is back"
+ },
+ "door_opened": {
+  "ru": "Печать снята: дверь открыта",
+  "en": "The seal is broken: the door is open"
+ },
+ "alone_text": {
+  "ru": "Можно продолжить отсюда одному, за Селену: это будет отдельная игра. Добыча этой прогулки попадёт и в твою собственную.",
+  "en": "You can go on from here alone, as Selena: it becomes a game of its own. The loot of this walk goes to your own game too."
+ },
+ "alone_on": {
+  "ru": "Продолжить отсюда одному",
+  "en": "Go on from here alone"
+ },
+ "alone_own": {
+  "ru": "Вернуться в свою игру",
+  "en": "Back to my own game"
+ },
+ "gift": {
+  "ru": "Добыча из похода вдвоём",
+  "en": "Loot from playing together"
+ },
+ "raise": {
+  "ru": "Поднять: %s",
+  "en": "Help up: %s"
+ },
+ "raised": {
+  "ru": "Тебя поднимает %s",
+  "en": "%s helps you up"
+ },
+ "down_wait": {
+  "ru": "Держись! Помочь может %s",
+  "en": "Hold on! Help may come: %s"
+ },
+ "down_give_up": {
+  "ru": "%s — не ждать и проснуться в спальне",
+  "en": "%s — give up and wake in the bedroom"
+ },
+ "sword_charged": {
+  "ru": "Меч заряжен лунным светом!",
+  "en": "The sword is charged with moonlight!"
+ },
+ "mark_here": {
+  "ru": "Сюда!",
+  "en": "Over here!"
+ },
+ "mark_help": {
+  "ru": "Помоги!",
+  "en": "Help me!"
+ },
+ "mark_thanks": {
+  "ru": "Спасибо!",
+  "en": "Thank you!"
+ },
+ "mark_stop": {
+  "ru": "Стой!",
+  "en": "Stop!"
+ },
+ "do_drink": {
+  "ru": "выпить",
+  "en": "drink"
+ },
+ "do_throw": {
+  "ru": "бросить",
+  "en": "throw"
+ },
+ "no_potions": {
+  "ru": "Зелий нет: их варит котёл в кузне",
+  "en": "No potions: the cauldron in the forge brews them"
+ },
+ "healthy": {
+  "ru": "Ты и так цел",
+  "en": "You are not hurt"
+ },
+ "drunk_potion_heal": {
+  "ru": "Раны затягиваются",
+  "en": "The wounds close"
+ },
+ "drunk_potion_moon": {
+  "ru": "Лунный свет в крови",
+  "en": "Moonlight in your blood"
+ },
+ "drunk_potion_stone": {
+  "ru": "Кожа твердеет, как камень",
+  "en": "Your skin hardens like stone"
+ },
+ "drunk_potion_speed": {
+  "ru": "Ноги сами несут",
+  "en": "Your feet fly"
+ },
+ "drunk_potion_torch": {
+  "ru": "Вокруг светло и спокойно",
+  "en": "Light and calm around you"
+ },
+ "caught": {
+  "ru": "Тебе бросили: %s",
+  "en": "Thrown to you: %s"
+ },
+ "tab_essences": {
+  "ru": "Эссенции",
+  "en": "Essences"
+ },
+ "tab_potions": {
+  "ru": "Зелья",
+  "en": "Potions"
+ },
+ "desc_potion_heal": {
+  "ru": "Возвращает здоровье, поднимает упавшего друга",
+  "en": "Gives health back, raises a fallen friend"
+ },
+ "desc_potion_moon": {
+  "ru": "Селене — лунные заряды, Лео — сияющий меч",
+  "en": "Moon charges for Selena, a shining sword for Leo"
+ },
+ "desc_potion_stone": {
+  "ru": "Укусы ранят вдвое слабее",
+  "en": "Bites hurt half as much"
+ },
+ "desc_potion_speed": {
+  "ru": "Бежишь быстрее",
+  "en": "You run faster"
+ },
+ "desc_potion_torch": {
+  "ru": "Светит в темноте, бережёт от болотных огней",
+  "en": "Lights the dark, guards from the lights of the swamp"
  }
 }

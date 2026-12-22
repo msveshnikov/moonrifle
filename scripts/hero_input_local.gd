@@ -4,7 +4,7 @@ extends HeroInput
 
 const MOUSE := 0.0022
 const PAD := Vector2(3.0, 2.0)      ## rad/s at full tilt
-const ACTIONS := ["jump", "fire", "shove", "interact", "ammo_next", "ammo_prev", "ammo_1", "ammo_2", "ammo_3", "heavy", "dodge"]
+const ACTIONS := ["jump", "fire", "shove", "interact", "ammo_next", "ammo_prev", "ammo_1", "ammo_2", "ammo_3", "heavy", "dodge", "drink", "throw", "potion_next", "potion_prev", "mark"]
 
 var touch_move := Vector2.ZERO
 var touch_look := Vector2.ZERO      ## pixels since the last frame

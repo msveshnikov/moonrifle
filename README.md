@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Status: playable](https://img.shields.io/badge/status-0.2%20playable-2ecc71?style=for-the-badge)
+![Status: playable](https://img.shields.io/badge/status-0.3%20playable-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -37,6 +37,8 @@ you: *"Again?"*
 | 🐺 **Cursed forest** | Hares, squirrels, hedgehogs, foxes, wolves and boars, and a bear at the far end. |
 | 🧭 **A clear next step** | One task at a time with an explanation, a marker that shows the way, and Felix, who tells you what to do if you ask him. |
 | 🌅 **Dawn** | A cleared ring of the forest comes back to life. |
+| 🧪 **Potions** | Healing, moon, stone skin, speed and torch: brew them in the cauldron, drink them or throw them to your partner. |
+| 🤝 **Alone or as a pair** | A second player joins as Leo, who fights with a sword. |
 
 For Windows, the browser and Android; in Russian and English.
 
@@ -59,6 +61,39 @@ The settings have a large interface for the TV, aim assist, gyroscope, the task 
 **First steps:** leave through the big gate of the hall, shoot what glows, bring the trophies home. Brew them in the cauldron in the cellar, forge
 charges on the anvil, then break the seals of the greenhouse and the library.
 
+## Playing together
+
+![Selena and Leo in the forest](renders/previews/game/pair.jpg)
+
+**Selena** shoots from afar. **Leo**, her brother, fights up close: a three-hit combo, a heavy blow, a parry that opens the weak spot, and a roll.
+There are never more than two in a world.
+
+- **With anybody:** if somebody is playing alone when you start the game, it asks whether you want to join them as Leo. Yes, and you stand beside
+  her at once. No, and you play your own game as Selena. In your own game somebody may come to help you in the same way; switch that off with
+  *Accept helpers* in the settings.
+- **With a friend:** start your game, open *Invite a friend* in the pause menu and send the link or the four letters. Your friend opens the link, or enters the
+  letters under *Play together* on the title. Such a game is not shown to anybody else.
+- **Harder for two:** more beasts, tougher beasts, and some with a crust over the weak spot. Leo's heavy blow breaks it, or a fire or burst charge.
+- **Help each other:** throw a potion to your partner, raise them within 20 seconds when they fall, shoot a moon charge into Leo's raised sword and it hits twice as hard.
+- **No chat,** only four gestures: *here*, *help*, *thanks*, *stop*.
+- **Nobody loses anything.** The world is saved in Selena's game. Leo's own game stays as it was and gets a share of the loot; when Selena leaves, Leo can go on
+  from the same place alone. A broken connection waits for a minute, and both can play on meanwhile.
+
+Both need the same version of the game. The browser, Windows and Android can play together.
+
+| Together | Mouse and keyboard | Gamepad | Phone |
+|---|---|---|---|
+| Drink a potion, throw it | `R`, `G` | D-pad up, down | bottle and arrow above the stick |
+| Another potion | `T` | D-pad right | the small arrow |
+| Gestures | `V`, then `1` to `4` | right stick pressed, then D-pad | speech button |
+
+| Leo | Mouse and keyboard | Gamepad | Phone |
+|---|---|---|---|
+| Slash, three in a row; a lunge while sprinting | left button | `RT` | sword |
+| Heavy blow | `F` or middle button | `RB` | big slash |
+| Shield, at the last moment a parry | hold right button | hold `LT` | hold the shield |
+| Roll | `Q` or `C` | `B` | round arrow |
+
 ## Pictures from the game
 
 | | |
@@ -79,26 +114,8 @@ charges on the anvil, then break the seals of the greenhouse and the library.
 
 </details>
 
-## Coming next: Leo and a second player
+## Coming next
 
-> In development. None of this is in version 0.2 yet. Leo himself can already be played from the source with `--hero=leo`.
-
-<div align="center">
-
-![Selena and Leo](renders/previews/char_leo_selena.jpg)
-
-<sub>Selena and Leo in the game</sub>
-
-</div>
-
-**Leo** is Selena's brother. She shoots from afar, he fights up close: a three-hit combo, a heavy blow, a parry that
-opens the weak spot of a beast, and a dodge.
-
-- 🤝 **Two heroes, nobody else.** If somebody is playing alone when you start, the game asks whether you want to join
-  them as Leo. Say no, and you play your own game as Selena. For a friend there is a link or a code.
-- 🛡️ **Harder together.** More beasts, tougher beasts, and some with a shell over the weak spot: Leo breaks it, Selena
-  takes the shot.
-- 🧪 **Potions** to drink or to throw to your partner, and a hand to help them up when they fall.
 - 🌲 **Three more rings:** the Thicket, the Swamp and the Heart of the forest, each with new beasts and a boss.
 - 🗝️ **More castle:** observatory, armory, potion room, family gallery, and one locked door on the top floor.
 
@@ -119,7 +136,7 @@ The goal is a complete game of two to three hours that can still be finished alo
 **Stage 2: two heroes and the whole forest**
 
 - [x] [Task 6](task6.md): Leo and sword fighting ([report](report_task6.md))
-- [ ] [Task 7](task7.md): playing together, potions, release 0.3
+- [x] [Task 7](task7.md): playing together, potions, release 0.3 ([report](report_task7.md))
 - [ ] [Task 8](task8.md): new beasts, bosses and props
 - [ ] [Task 9](task9.md): rings 2 to 4 and the new rooms
 - [ ] [Task 10](task10.md): story, balance, release 1.0
@@ -232,12 +249,16 @@ godot --headless --fixed-fps 60 --path . -- --tour --hero=leo --duel=wolf:stats 
 Raw input: `blender/tripo/raw/leo_rigged.glb`, `leo_sword.glb`. Code: `leo_moves.py` (key poses), `lib_coat.py` (coat bones and cloth). Numbers of the sword: `SWORD` in
 `build_population.py`, the rest at the top of `scripts/hero_leo.gd`. Moves for `duel.sh`: combo, heavy, lunge, parry, block, break, dodge, walk, fight, death, pair.
 
-| Leo | Mouse and keyboard | Gamepad | Phone |
-|---|---|---|---|
-| Slash, three in a row; a lunge while sprinting | left button | `RT` | sword |
-| Heavy blow | `F` or middle button | `RB` | big slash |
-| Shield, at the last moment a parry | hold right button | hold `LT` | hold the shield |
-| Roll | `Q` or `C` | `B` | round arrow |
+### Task 7: two players and potions
+```
+bash tools/coop_test.sh                                                   # two or three headless games and a local copy of the relay, about 25 minutes
+bash tools/coop_test.sh play|bad|race|leave|shots                         # one part of it: clean line, 150 ms with 5 % late, two at once, every way of leaving, pictures
+EXE=build/windows/Moonrifle.exe bash tools/coop_test.sh play              # the packed build
+LIVE=1 bash tools/coop_test.sh live                                       # one short round over the real relay, in a test room players never see
+python tools/make_potion_icons.py                                         # assets/ui/icons/potion_*.png
+```
+Needs `node` and the relay of the neighbour project (`RELAY=../village/server`); it is copied, not changed. Messages, ownership and what a new level or boss needs: [docs/protocol.md](docs/protocol.md).
+Every number of playing together and of the potions: `assets/data/coop.json`.
 
 In task 1 the three `build_*` scripts take `-- --only name1,name2` and `-- --no-render`; `terrain.py` takes `-- --no-render`.
 `location_sheets.py` reads the Godot screenshots as JPG from `renders/previews/godot/`; copy new ones there by hand.

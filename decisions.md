@@ -237,3 +237,37 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Camera:** 2.9 m, over the right shoulder by 0.72 m, otherwise his own back hides the beast. When he falls it rises and looks at him.
 - Camera shake can be switched off in the settings, for both heroes.
 - Texts: `<key>_leo` in `texts.json` wins when Leo is played.
+
+## Task 7: two players and potions
+### Finding each other
+- **The lobby is six rooms of its own** on the shared relay (`moonrifle-lob<protocol>-<0..5>`), because the relay lets 16 into a room. Only Selenas who play alone wait there; a pair leaves it.
+- **The first question takes two seconds at most.** Without a partner or a connection the title just goes on, and keeps asking quietly every 12 s while it is open.
+- **The question names the player** ("Прямо сейчас Алиса играет за Селену"), names are optional and limited to 16 letters. Without a name the text of the design is used. There is no chat.
+- **Protocol and version must be equal.** Players of different versions never see each other, so an old build cannot spoil a game.
+- **Partner of last time first**, a game somebody was sent away from is not offered to him again (kept by a random word per installation, no personal data).
+
+### Who decides
+- **The level belongs to whoever was in it first**; if both claim it, to Selena's side. When he leaves or is lost, the other one adopts the beasts as they stand. Nothing here is about ring 1, see `docs/protocol.md`.
+- **The one who strikes checks the hit, the owner counts the damage; the one who is bitten decides whether it hurts.** So aiming, dodging and the shield feel as they do alone, whatever the line does.
+- **Every event is numbered, kept and repeated until confirmed**, also over a broken line; kills carry the number of the life that ended. That is what makes "nothing twice" true.
+- **Selena's side sells doors and runes.** The guest pays when he asks and gets it back if she was faster.
+- **A broken line:** both play on for 60 s in their own copy of the world and are put together again. After that the pair is over.
+
+### Saves
+- The guest plays in `user://pair/<partner>.json`; his own `save.json` is not opened for writing at all while he is a guest. What he collected waits in `gift.json` and is unpacked once in his own game.
+- **The gift has a cap** per kind (4 tufts, 3 fangs … 2 moon essences), so that helping is worth it and does not skip the own game.
+- "Go on from here alone" makes a third file, the common adventure stays for the next time together.
+- Loot is rolled on each side for itself: both get their own, nothing to quarrel about.
+
+### Balance for two (all in `assets/data/coop.json`)
+- 1.5 times the beasts, 1.6 times the health, 18 kills and the bear for the ring instead of 12, two wolves may attack at once instead of one, a pack divides itself between the two.
+- Crust on foxes, wolves and boars (35 to 60 %). A body hit through it does 30 %. The heavy blow, a burst or a fire charge breaks it.
+- Fallen: 20 s, raising takes 1.2 s and gives 40 % of the health. E after the first second gives up.
+- No slow motion for two: only the beast in the crosshair slows down, to 35 %.
+- The push of a bite is capped at the strength of 60 damage.
+
+### Potions
+- Heal 60 · three moon charges for Selena or 20 s of a shining sword for Leo · stone skin, half damage for 45 s · speed 1.3 for 30 s · torch for 120 s. Three of each at most.
+- **The cauldron has two pages**, essences and potions; with 13 recipes in one list nobody found the potions.
+- Drinking takes no time and does not stop the hero. A throw goes to the partner when he is within 15 m and 40° of the view, else to the ground ahead. Alone it can be thrown too and picked up again.
+- `R` drink, `G` throw, `T` the next one, `V` and `1`–`4` gestures; gamepad on the D-pad; three buttons above the stick on the phone.

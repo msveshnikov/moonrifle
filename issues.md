@@ -79,5 +79,17 @@
 - The coat may cut slightly into the thigh in the roll and in the deepest lunge.
 - Runes, charges and upgrades still speak of the rifle; Leo's upgrades come with task 10. The hooks `Game.effect("sword_damage")` and `Game.effect("stamina_cost")` exist.
 - The puppet hero was tested inside one game, not over a network.
-- Loading a save made by 0.2 was not tried with a real file: format, version and path of Selena's save are unchanged.
+- Loading a save made by 0.2 was not tried with a real file. (Done in task 7: works.)
 - One of nine headless runs of `autotest.sh leo` at 20 frames a second gave no result within 100 s while Blender was busy on the same machine; the other eight passed. Not explained.
+
+## Task 7
+- **Nobody has played this as two people.** Everything below was done by bots on one computer. Feel of the fight for two, difficulty, gestures and all new sounds need people.
+- **An update of the Android app from 0.2 needs a new installation, and that deletes the save.** The 0.2 APK was signed on the server with another debug key. From 0.3 on the key is the one of this PC (`~/.android/debug.keystore`).
+- **The relay is a shared one without accounts.** A changed client could cheat its partner within the limits that are checked (types, ranges, distances). It cannot touch the partner's own save or bag.
+- **With a round trip of 400 ms** the partner is shown 300 to 400 ms late. Own moves, hits and dodges are not delayed.
+- **After a broken line** beasts both had killed or wounded in their own copies are put together by the owner of the level; what the other one did to them in that minute may be lost, his loot is not.
+- New lines of Felix (`pair`, `pair_left`, `q_ring_pair`) are text only.
+- `callable = object.method` does not keep a `RefCounted` alive: a timer with `link.close` closed the socket at once and the last message was lost on a slow line. Use `func(): link.close()`.
+- A texture that is loaded inside `_draw` and held by nobody is drawn white. `UiKit.icon_texture` keeps them.
+- `PORT=1 TO=$PORT cmd` in bash: the second one sees the new value. The proxy of the test talked to itself.
+- `ERROR: Parameter "material" is null` in headless runs comes from the dummy renderer; 0.2 prints it too.

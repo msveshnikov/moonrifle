@@ -53,6 +53,9 @@ var _want_t := 0.0
 var _rest_t := 0.0                         ## until the shield may go up again
 var _let_go := true                        ## the block button was released since the last shield
 var _palm: Node3D
+var _blade_mesh := []
+var _blade_glow: StandardMaterial3D
+var _blade_lamp: OmniLight3D
 var _fallen := 0.0                         ## seconds since he fell, for the camera
 
 
@@ -62,12 +65,16 @@ func _init() -> void:
 	_suffix = "_sword"
 	_pace = [1.28, 4.66]
 	eye = 1.68
+	_moves = MOVES.merged({"drink": ["drink", 0.15, 1.75, 1.6], "throw": ["throw", 0.3, 1.25, 1.7], "wave": ["wave", 0.1, 2.0, 1.3]}, true)
 	_cam = {"dist": 2.9, "aim_dist": 2.9, "side": 0.72, "aim_side": 0.72, "fov": 68.0, "aim_fov": 68.0}
 
 
 func _made() -> void:
 	_fight = CreatureVisuals.data("leo").fight
 	_palm = model.find_child("SOCKET_shield", true, false)
+	_blade_glow = Potions.blade_glow()
+	for m: MeshInstance3D in weapon.find_children("*", "MeshInstance3D", true, false) + ([weapon] if weapon is MeshInstance3D else []):
+		_blade_mesh.append(m)
 	shield = ShotFx.Shield.new()
 	add_child(shield)
 	trail = ShotFx.Trail.new()
@@ -76,6 +83,48 @@ func _made() -> void:
 
 func energy() -> float:
 	return stamina / STAMINA
+
+
+## The sword is charged with moonlight, by a potion or by a shot of Selena into the raised blade.
+func glowing() -> bool:
+	return buffed("potion_moon")
+
+
+## Where a moon charge can catch the raised sword.
+func sword_spot() -> Vector3:
+	return _palm.global_position.lerp(global_position + Vector3.UP * 1.25, 0.4)
+
+
+func charge(seconds: float) -> void:
+	buffs["potion_moon"] = maxf(float(buffs.get("potion_moon", 0.0)), seconds)
+	Sfx.play_at("sword_charged", global_position, 2.0)
+	Potions.splash(self, "potion_moon")
+	_tell("enchant", {"item": "potion_moon"})
+
+
+func _show_buffs(dt: float) -> void:
+	super(dt)
+	var on := glowing()
+	if on != (_blade_lamp != null):
+		for m: MeshInstance3D in _blade_mesh:
+			m.material_overlay = _blade_glow if on else null
+		if on:
+			_blade_lamp = OmniLight3D.new()
+			_blade_lamp.light_color = Color(0.5, 0.72, 1.0)
+			_blade_lamp.omni_range = 4.5
+			weapon.add_child(_blade_lamp)
+			var tip := model.find_child("MARK_blade_tip", true, false) as Node3D
+			if tip:
+				_blade_lamp.global_position = tip.global_position.lerp(weapon.global_position, 0.45)
+		else:
+			_blade_lamp.queue_free()
+			_blade_lamp = null
+	if on:
+		var last := clampf(float(buffs.potion_moon) / 1.5, 0.25, 1.0)
+		_blade_lamp.light_energy = (1.7 + 0.3 * sin(Time.get_ticks_msec() * 0.012)) * last
+		trail.power = 2.4
+	else:
+		trail.power = 1.0
 
 
 func blocking() -> bool:
@@ -471,13 +520,16 @@ func _clear_to(p: Vector3) -> bool:
 func _cut(o: Beast, weak: bool, at: Vector3) -> void:
 	_touched[o] = true
 	combat_t = 0.0
-	var sw: Dictionary = Game.loot.sword
 	var stop: float = 0.15 if weak else {"heavy": 0.13, "slash_3": 0.09, "lunge": 0.09}.get(act, 0.06)
 	_freeze = maxf(_freeze, stop)
 	shake(0.55 if weak or act == "heavy" else 0.28)
 	_tell("hit", {"stop": stop})
 	struck.emit(o, {"act": act, "weak": weak, "at": at, "dir": _dir, "stop": stop, "heavy": act == "heavy", "strong": act in ["slash_3", "lunge", "heavy"],
-		"damage": float(sw.damage["light" if act in LIGHT else act]) * Game.effect("sword_damage", 1.0)})
+		"glow": glowing(), "damage": damage_of(act, glowing())})
+
+
+static func damage_of(a: String, glow: bool) -> float:
+	return float(Game.loot.sword.damage["light" if a in LIGHT else a]) * Game.effect("sword_damage", 1.0) * (float(Net.coop_data().glow.damage) if glow else 1.0)
 
 
 # ------------------------------------------------------------------ bites
