@@ -591,7 +591,7 @@ func _credits() -> void:
 	_skip = false                                     # whoever has skipped the scene may still read the names, or skip them too
 	_said = 0.0
 	_t = 1.0
-	Sfx.set_theme("credits" if Sfx.music.has("credits") else "dawn")
+	Sfx.set_theme("credits")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	v.custom_minimum_size.x = 900

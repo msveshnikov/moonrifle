@@ -350,3 +350,8 @@ cellar vaults along the walls of the forge (2.3 m).
 ### Tests
 - `--level=<id>` starts from the title in any place with everything before it done, in a save of its own (`user://test_level.json`).
 - `tools/saves/` holds games as 0.2 and 0.3 wrote them, made by hand from the code of those tags.
+
+## Task 10: sound
+- **Voices:** all lines of Felix, Mother, the Shooter and the Darkness in the short scenes are spoken, and 26 of Felix's 107 silent lines (first steps into a ring, dawns, bosses, new rooms, the pair). Selena and Leo stay text.
+- Takes were cut by the word times of ElevenLabs. The two long takes came without word times: `tools/align_voice.py` finds the lines from pauses and lengths; on a take with known times it was right to about 0.4 s.
+- **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). A file `<theme>_1.ogg` takes over by itself.

@@ -12,3 +12,9 @@
 Themes: `menu`, `castle`, `forest`, `fight`, `dawn`. The game finds the files by itself; more takes of a theme are simply added to the random choice.
 
 Before the game is ever sold, the ElevenLabs and Suno files must be made again on a paid plan.
+
+## Added for 1.0
+
+- `voice/<lang>/s_*.mp3` (lines of the short scenes) and 26 more lines of Felix per language: ElevenLabs, model eleven_v4, **free plan: non-commercial use**.
+  Felix: the designed voice of task 5. Mother: stock voice "Lily". The First Shooter: library voice "Maxim - Premium Baritone". The Darkness: Mother's voice, lowered and doubled with ffmpeg.
+- The places `thicket`, `swamp`, `heart`, `boss`, `last`, `mother` and `credits` have no recordings of their own: the game plays the ten Suno tracks above slower, muffled and in a larger room (`MOODS` in `scripts/sfx.gd`).

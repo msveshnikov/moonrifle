@@ -1545,8 +1545,9 @@ func _music() -> void:
 	if fight:
 		_hint_t = 6.0
 	_hint_t = maxf(0.0, _hint_t - get_process_delta_time())
-	var calm: String = "dawn" if Game.cleared(level_id) else {"ring3": "swamp", "ring4": "heart", "mother": "castle"}.get(level_id, "forest")
-	Sfx.set_theme(("boss" if Sfx.music.has("boss") and _boss_near() else "fight") if _hint_t > 0.0 else (calm if Sfx.music.has(calm) else "forest"))
+	var calm: String = "dawn" if Game.cleared(level_id) else {"ring2": "thicket", "ring3": "swamp", "ring4": "heart", "mother": "mother"}.get(level_id, "forest")
+	var war: String = "fight" if not _boss_near() else ("last" if level_id == "mother" else "boss")
+	Sfx.set_theme(war if _hint_t > 0.0 else calm)
 
 
 var _idle_t := 0.0

@@ -5,6 +5,10 @@ extends Node
 const DIR := "res://assets/audio/"
 const EXT := ["mp3", "ogg", "wav"]
 const RESUME_MS := 60000
+## Places without a piece of their own (files <theme>_1.ogg come first as soon as they exist): [the theme whose pieces are played, how fast
+## and low, muffled above this many Hz (0 = not), room]. Slower is lower too, so a wood becomes a swamp and a waltz a graveyard.
+const MOODS := {"thicket": ["forest", 0.93, 0.0, 0.2], "swamp": ["forest", 0.8, 2600.0, 0.4], "heart": ["menu", 0.78, 4200.0, 0.55], "boss": ["fight", 0.9, 0.0, 0.25], "last": ["fight", 0.84, 0.0, 0.45],
+	"mother": ["castle", 0.86, 3600.0, 0.5], "credits": ["dawn", 0.92, 0.0, 0.2]}
 
 var streams := {}                          ## name -> [AudioStream]
 var music := {}                            ## theme -> [path]
@@ -19,6 +23,8 @@ var _amb: AudioStreamPlayer
 var _amb_name := ""
 var _voice: AudioStreamPlayer
 var _loops := {}
+var _low: AudioEffectLowPassFilter
+var _room: AudioEffectReverb
 var missing := {}
 var played := {}                           ## counts, for the autotest
 
@@ -28,6 +34,13 @@ func _ready() -> void:
 	for b in ["Music", "SFX", "Voice"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	_low = AudioEffectLowPassFilter.new()
+	_low.resonance = 0.3
+	_room = AudioEffectReverb.new()
+	_room.room_size = 0.85
+	_room.damping = 0.6
+	for e: AudioEffect in [_low, _room]:
+		AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), e)
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -186,7 +199,9 @@ func set_theme(t: String) -> void:
 
 
 func _next_track(fade: float) -> void:
-	var list: Array = music.get(theme, music.get({"dawn": "forest", "swamp": "forest", "boss": "fight"}.get(theme, "castle"), []))
+	var mood: Array = MOODS.get(theme, []) if not music.has(theme) else []
+	var list: Array = music.get(theme, music.get(mood[0] if mood else "castle", []))
+	_colour(mood)
 	var old := _mus[_cur]
 	create_tween().tween_property(old, "volume_db", -60.0, fade)
 	get_tree().create_timer(fade, true, false, true).timeout.connect(func():
@@ -209,8 +224,20 @@ func _next_track(fade: float) -> void:
 	_left.erase(theme)
 	p.stream = load(track)
 	p.volume_db = -40.0
+	p.pitch_scale = float(mood[1]) if mood else 1.0
 	p.play(from)
 	create_tween().tween_property(p, "volume_db", -4.0, fade * 0.6)
+
+
+## The room the music sounds in. In a browser the pieces are only slower: there the bus has no effects.
+func _colour(mood: Array) -> void:
+	var b := AudioServer.get_bus_index("Music")
+	AudioServer.set_bus_effect_enabled(b, 0, mood and float(mood[2]) > 0.0)
+	AudioServer.set_bus_effect_enabled(b, 1, mood and float(mood[3]) > 0.0)
+	if mood:
+		_low.cutoff_hz = maxf(float(mood[2]), 200.0)
+		_room.wet = float(mood[3]) * 0.5
+		_room.dry = 1.0 - float(mood[3]) * 0.35
 
 
 func _music_end(i: int) -> void:

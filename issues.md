@@ -124,3 +124,8 @@
 - The bots found three faults in the last runs: the crawler that bit from under the ground, the drowned one that clawed the air (both solved, see `decisions.md`), and a test that set the hero on top of a rock or a stump. It now looks for level, open ground.
 - A beast in the mire does not reach a hero who stands on something a metre high, and does not climb over the boardwalk.
 - `coop_test.sh bad_mother` asked for the boss before the news of it had crossed the slow line (0.1 s). Solved in the test.
+
+## Task 10: sound
+- Suno's free plan has no download credits left (0). Two songs "Moonrifle - Boss" were made on 2026-12-23 and lie in the Suno library, but they could not be downloaded. Nothing was bought.
+- ElevenLabs: about 160 of the 10 000 characters of this month are left. 81 lines of Felix have text only.
+- Nobody has listened to the new voices, their Russian stress or the changed music. In a browser the music is only slower: effects on the bus are not expected to work there (not checked).
