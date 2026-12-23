@@ -58,12 +58,16 @@ func note(t: String) -> void:
 	if out == "":
 		return
 	if _file == null:
-		_file = FileAccess.open(ProjectSettings.globalize_path("res://" + out + "play.txt"), FileAccess.WRITE)
+		_file = FileAccess.open(_at_disk("play.txt"), FileAccess.WRITE)
 	_file.store_line(t)
 	_file.flush()
 
 
 var _file: FileAccess
+
+
+func _at_disk(n: String) -> String:
+	return out + n if out.is_absolute_path() else ProjectSettings.globalize_path("res://" + out + n)
 
 
 func _stamp() -> String:
@@ -75,7 +79,7 @@ func run() -> void:
 	seed(int(sd) if sd.is_valid_int() else 1)
 	Game.settings.lang = "ru"
 	out = str(Game.flags.get("out", "build/whole/x")) + "/"
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + out))
+	DirAccess.make_dir_recursive_absolute(_at_disk(""))
 	brain = Brain.new()
 	brain.skill = float(Game.flags.get("skill", 0.5))
 	if Game.flags.has("from"):
@@ -106,7 +110,7 @@ func _told(s: Dictionary) -> void:
 		spent[_step] = float(spent.get(_step, 0.0)) + clock - _step_at
 		note("%s  %-12s %5.1f min   deaths %d, kills %d, shots %d, moon %d+%d, heal %d, items %s" % [_stamp(), _step, (clock - _step_at) / 60.0, Game.s.deaths, Game.s.kills, Game.s.shots,
 			Game.count("ammo_moon"), Game.count("essence_moon"), Game.count("potion_heal"), _bag()])
-		Game.write_save(ProjectSettings.globalize_path("res://" + out + s.id + ".json"))
+		Game.write_save(_at_disk(s.id + ".json"))
 	_step = s.id
 	_step_at = clock
 	_loops = 0

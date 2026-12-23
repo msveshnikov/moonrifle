@@ -9,6 +9,7 @@ const PHASE_CHARGES := 3                    ## that Selena gets when a boss goes
 const PICK_RADIUS := 1.7
 const HELPERS := ["lynx", "drowned", "shade", "wolf", "stag", "owl", "fox", "toad", "crawler", "knight"]      ## whom a boss or a beacon calls; the place in this list is a part of the number: only append
 const HELPER_NID := 90000
+const CALLED_LOOT := 0.4                    ## those carry little
 
 var level: Node3D
 var level_id := ""
@@ -89,7 +90,7 @@ func _ready() -> void:
 		t.world = self
 		add_child(t)
 	elif Game.flags.has("whole"):
-		var g: GDScript = load("res://scripts/whole_test.gd")
+		var g: GDScript = load("res://scripts/%s.gd" % ("whole_pair" if Game.flags.has("coop") else "whole_test"))
 		if g == null or not g.can_instantiate():
 			get_tree().quit(2)
 			return
@@ -127,7 +128,7 @@ func _notification(what: int) -> void:
 			else:
 				get_tree().quit()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
-			if playing and not Game.flags.has("autotest") and not Game.flags.has("tour") and not Game.flags.has("coop") and not Game.flags.has("rings"):
+			if playing and not Game.flags.has("autotest") and not Game.flags.has("tour") and not Game.flags.has("coop") and not Game.flags.has("rings") and not Game.flags.has("whole"):
 				quit_save()
 				if not busy and not menus.is_open():
 					pause()
@@ -809,7 +810,7 @@ func _on_killed(b: Beast, weak: bool) -> void:
 		ui.toast(Tx.t("weak_kill" if weak else "kill"), UiKit.GOLD if weak else UiKit.TEXT)
 	Game.killed(b.zone, b.id, life)
 	for d in Game.loot.drops[b.kind]:
-		if randf() < float(d.chance) + float(d.get("curse", 0.0)) * float(b.zone.curse):
+		if randf() < (float(d.chance) + float(d.get("curse", 0.0)) * float(b.zone.curse)) * (CALLED_LOOT if b.zone.has("nid") else 1.0):
 			_drop(d.item, randi_range(int(d.count[0]), int(d.count[1])), b.global_position)
 	check_ring()
 

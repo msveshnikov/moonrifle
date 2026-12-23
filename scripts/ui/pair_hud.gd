@@ -67,7 +67,7 @@ func _choose(i: int) -> void:
 
 
 func _process(dt: float) -> void:
-	visible = Game.paired and coop != null and coop.mate != null
+	visible = Game.paired and coop != null and coop.mate != null and not (world and world.story and world.story.playing)
 	if not visible:
 		open_t = 0.0
 		return

@@ -63,7 +63,8 @@ case "${1:-all}" in
   shots) mkdir -p renders/coop; SHOTS=1; play shots $PORT --shots ;;
   touch) mkdir -p renders/coop; SHOTS=1; play touch $PORT --shots --touch --short ;;
   live) play live "" --short ;;
-  ring?|mother) play "$1" $PORT --ring=$1:${SEED:-1} ;;                # the two in a new place: beasts and the boss
+  ring?|mother) play "$1" $PORT  --ring=$1:${SEED:-1} $FLAGS ;;                # the two in a new place: beasts and the boss
+  whole) LIMIT=${LIMIT:-9000}; play whole $PORT --whole=${SEED:-1} $FLAGS ;;      # the whole game for two, one to two hours
   bad_ring?|bad_mother) play "$1" $BAD --ring=${1#bad_}:${SEED:-1} ;;
   all) play play $PORT --third; play bad $BAD --third; play bad_guest_bye $BAD --end=guest_bye; play bad_host_bye $BAD --end=host_bye; play race $PORT --race --third; leave ;;
   *) play "$1" $PORT --end=$1 ;;
