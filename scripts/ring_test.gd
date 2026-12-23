@@ -12,7 +12,7 @@ var id := ""
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	id = str(Game.flags.rings).get_slice(":", 0)
-	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "moves", "beasts", "boss", "dawn"])
+	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "boss", "dawn"])
 	seed(int(Game.flags.get("seed", 5)))
 	Game.settings.lang = "ru"
 	Game.s = Game.test_state(id)
@@ -53,6 +53,9 @@ func _walk() -> void:
 			Game.s.doors[g.name] = true
 			world._gate_gone(g, true)
 	hero.invulnerable = 9999.0
+	if world.wisps:                                        # they would draw the bot off the planks: see _wisps()
+		for o in world.wisps.list:
+			world.wisps.put_out(o)
 	await wait(0.5)
 	var lines := [["path", world.layout.path]]
 	for i in world.layout.get("branches", []).size():
@@ -109,12 +112,80 @@ func _gates() -> void:
 			bot.aim = false
 		else:
 			await walk_to(p, 2.0 if g.needs == "pierce" else 1.6, 5.0, g.needs == "pierce")
+			if g.needs == "pierce":                    # the lunge comes out of a sprint
+				bot.move = Vector2(0, 1)
+				bot.sprint = true
 			bot.press("fire" if g.needs == "pierce" else "heavy")
+			await wait(0.25)
+			bot.move = Vector2.ZERO
+			bot.sprint = false
 			await wait(1.6)
 		if not check("%s opens %s" % [Game.hero_id, g.name], Game.door_open(g.name)):
 			world.strike_gates(p, g.needs)
 		await wait(2.6)
 		check("the way is free", world.level.find_child(g.instances[0], true, false) == null)
+	_calm(false)
+
+
+## The lights of the swamp: they draw a hero who stands there, the torch and a shot put them out, the deep gives the hero back.
+func _wisps() -> void:
+	if not world.wisps:
+		return
+	_calm(true)
+	world.wisps.free()                                     # the walk has put them out
+	world.wisps = WispField.make(world, world.layout.wisps)
+	world.level.add_child(world.wisps)
+	hero.buffs.clear()
+	var free := []
+	for o in world.wisps.list:
+		if o.out:
+			continue
+		var p: Vector3 = o.from
+		var ray: Dictionary = hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p + Vector3.DOWN * 4.0, Hero.LAYER_WORLD))
+		if ray and ray.position.y > -0.9:
+			free.append([o, ray.position])
+	var o: Dictionary = free[0][0]
+	var d0 := Vector3.ZERO
+	var most := 0.0
+	var drawn := 0
+	for f in free:                                         # a rail or a root holds the hero at some of them
+		o = f[0]
+		d0 = Beast._flat(o.to - o.from).normalized()
+		hero.teleport(f[1] - d0 * 3.0 + Vector3.UP * 0.6, 0)
+		await wait(0.3)
+		var a := hero.global_position
+		await wait(3.0)
+		var moved := Beast._flat(hero.global_position - a).dot(d0)
+		most = maxf(most, moved)
+		drawn += int(moved > 1.0 and o.k > 0.2)
+	check("wisps draw the hero after them", drawn * 2 >= free.size(), "%d of %d, up to %.1f m in 3 s" % [drawn, free.size(), most])
+	hero.buffs["potion_torch"] = 30.0
+	hero.teleport(o.wisp.home - d0 * 3.0 + Vector3.UP * 0.4, 0)
+	await wait(0.4)
+	check("the torch puts it out", o.out)
+	hero.buffs.erase("potion_torch")
+	var s: Dictionary = free[-1][0]
+	world.wisps.shot(s.wisp.global_position + Vector3(4, 0, 0), s.wisp.global_position - Vector3(4, 0, 0))
+	check("a shot puts one out", s.out)
+	# the deep: where the last wisp leads
+	var firm := LevelBuilder.v3(world.layout.path[-1])
+	hero.teleport(LevelBuilder.v3(world.layout.path[1]) + Vector3.UP * 0.3, 0)
+	await wait(0.8)
+	firm = hero.firm
+	var deep := Vector3.INF
+	for w in world.layout.wisps:
+		var q := LevelBuilder.v3(w.to)
+		var hit: Dictionary = hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 3.0, q + Vector3.DOWN * 6.0, Hero.LAYER_WORLD))
+		if hit and hit.position.y < float(world.layout.mire.deep) - 0.1:
+			deep = hit.position
+			break
+	check("a wisp leads over the deep mire", deep != Vector3.INF)
+	if deep != Vector3.INF:
+		hero.invulnerable = 0.0
+		hero.health = 100.0
+		hero.teleport(deep + Vector3.UP * 0.1, 0)
+		await wait(3.2)
+		check("the mire gives the hero back, a little poorer", hero.global_position.distance_to(firm) < 1.5 and hero.health < 100.0 and hero.health > 60.0 and not hero.frozen, "%s, health %d" % [hero.global_position, hero.health])
 	_calm(false)
 
 

@@ -266,3 +266,136 @@ def ring2(Level):
     dawn = sunrise(night, [.12, .22, .42], [.70, .42, .26], [1.0, .62, .28], [.72, .70, .66], [.62, .50, .30], [1.0, .80, .52])
     L.save(dict(night=night, dawn=dawn), "night")
     return s
+
+
+# ================================================================ 3: the swamp (concept/locations/swamp_night.png)
+def ring3(Level):
+    W = -.05
+    s = Scene(Level, R3, "Swamp", "swamp", terrain=dict(tint=[.80, .98, .86], brightness=1.05, path_brightness=1.1), mire=dict(slow=-.27, deep=-1.0, speed=.55, seconds=1.1, damage=12))
+    put, L, rng = s.put, s.L, s.rng
+    walks = []
+
+    def walk(ax, az, bx, bz, crooked=1.0):
+        """Planks on posts from a to b; the deck lies at .30."""
+        d = math.hypot(bx - ax, bz - az)
+        yaw = math.degrees(math.atan2(bx - ax, bz - az))
+        n4, rest = int(d // 4), d % 4
+        two = 0 if rest <= .4 else 1 if rest <= 2 else 2
+        L.K("boardwalk_ramp", ax + (bx - ax) * -.35 / d, .02, az + (bz - az) * -.35 / d, yaw + 180)
+        for i in range(n4 + two):
+            ln = 4.0 if i < n4 else 2.0
+            c = i * 4 + 2.0 if i < n4 else d - 1.0 if i == n4 + two - 1 else n4 * 4 + 1.0
+            side = rng.uniform(-.14, .14) * crooked
+            x, z = ax + (bx - ax) * c / d + math.cos(math.radians(yaw)) * side, az + (bz - az) * c / d - math.sin(math.radians(yaw)) * side
+            L.K("boardwalk_4" if ln == 4 else "boardwalk_2", x, rng.uniform(-.015, .015), z, yaw + rng.uniform(-2.2, 2.2) * crooked + (180 if rng.random() < .5 else 0))
+        L.K("boardwalk_ramp", bx + (bx - ax) * .35 / d, .02, bz + (bz - az) * .35 / d, yaw)
+        walks.append((ax, az, bx, bz))
+        for q in np.arange(0, d, 1.5):
+            s.taken.append((ax + (bx - ax) * q / d, az + (bz - az) * q / d, 1.5))
+
+    walk(0, 8.6, 0, 24.6)
+    walk(-1.0, 27.2, -5.4, 34.6)
+    L.K("boardwalk_deck", -6.0, 0, 36.0, 0)
+    s.taken.append((-6, 36, 2.2))
+    walk(-6.0, 37.9, -6.0, 45.2)
+    walk(-7.9, 36.2, -20.6, 37.8)
+    walk(4, 64.0, 4, 76.2)
+    walk(2.6, 26.6, 16.0, 27.9)
+    # ---- the village that went down, as in the art: the belfry at the end of the planks, huts to both sides
+    put("sunken_belfry", 2.6, 34.0, 192, 1.35, y=-.35, dy=0)
+    for x, z, y in ((.9, 32.2, 1.6), (4.6, 32.0, 1.6), (2.4, 32.4, 4.4)):
+        L.put("lantern_hanging", x, y + .9, z, 0, 1.0, "dressing", light="base", gain=2.0)
+    put("sunken_house", 12.5, 19.6, 205, .95, y=-.25, dy=0)
+    put("sunken_house", 14.5, 41.0, 240, 1.0, y=-.4, dy=0)
+    put("sunken_house", -13.0, 27.5, 150, 1.0, y=-.3, dy=0)
+    put("sunken_house", -16.5, 51.5, 70, .95, y=-.3, dy=0)
+    put("sunken_house", 13.0, 70.0, 265, .9, y=-.5, dy=0)
+    put("sunken_house", -9.0, 66.0, 100, .9, y=-.6, dy=0)
+    for x, z, y, yaw in ((10.7, 18.7, 1.35, 0), (11.0, 39.2, 1.2, 0), (-10.9, 28.6, 1.25, 0), (-13.6, 51.0, 1.45, 0)):
+        L.put("lantern_hanging", x, y + .9, z, yaw, 1.0, "dressing", light="base", gain=1.6)
+    put("boat_wreck", 3.6, 14.6, 205, .9, y=-.35, dy=0, light="base", gain=1.8)
+    put("boat_wreck", 7.6, 44.0, 30, .85, y=-.45, dy=0, light="base", no_light=True)
+    put("boat_wreck", -25.5, 43.0, 80, .9, y=-.40, dy=0, light="base", gain=1.6)
+    put("boat_wreck", 25.5, 66.5, 200, .9, y=-.40, dy=0, light="base", gain=1.6)
+    for x, z, yaw in ((-2.6, 7.4, 30), (2.6, 23.9, 200), (-8.9, 47.6, 60), (6.6, 62.6, 330), (6.3, 77.6, 210), (-4.6, 85.4, 60), (2.2, 97.0, 200), (-20.8, 39.8, 90), (-31.8, 57.0, 80), (30.2, 61.6, 260), (15.6, 86.0, 180),
+                      (-2.4, 101.0, 20), (16.8, 29.6, 200)):
+        put("skull_lantern", x, z, yaw, 1.0, dy=-.12, light="base", gain=.95)
+    for x, z, yaw, k in ((8.0, 13.0, 60, 1.0), (-8.5, 17.0, 200, 1.0), (6.6, 34.0, 20, .85), (-13.5, 40.5, 300, .9), (13.0, 52.0, 120, .95), (-14.5, 62.0, 10, .95), (12.6, 79.0, 200, .9), (-13.0, 82.0, 100, .95), (-28.0, 32.0, 40, 1.0),
+                         (-41.0, 56.0, 90, 1.0), (-26.5, 68.0, 210, .95), (24.0, 36.5, 330, .85), (39.0, 45.0, 170, 1.0), (40.0, 72.0, 90, 1.0), (25.0, 78.0, 20, .9), (24.0, 14.0, 250, .95), (-24.0, 12.0, 60, .95),
+                         (-19.0, 101.0, 30, 1.05), (19.5, 103.0, 210, 1.05), (-19.0, 120.0, 140, 1.05), (19.0, 121.0, 310, 1.05), (-8.0, 129.0, 180, .95), (9.5, 129.0, 20, .95)):
+        put("willow_dead", x, z, yaw, k, dy=-.35, group="trees")
+    # ---- red crystals grow over the first planks: only a piercing blow or shot breaks them
+    ids = []
+    for i, (x, yaw, k) in enumerate(((-1.25, 20, 5.0), (.05, 200, 5.6), (1.3, 100, 4.8))):
+        ids.append("GATE_r3_entry_%d" % i)
+        put("crystal_cluster", x, 8.3 + .25 * (i % 2), yaw, k, dy=-.3, id=ids[-1], group="gate", block=False, light="base", gain=1.5)
+    L.col("GATE_r3_entry", [-2.0, -1, 7.9], [2.0, 3.2, 8.9])
+    s.L.d["gates"] = [dict(name="GATE_r3_entry", needs="pierce", instances=ids + ["COL_GATE_r3_entry"], pos=[0, 1.3, 8.4], radius=2.4)]
+    # ---- secrets and letters
+    s.letter(1, "book_pile", -8.6, 50.6, 70, 1.0)
+    s.letter(2, "chest", 33.0, 38.6, 240, 1.0)
+    s.letter(3, "book_pile", -36.0, 60.0, 90, 1.0)
+    for x, z in ((-8.9, 49.6), (34.0, 37.6), (-36.6, 59.0), (31.6, 39.8)):
+        put("candles_melted", x, z, 0, 1.2, light="base", gain=1.5)
+    put("barrel", -3.2, 53.6, 20, .9)
+    put("barrel", -2.4, 54.4, 80, .8)
+    for x, z, yaw, k in ((-9.6, 53.6, 60, .9), (-7.4, 55.2, 30, .85), (-34.6, 44.8, 200, .9), (35.4, 68.4, 100, .9)):
+        put("gravestone", x, z, yaw, k)
+    # ---- plants
+    low = lambda x, z: -1.3 < float(R3.ground(x, z)) < .1
+    dry = lambda x, z: float(R3.ground(x, z)) > .12
+    for ax, az, bx, bz in walks:                                                      # reeds stand along the planks
+        d = math.hypot(bx - ax, bz - az)
+        for i in range(int(d / 2.2)):
+            t, side = rng.uniform(4.0 if az < 10 else 1.5, d), rng.choice((-1, 1)) * rng.uniform(2.9, 5.2)
+            x, z = ax + (bx - ax) * t / d + side * (bz - az) / d, az + (bz - az) * t / d - side * (bx - ax) / d
+            if low(x, z) and s.free(x, z, .2) is not None:
+                L.put("reeds", x, max(s.gz(x, z), -.7) + .05, z, rng.uniform(0, 360), rng.uniform(.5, .85), "undergrowth")
+    s.grow(["reeds"], 70, .2, .7, 1.05, 3.6, ok=low, clear=.5, dmax=11.0, group="undergrowth", dy=.05)
+    s.grow(["willow_dead", "tree_dead", "tree_dead"], 22, 2.0, .75, 1.05, 6.0, dy=-.3, group="trees", edge=2.0, clear=.2)
+    s.grow(["tree_fir_low", "tree_pine_low", "tree_dead"], 26, 1.6, .8, 1.1, 8.0, dy=-.2, group="trees", edge=-3.0, clear=.2, ok=lambda x, z: R3.edge(x, z) < 5)
+    s.border(["tree_fir_low", "tree_fir_low", "tree_pine_low"], 4.4, k=(.95, 1.35))
+    s.grow(["rock_moss"], 26, 1.1, .4, 1.0, 2.4, dy=-.2, group="rocks", edge=-2)
+    s.grow(["log"], 10, 2.0, .7, 1.0, 3.6, dy=-.1, group="rocks", edge=2, ok=low)
+    s.grow(["mushroom_small"], 16, .3, .5, 1.0, 1.6, dmax=5.0, ok=dry, clear=1.0, group="undergrowth", dy=-.02)
+    s.grow(["bush", "fern"], 46, .4, .7, 1.2, 1.7, ok=dry, clear=.7, dmax=12)
+    s.cover([("cover_sedge", 2), ("cover_green", 2)], 1000, 1.0, .5, .85, ok=lambda x, z: float(R3.ground(x, z)) > -.02, clear=1.5)
+    # ---- wisps: [at the path, where they lead]
+    lure = []
+    for n, (x, z, tx, tz, y) in enumerate(((-3.0, 16.0, -11.0, 13.0, 1.1), (3.2, 20.0, 9.5, 10.0, 1.2), (-9.4, 32.6, -17.0, 22.0, 1.1), (-3.0, 41.0, 5.5, 41.5, 1.2), (-14.0, 34.6, -20.0, 28.0, 1.1), (7.2, 70.0, 17.0, 76.0, 1.2),
+                                           (.6, 71.0, -9.0, 73.5, 1.1), (-37.6, 52.0, -45.0, 46.0, 1.1), (-29.0, 73.0, -36.0, 80.0, 1.2), (14.0, 60.6, 12.0, 74.5, 1.1), (35.8, 69.0, 44.5, 62.0, 1.2), (10.0, 25.6, 17.0, 18.0, 1.1),
+                                           (24.0, 86.4, 33.0, 93.0, 1.1), (-10.0, 85.0, -18.0, 91.0, 1.1))):
+        lure.append(dict(pos=[x, y, z], to=[tx, y - .3, tz]))
+    lure.append(dict(pos=[26.5, 1.2, 48.6], to=[30.5, 1.1, 41.0], warm=True))           # this one tells the truth: it leads to the hidden island
+    L.d["wisps"] = lure
+    # ---- ways, posts, beasts
+    s.circle(2.6, 124.4, 215, )
+    L.mark("MARK_spawn", 0, s.gz(0, .5) + .1, .5, 0)
+    s.way("ring2", 0, -2.8, 0)
+    s.way("ring4", 0, 126.8, 180, needs="ring3", spawn=3.0)
+    x, z = s.spot(-2.6, 2.0, .4)
+    L.mark("MARK_felix_ring3", x, s.gz(x, z), z, 60)
+    x, z = s.spot(1.5, 4)
+    L.mark("MARK_trophy_cache", x, s.gz(x, z), z, 180)
+    for a in (("drowned", 1, 4.6, 16.5, 6, 1, "near"), ("toad", 1, -10.0, 22.0, 7, 1, "near"), ("drowned", 2, -10.5, 43.0, 7, 2, "mid"), ("crawler", 1, -33.5, 56.0, 8, 2, "mid"), ("toad", 2, -24.0, 75.0, 8, 1, "far"),
+              ("drowned", 3, 8.6, 66.0, 7, 2, "far"), ("toad", 3, 20.5, 63.6, 7, 1, "mid"), ("crawler", 2, 33.0, 71.0, 8, 2, "far"), ("crawler", 3, 5.0, 86.0, 6, 1, "far"), ("hare", 1, -5.0, 51.5, 5, 1, "mid"), ("fox", 1, 30.0, 40.0, 6, 1, "mid")):
+        s.zone(*a)
+    L.mark("MARK_beast_r3_mire_1", 0, s.gz(0, 112), 112, 180, kind="mire", radius=11, count=1, band="far", distance=112.0, boss=True)
+    x0, x1, z0, z1 = R3.play
+    L.areas += [dict(name="AREA_ring3", shape="box", min=[x0, -6, z0], max=[x1, 24, z1]),
+                dict(name="AREA_arena", shape="box", min=[-15, -4, 97.5], max=[15, 14, 126], boss="ZONE_r3_mire_1", lock=[0, 97])]
+    for n, (x, z, w, h, yaw) in enumerate(((0, -5.5, 26, 9, 0), (-30, 108, 44, 9, 0), (30, 108, 44, 9, 0), (0, 129.5, 60, 11, 0), (-50, 60, 90, 10, 90), (50, 60, 90, 10, 90), (-2, 58, 40, 4, 0), (22, 34, 30, 4, 60), (-24, 50, 34, 4, 100))):
+        L.fx.append(dict(name="FX_mist_%d" % (n + 1), kind="mist_wall", pos=[x, max(s.gz(x, min(z, 128)), W) - .8, z], size=[w, h], layers=2, depth=3.0, color=[.020, .055, .060], amount=dict(night=.9 if n < 6 else .75, dawn=0.0 if n > 5 else .25), yaw=yaw))
+    L.cam("art", "swamp_night", [.4, 2.0, 5.4], [-.6, 3.6, 40], 74)
+    L.cam("village", None, [-6, 2.2, 38.5], [0, 4.0, 50], 70)
+    L.cam("west", None, [-30, 2.2, 45], [-35, 1.6, 62], 70)
+    L.cam("east", None, [22, 2.2, 58], [36, 1.8, 70], 70)
+    L.cam("arena", None, [0, 2.4, 98.0], [0, 2.4, 112], 74)
+    L.cam("back", None, [0, 2.0, 25], [2, 2.5, 0], 70)
+    moon = [.10, .36, .92]
+    water = dict(moon_strength=1.5, glow_strength=0.0, shallow=[.03, .06, .07], deep=[.012, .030, .040], sky=[.07, .12, .20])
+    night = moonlit(moon, [.004, .012, .050], [.030, .052, .125], [.030, .070, .110], [.28, .42, .74], .50, [.024, .044, .078], .0085, [.55, .74, 1.0], 1.05, [.36, .52, .80], 2.6, moat=water, size=.115)
+    night["fog"]["height"], night["fog"]["height_density"] = .9, .10
+    dawn = sunrise(night, [.16, .28, .44], [.74, .52, .34], [1.0, .70, .40], [.74, .76, .66], [.60, .56, .38], [1.0, .84, .58], .006, moat=dict(water, moon_strength=.25, shallow=[.16, .17, .10], deep=[.06, .09, .06], sky=[.55, .48, .40]))
+    L.save(dict(night=night, dawn=dawn), "night")
+    return s

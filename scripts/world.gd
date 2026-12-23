@@ -10,6 +10,7 @@ const HELPER_NID := 90000
 
 var level: Node3D
 var level_id := ""
+var wisps: WispField                      ## the lights of the swamp
 var layout := {}
 var pop: Population
 var felix: Felix
@@ -245,6 +246,10 @@ func go(id: String, spawn: String, why := "enter") -> void:
 	hero.armed = armed_in(id)
 	hero.in_moonlight = Game.ring_of(id) > 0
 	hero.mire = layout.get("mire", {})
+	wisps = null
+	if layout.has("wisps"):
+		wisps = WispField.make(self, layout.wisps)
+		level.add_child(wisps)
 	var m := level.find_child(spawn, true, false) as Node3D
 	if m == null:
 		m = level.find_child("MARK_spawn", true, false) as Node3D
@@ -327,6 +332,7 @@ func _clear_level() -> void:
 	cache_node = null
 	felix = null
 	pop = null
+	wisps = null
 	if level:
 		remove_child(level)
 		level.queue_free()
@@ -476,7 +482,16 @@ func _respawn() -> void:
 func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary, by: Hero) -> void:
 	var a: Dictionary = Game.loot.ammo[ammo]
 	ShotFx.shot(level, from, to, ammo)
-	strike_gates(to, ammo.trim_prefix("ammo_"))
+	if a.has("pierce"):                            # it flies on through the wall: what counts is where it passes
+		for g in layout.get("gates", []):
+			var c := LevelBuilder.v3(g.pos)
+			var p := Geometry3D.get_closest_point_to_segment(c, from, to)
+			if p.distance_to(c) < float(g.radius) and not Game.door_open(g.name):
+				strike_gates(p, "pierce")
+	else:
+		strike_gates(to, ammo.trim_prefix("ammo_"))
+	if wisps:
+		wisps.shot(from, to)
 	Sfx.play_at({"ammo_moon": "shot_moon", "ammo_fire": "shot_fire", "ammo_burst": "shot_burst", "ammo_pierce": "shot_pierce"}[ammo], from, 2.0)
 	var b: Beast = hit.beast
 	if b or hit.world:

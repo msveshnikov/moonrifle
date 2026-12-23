@@ -200,7 +200,7 @@ func can_be_hit() -> bool:
 
 
 func peaceful() -> bool:
-	return b_name == "peaceful"
+	return b_name in ["peaceful", "still"]
 
 
 func fighting() -> bool:

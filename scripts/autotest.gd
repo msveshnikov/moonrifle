@@ -263,6 +263,12 @@ func _chain() -> void:
 	g.zones_killed.ZONE_r2_wolf_1 = 99
 	look.call("leshy", "ring2")
 	g.zones_killed.ZONE_r2_leshy_1 = 1
+	look.call("swamp", "ring3")
+	g.visited.ring3 = true
+	look.call("bog", "ring3")
+	g.zones_killed.ZONE_r3_toad_1 = 99
+	look.call("mire", "ring3")
+	g.zones_killed.ZONE_r3_mire_1 = 1
 	look.call("free", "")
 	check("the chain of tasks holds together", bad.is_empty(), " > ".join(seen) if bad.is_empty() else bad)
 	Game.s = Game.fresh()

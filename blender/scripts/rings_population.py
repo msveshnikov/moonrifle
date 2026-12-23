@@ -170,7 +170,7 @@ def ring(B, id):
            rules=dict(curse="0.6 at the entrance, 1.0 at the arena"))
 
 
-def build(B):
+def build(B, only=()):
     for id in RINGS:
-        if id in B.LAYOUT:
+        if id in B.LAYOUT and (not only or id in only):
             ring(B, id)

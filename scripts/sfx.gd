@@ -181,7 +181,7 @@ func set_theme(t: String) -> void:
 
 
 func _next_track(fade: float) -> void:
-	var list: Array = music.get(theme, music.get("forest" if theme == "dawn" else "castle", []))
+	var list: Array = music.get(theme, music.get({"dawn": "forest", "swamp": "forest", "boss": "fight"}.get(theme, "castle"), []))
 	var old := _mus[_cur]
 	create_tween().tween_property(old, "volume_db", -60.0, fade)
 	get_tree().create_timer(fade, true, false, true).timeout.connect(func():

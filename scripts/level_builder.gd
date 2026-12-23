@@ -326,6 +326,10 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 		w.set_shader_parameter("glow_strength", p.moat.glow_strength)
 		w.set_shader_parameter("moon_dir", v3(p.sky.moon_dir))
 		w.set_shader_parameter("sky", col(p.moat.sky) if p.moat.has("sky") else Color(0.13, 0.17, 0.38))
+		var swamp: bool = p.moat.has("deep")             # the same water without the castle behind it
+		w.set_shader_parameter("facade_z", 1000.0 if swamp else -3.0)
+		w.set_shader_parameter("deep", Color(p.moat.deep[0], p.moat.deep[1], p.moat.deep[2], 0.98) if swamp else Color(0.012, 0.024, 0.055, 0.98))
+		w.set_shader_parameter("shallow", Color(p.moat.shallow[0], p.moat.shallow[1], p.moat.shallow[2], 0.93) if swamp else Color(0.09, 0.14, 0.15, 0.80))
 	for l: Light3D in level.find_children("LIGHT_*", "Light3D", true, false):
 		var cls: String = l.get_meta("class", "candle")
 		l.light_energy = float(l.get_meta("raw", l.light_energy)) * float(p.gain[cls])

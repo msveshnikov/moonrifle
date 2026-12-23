@@ -461,5 +461,52 @@
    "ru": "Лешего держит кора. Сними кору — увидишь, где светится. А когда бьёт по земле, прыгай.",
    "en": "The bark protects the Leshy. Take it off and you will see the light. And when he hits the ground, jump."
   }
+ ],
+ "ring3_enter": [
+  {
+   "id": "ring3_enter_1",
+   "ru": "Болото. Здесь была деревня. Говорить тише.",
+   "en": "The swamp. There was a village here. Speak quietly."
+  },
+  {
+   "id": "ring3_enter_2",
+   "ru": "Я сегодня без шуток. Они нас слышат.",
+   "en": "No jokes from me today. They can hear us."
+  }
+ ],
+ "ring3_dawn": [
+  {
+   "id": "ring3_dawn_1",
+   "ru": "Вода уходит. Пусть спят.",
+   "en": "The water is going down. Let them sleep."
+  }
+ ],
+ "q_swamp": [
+  {
+   "id": "q_swamp_1",
+   "ru": "За пнём Лешего начинается болото. Возьми пронзающие заряды. И факел.",
+   "en": "Behind the Leshy's stump the swamp begins. Take piercing charges. And a torch."
+  }
+ ],
+ "q_bog": [
+  {
+   "id": "q_bog_1",
+   "ru": "Смотри под ноги, а не на огоньки.",
+   "en": "Watch your feet, not the lights."
+  }
+ ],
+ "hint_mire": [
+  {
+   "id": "hint_mire_1",
+   "ru": "Пузыри под тобой — значит, она под тобой. Отходи сразу.",
+   "en": "Bubbles under you mean that she is under you. Step away at once."
+  }
+ ],
+ "wisp": [
+  {
+   "id": "wisp_1",
+   "ru": "Не ходи за огоньком. Он знает только одну дорогу. Вниз.",
+   "en": "Do not follow the light. It knows only one way. Down."
+  }
  ]
 }

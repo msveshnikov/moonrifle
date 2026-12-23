@@ -310,7 +310,7 @@ func _chase(dt: float) -> void:
 				cast(0, 2, hero.global_position)
 				_spring("leap", hero.global_position, float(b.leap.up))
 				return
-			if hd < float(b.keep[1]):
+			if hd < float(b.tongue.reach) - 0.6:                  # inside the reach of the tongue, or it would sit there for ever
 				_stop(dt)
 				_clip("idle", 0.2)
 				_face(hero.global_position, dt, 160)

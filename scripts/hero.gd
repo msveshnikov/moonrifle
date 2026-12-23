@@ -66,8 +66,11 @@ var slow_t := 0.0                          ## puddles of slime
 var mire := {}                             ## {slow, deep}: heights of the ground of the swamp, see World
 var firm := Vector3.INF                    ## where the hero stood last on firm ground
 
+var lured := Vector3.ZERO                    ## a will-o'-wisp draws the hero there, metres per second, for this frame
+
 var _pull_to := Vector3.INF
 var _pull_t := 0.0
+var _lured := Vector3.ZERO
 var _firm_t := 0.0
 var _sink := 0.0
 var _hand: Node3D
@@ -260,7 +263,8 @@ func teleport(p: Vector3, yaw_deg: float) -> void:
 	_fall_from = p.y
 	_pull_t = 0.0
 	_sink = 0.0
-	firm = p
+	if mire.is_empty() or p.y > float(mire.slow):
+		firm = p
 	_dist = 3.4
 	_pull = 1.0
 	reset_physics_interpolation()
@@ -610,7 +614,7 @@ func _move(dt: float, free: bool) -> void:
 			if m.length() > 0.05:
 				want = want.normalized()
 		want *= top * (float(potion("potion_speed").speed) if buffed("potion_speed") else 1.0) * footing()
-	var h := Vector3(velocity.x, 0, velocity.z) - _push
+	var h := Vector3(velocity.x, 0, velocity.z) - _push - _lured
 	if not free:
 		h = Vector3.ZERO
 	h = h.move_toward(want, dt * (26.0 if is_on_floor() else 9.0))
@@ -639,7 +643,9 @@ func _move(dt: float, free: bool) -> void:
 		_air += dt
 		input.take("jump")
 		_fall_from = maxf(_fall_from, global_position.y)
-	velocity = h + _push + Vector3.UP * _vy
+	velocity = h + _push + (lured if free else Vector3.ZERO) + Vector3.UP * _vy
+	_lured = lured if free else Vector3.ZERO
+	lured = Vector3.ZERO
 	# move_and_slide() uses the slowed frame time: give the difference back
 	var k := 1.0 / maxf(Engine.time_scale, 0.01)
 	velocity *= k

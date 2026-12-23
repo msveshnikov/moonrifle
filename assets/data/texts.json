@@ -1114,5 +1114,61 @@
  "circle_long": {
   "ru": "Где светло, туда он и ведёт.",
   "en": "It leads wherever there is light."
+ },
+ "ring3": {
+  "ru": "Болото",
+  "en": "The Swamp"
+ },
+ "go_ring3": {
+  "ru": "В болото",
+  "en": "Into the Swamp"
+ },
+ "ring_mire": {
+  "ru": "и Топь-мать",
+  "en": "and Mother Mire"
+ },
+ "dawn_title_ring3": {
+  "ru": "Рассвет над болотом",
+  "en": "Dawn over the swamp"
+ },
+ "dawn_text_ring3": {
+  "ru": "Кольцо 3 зачищено. Вода отпустила деревню.",
+  "en": "Ring 3 is cleared. The water has let go of the village."
+ },
+ "dawn_after_ring3": {
+  "ru": "Второй лунный осколок твой. За топью видны старые камни.",
+  "en": "The second moon shard is yours. Beyond the bog stand the old stones."
+ },
+ "boss_down_mire": {
+  "ru": "Она держала не тебя. Она держалась за тех, кто утонул.",
+  "en": "It was not you she held. She was holding on to the drowned."
+ },
+ "gate_needs_pierce": {
+  "ru": "Кристалл не берёт ни огонь, ни взрыв. Нужен пронзающий заряд или выпад мечом.",
+  "en": "Neither fire nor a burst harms the crystal. It takes a piercing charge or a lunge of the sword."
+ },
+ "q_swamp": {
+  "ru": "Войди в болото",
+  "en": "Enter the Swamp"
+ },
+ "q_swamp_how": {
+  "ru": "Тропа начинается за пнём Лешего. Мостки заросли кристаллами: их берёт только пронзающий заряд или выпад.",
+  "en": "The path begins behind the Leshy's stump. Crystals have overgrown the planks: only a piercing charge or a lunge breaks them."
+ },
+ "q_bog": {
+  "ru": "Очисти болото",
+  "en": "Clear the Swamp"
+ },
+ "q_bog_how": {
+  "ru": "Держись досок: в тине вязнут ноги, глубина тянет вниз. Огоньки уводят с тропы. Зелье факела их гасит.",
+  "en": "Keep to the planks: the mud slows you, the deep pulls you down. The lights lead away from the path. A torch potion puts them out."
+ },
+ "q_mire": {
+  "ru": "Победи Топь-мать",
+  "en": "Defeat Mother Mire"
+ },
+ "q_mire_how": {
+  "ru": "Она ждёт за последними фонарями. Панцирь на животе берёт только пронзающий заряд или выпад. В волне ищи просвет, из-под пузырей уходи.",
+  "en": "She waits behind the last lanterns. Only a piercing charge or a lunge goes through the shell on her belly. Look for the gap in the wave, get away from the bubbles."
  }
 }
