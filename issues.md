@@ -123,3 +123,4 @@
 - Wall niches have no floor behind them; one sees it only with a bright sky, so only the mother's room got a slab there.
 - The bots found three faults in the last runs: the crawler that bit from under the ground, the drowned one that clawed the air (both solved, see `decisions.md`), and a test that set the hero on top of a rock or a stump. It now looks for level, open ground.
 - A beast in the mire does not reach a hero who stands on something a metre high, and does not climb over the boardwalk.
+- `coop_test.sh bad_mother` asked for the boss before the news of it had crossed the slow line (0.1 s). Solved in the test.

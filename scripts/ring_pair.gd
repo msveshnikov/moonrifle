@@ -93,8 +93,10 @@ func _all_kills() -> int:
 
 
 func _boss_two() -> void:
+	var asked := Time.get_ticks_msec()
+	await until(func(): return world.boss() != null, 6.0)      # the guest hears of it from her, on a bad line a moment later
 	var b: Boss = world.boss()
-	if not check("the boss is here", b != null):
+	if not check("the boss is here", b != null, "after %d ms" % (Time.get_ticks_msec() - asked)):
 		return
 	var z: Vector3 = world._arena()
 	var zone: String = b.zone.name
