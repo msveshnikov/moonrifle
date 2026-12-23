@@ -1861,5 +1861,45 @@
   "who": "felix",
   "ru": "Рассвет. Опять. Я начинаю привыкать.",
   "en": "Dawn. Again. I am getting used to it."
+ },
+ "beacon_light": {
+  "ru": "Разжечь маяк",
+  "en": "Kindle the beacon"
+ },
+ "beacon_wave": {
+  "ru": "Маяк разгорается: волна %d из %d",
+  "en": "The beacon is catching: wave %d of %d"
+ },
+ "beacon_out": {
+  "ru": "Маяк погас. Держись ближе к огню.",
+  "en": "The beacon has gone out. Stay close to the fire."
+ },
+ "beacon_burns": {
+  "ru": "Маяк горит: %d из %d",
+  "en": "The beacon burns: %d of %d"
+ },
+ "q_beacons2": {
+  "ru": "Зажги маяки чащи",
+  "en": "Light the beacons of the Thicket"
+ },
+ "q_beacons2_how": {
+  "ru": "Три старые чаши стоят в стороне от тропы. Подойди и нажми {use}. На свет придут звери: держись у огня, пока не кончатся волны. Уйдёшь далеко — маяк погаснет.",
+  "en": "Three old bowls stand off the path. Come close and press {use}. The light draws beasts: stay by the fire until the waves are over. Go far away, and the beacon dies."
+ },
+ "q_beacons3": {
+  "ru": "Зажги маяки болота",
+  "en": "Light the beacons of the Swamp"
+ },
+ "q_beacons3_how": {
+  "ru": "По этим огням когда-то ходили через топь. Подойди и нажми {use}, потом держись рядом: жабы бьют языком издали, ползуны выходят из-под ног.",
+  "en": "People once crossed the mire by these fires. Come close and press {use}, then stay near: toads strike from afar with the tongue, crawlers rise from under your feet."
+ },
+ "q_beacons4": {
+  "ru": "Зажги маяки Сердца",
+  "en": "Light the beacons of the Heart"
+ },
+ "q_beacons4_how": {
+  "ru": "Три последних огня. Подойди и нажми {use}. Тени здесь приходят по две, рыцари — не спеша. Пусть приходят на твой свет.",
+  "en": "The last three fires. Come close and press {use}. Here the shades come in twos, the knights take their time. Let them come to your light."
  }
 }

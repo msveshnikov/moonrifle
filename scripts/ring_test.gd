@@ -12,7 +12,7 @@ var id := ""
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	id = str(Game.flags.rings).get_slice(":", 0)
-	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
+	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "beacons", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
 	seed(int(Game.flags.get("seed", 5)))
 	Game.settings.lang = "ru"
 	Game.s = Game.test_state(id)
@@ -572,6 +572,76 @@ func _beasts() -> void:
 	_calm(false)
 
 
+# ------------------------------------------------------------------ the old beacons
+## Every one is kindled and held; before that one goes out because the hero runs away.
+func _beacons() -> void:
+	if not world.beacons:
+		return
+	_calm(true)
+	await until(func(): return world.beacons.ready_now, 5.0)
+	if world.wisps:
+		for o in world.wisps.list:
+			if not o.out:
+				world.wisps.put_out(o)
+	var first := true
+	for o in world.beacons.list:
+		hero.revive()
+		_fill()
+		Game.s.items["potion_heal"] = 3
+		hero.teleport(o.pos + Vector3(0, 0.3, -1.6), 0)
+		await wait(0.5)
+		check("at " + o.name, world.use.get("kind", "") == "beacon" and world.use.data.name == o.name, world.use.get("text", hero.global_position))
+		var kills := Game.kills_in(id)
+		bot.press("interact")
+		await wait(0.3)
+		check("it catches", world.beacons.active >= 0 and world.beacons.wave == 1)
+		if first:
+			first = false
+			await until(func(): return not world.beacons.called.is_empty(), 4.0)
+			hero.invulnerable = 30.0
+			var far := LevelBuilder.v3(world.layout.path[1])
+			for q in world.layout.path.slice(2, -3):
+				if LevelBuilder.v3(q).distance_to(o.pos) > far.distance_to(o.pos):
+					far = LevelBuilder.v3(q)
+			hero.teleport(far + Vector3.UP * 0.4, 0)
+			check("it goes out when nobody is near", await until(func(): return world.beacons.active < 0, 12.0) and not Game.is_lit(id, o.name))
+			await wait(0.3)
+			check("and its beasts go", world.beasts.all(func(b): return not is_instance_valid(b) or not b.zone.has("nid")))
+			hero.invulnerable = 0.0
+			hero.teleport(o.pos + Vector3(0, 0.3, -1.6), 0)
+			await wait(0.5)
+			bot.press("interact")
+			await wait(0.3)
+		var st := {"t": 0.0, "hurt": 0.0, "waves": []}
+		while world.beacons.active >= 0 and hero.alive and st.t < 260.0:
+			var b: Beast = null
+			for x in world.beacons.called:
+				if is_instance_valid(x) and x.state != Beast.DEAD and (b == null or x.global_position.distance_to(hero.global_position) < b.global_position.distance_to(hero.global_position)):
+					b = x
+			if b == null:
+				await get_tree().process_frame
+				st.t += get_process_delta_time()
+				continue
+			var f := await fight(b, 60.0)
+			st.t += f.t
+			st.hurt += f.hurt
+			if not f.won:
+				st.waves.append("%s %s at %s" % [b.kind if is_instance_valid(b) else "-", b.state if is_instance_valid(b) else 0, b.global_position.round() if is_instance_valid(b) else "-"])
+		check("%s holds %s" % [Game.hero_id, o.name], Game.is_lit(id, o.name), "%.0f s, hurt %d, %d potions, not beaten: %s" % [st.t, st.hurt, 3 - Game.count("potion_heal"), st.waves])
+		check("a gift lies there", not world.drops.is_empty() or Game.count("crystal") > 0)
+		check("called beasts do not count", Game.kills_in(id) == kills, [kills, Game.kills_in(id)])
+		if not hero.alive:
+			await until(func(): return world.level_id == "bedroom" and not world.busy, 20.0)
+			Game.s.cache = {}
+			await world.go(id, "MARK_spawn")
+			_attach_bot()
+			_think()
+			_calm(true)
+			await until(func(): return world.beacons.ready_now, 5.0)
+	hero.revive()
+	_calm(false)
+
+
 # ------------------------------------------------------------------ the boss
 func _boss() -> void:
 	var b: Boss = world.boss()
@@ -604,6 +674,8 @@ func _boss() -> void:
 		note("     try %d: %s in %.0f s, hurt %d, %d potions, %d hits, phase %d left %.2f" % [i + 1, "won" if st.won else ("fell" if st.falls else "time is over"), st.t, st.hurt, 3 - Game.count("potion_heal"), brain.shots,
 				b.phase + 1 if is_instance_valid(b) else 0, b.left() if is_instance_valid(b) else 0.0])
 		if _person and i < tries - 1 and st.won:              # a person: every try counts, for the balance
+			await wait(1.0)
+			await until(func(): return not world.story.playing and not world._dawn_running and not world.busy, 200.0)
 			await world.go("hall", "MARK_spawn")
 			Game.s.zones_killed.clear()
 			Game.s.cleared.erase(id)
@@ -650,6 +722,12 @@ func _dawn() -> void:
 	Game.s.zones_killed["ZONE_%s_wolf_1" % ("r" + id.right(1))] = 20
 	for z in world.pop.data.ring.clear.must:
 		Game.s.zones_killed[z] = 1
+	if world.beacons:
+		Game.s.lit.erase(id)
+		world.check_ring()
+		check("no dawn before the beacons burn", not Game.cleared(id))
+		for o in world.beacons.list:
+			Game.set_lit(id, o.name)
 	world.check_ring()
 	check("dawn comes", await until(func(): return Game.cleared(id) and world.preset == "dawn", 18.0 if world.sleeper else 8.0))
 	await wait(3.0)

@@ -340,7 +340,7 @@ func kills_in(level: String) -> int:
 		return int(s.kills)
 	var n := 0
 	for z in s.zones_killed:
-		if ring_name(z) == level:
+		if ring_name(z) == level and not "_call_" in z:      # whom a boss or a beacon has called does not count
 			n += int(s.zones_killed[z])
 	return n
 
@@ -371,6 +371,8 @@ func ring_need(level := "outside") -> int:
 
 func ring_ready(level: String, ring: Dictionary) -> bool:
 	if cleared(level) or kills_in(level) < maxi(int(ring.clear.kills), ring_need(level)):
+		return false
+	if Beacons.left(level) > 0:
 		return false
 	for z in ring.clear.must:
 		if not s.zones_killed.has(z):

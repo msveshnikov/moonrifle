@@ -5,7 +5,7 @@ extends RefCounted
 ## Texts: q_<id> and q_<id>_how in texts.json. Felix has a line for every step (group `felix` in felix_lines.json).
 
 const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge", "library", "candles", "book", "rune", "ring", "bear",
-	"thicket", "roots", "leshy", "observatory", "telescope", "swamp", "bog", "mire", "heart", "graves", "shards", "shooter", "gallery", "mother"]
+	"thicket", "beacons2", "roots", "leshy", "observatory", "telescope", "swamp", "beacons3", "bog", "mire", "heart", "beacons4", "graves", "shards", "shooter", "gallery", "mother"]
 const BREW := ["moon_tuft", "moon_fang", "moon_any"]      ## claws and crystals are worth more at the rune bench
 const FIRST_KILLS := 3
 const PAGES := 5
@@ -46,6 +46,9 @@ static func _done(id: String) -> bool:
 		"ring": return s.ring1 or int(s.kills) >= Game.ring_need()
 		"bear": return s.ring1 or s.zones_killed.has("ZONE_bear_1")
 		"thicket": return s.visited.has("ring2")
+		"beacons2", "beacons3", "beacons4":
+			var lv := "ring" + id.right(1)
+			return Game.cleared(lv) or Beacons.left(lv) == 0
 		"roots": return Game.cleared("ring2") or Game.kills_in("ring2") >= Game.ring_need("ring2")
 		"leshy": return Game.cleared("ring2") or s.zones_killed.has("ZONE_r2_leshy_1")
 		"observatory": return Game.door_open("INT_door_observatory") or s.visited.has("ring3")
@@ -119,6 +122,9 @@ static func step() -> Dictionary:
 	match id:
 		"thicket":
 			return _make(id, "q_thicket", {"level": "ring2"})
+		"beacons2", "beacons3", "beacons4":
+			var lv := "ring" + id.right(1)
+			return _make(id, "q_" + id, {"level": lv, "beacon": true}, Beacons.of(lv).size() - Beacons.left(lv), Beacons.of(lv).size())
 		"roots":
 			return _make(id, "q_roots", _prey(GAME2, "ring2"), Game.kills_in("ring2"), Game.ring_need("ring2"))
 		"leshy":
@@ -266,6 +272,14 @@ static func point(target: Dictionary, world: Node3D) -> Variant:
 					near = d
 					to = p + Vector3.UP * 0.5
 					level_y = y
+	elif target.has("beacon"):
+		if world.beacons:
+			var near := INF
+			for i in world.beacons.list.size():
+				var o: Dictionary = world.beacons.list[i]
+				if i == world.beacons.active or world.beacons.active < 0 and not Game.is_lit(world.level_id, o.name) and from.distance_to(o.pos) < near:
+					near = from.distance_to(o.pos)
+					to = o.pos + Vector3.UP * 2.0
 	elif target.has("cache"):
 		if world.cache_node:
 			to = world.cache_node.global_position + Vector3.UP

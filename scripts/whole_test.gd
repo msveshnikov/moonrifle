@@ -28,8 +28,20 @@ var _sightseen := {}
 
 var _tick := 0
 var _what := ""
+var _lured := 0.0
+var _wisps_out := 0
 
 func _process(_dt: float) -> void:
+	_lured = _lured + _dt if hero and is_instance_valid(hero) and hero.lured.length() > 0.2 else 0.0
+	if _lured > 5.0 and world.wisps:                       # a person shoots the light or drinks the torch
+		_lured = 0.0
+		var best := {}
+		for o in world.wisps.list:
+			if not o.out and (best.is_empty() or o.wisp.global_position.distance_to(hero.global_position) < best.wisp.global_position.distance_to(hero.global_position)):
+				best = o
+		if not best.is_empty():
+			world.wisps.put_out(best)
+			_wisps_out += 1
 	var now := Time.get_ticks_msec()
 	if _tick and now - _tick > 4000:
 		note("     %s SLOW FRAME %d ms after: %s" % [_stamp(), now - _tick, _what])
@@ -122,6 +134,7 @@ func _report(last: String) -> void:
 		a.append("%s %d/%d %.0f s, hurt %.0f" % [k, f[0], f[1], f[2] / maxf(1, f[0] + f[1]), f[3] / maxf(1, f[0] + f[1])])
 	note("fights won/lost: " + "; ".join(a))
 	note("upgrades %s, doors %s" % [Game.s.upgrades, Game.s.doors.keys()])
+	note("wisps put out %d" % _wisps_out)
 	note("deaths %s, lifted out of corners %d times, missing sounds %s" % [_deaths, helped, Sfx.missing.keys()])
 	note("paths: %d in %d s of %d s" % [_paths, _path_ms / 1000, Time.get_ticks_msec() / 1000])
 	note("%s of play, seed %s, %s, skill %.1f" % [_stamp(), Game.flags.whole, Game.hero_id, brain.skill])
@@ -162,6 +175,8 @@ func _do(s: Dictionary) -> void:
 	elif t.has("door"):
 		await _through(t.door)
 		await wait(1.6)
+	elif t.has("beacon"):
+		await _beacon()
 	elif t.has("cache"):
 		if await _walk(world.cache_node.global_position if world.cache_node else hero.global_position, 1.2) and world.use.get("kind", "") == "cache":
 			bot.press("interact")
@@ -347,8 +362,9 @@ func _work(k: String, d: Dictionary) -> void:
 				pass
 		await wait(6.0)
 	if k == "anvil":
+		var saves: bool = Quests.step().id in ["brew", "greenhouse", "library", "rune", "observatory"]
 		for a in ["fire", "burst", "pierce", "moon"]:
-			while Game.count("ammo_" + a) < Game.ammo_max("ammo_" + a) and Game.count("essence_" + a) > (0 if a != "moon" or Quests.finished("greenhouse") else 2) and _times("charge_" + a, 1):
+			while Game.count("ammo_" + a) < Game.ammo_max("ammo_" + a) and Game.count("essence_" + a) > (0 if a != "moon" or Quests.finished("greenhouse") else 2) and not (a == "moon" and saves and Game.count("ammo_moon") >= 4) and _times("charge_" + a, 1):
 				pass
 		await wait(5.0)
 
@@ -742,6 +758,58 @@ func _fetch(kind: String) -> void:
 		if Game.count("ammo_" + kind) == 0:
 			await wait(20.0)
 	check("a %s charge can be had" % kind, Game.count("ammo_" + kind) > 0, _bag())
+
+
+## To the nearest bowl, kindles it, holds the place until it burns.
+func _beacon() -> void:
+	_chores = true
+	if not world.beacons.ready_now:
+		await wait(0.3)
+		return
+	var i: int = world.beacons.active
+	if i < 0:
+		if hero is HeroSelena and _charges() < Game.recharge_cap() + 1 or hero.health < hero.max_health * 0.7:
+			if _threat() == null:
+				await wait(4.0)
+				if hero.health < hero.max_health * 0.7 or _charges() < Game.recharge_cap():
+					return
+		var best := INF
+		for k in world.beacons.list.size():
+			var d: float = world.beacons.list[k].pos.distance_to(hero.global_position)
+			if not Game.is_lit(world.level_id, world.beacons.list[k].name) and d < best:
+				best = d
+				i = k
+		var o: Dictionary = world.beacons.list[i]
+		if await _gate_before(o.pos):
+			return
+		if not await _walk(o.pos, 1.4):
+			return
+		if world.use.get("kind", "") != "beacon":
+			await walk_to(o.pos, 1.3, 2.0)
+			await wait(0.2)
+		if world.use.get("kind", "") != "beacon":
+			note("     %s no prompt at %s: %s, hero at %s" % [_stamp(), o.name, world.use.get("text", "-"), hero.global_position])
+			await wait(0.5)
+			return
+		await wait(1.0)
+		bot.press("interact")
+		await wait(0.5)
+	var t0 := clock
+	var name0: String = world.beacons.list[i].name
+	_what = "beacon " + name0
+	while world.beacons and world.beacons.active >= 0 and _free() and clock - t0 < 300.0:
+		var b := _threat()
+		if b == null:
+			for x in world.beacons.called:
+				if is_instance_valid(x) and x.state != Beast.DEAD and clock - float(skip.get(x.id, -99.0)) > 6.0:
+					b = x
+		if b:
+			await _fight(b)
+		else:
+			await wait(0.2)
+	note("     %s %s: %s in %.0f s, health %.0f, charges %d" % [_stamp(), name0, "burns" if Game.is_lit(world.level_id, name0) else "went out", clock - t0, hero.health, _charges()])
+	if _free():
+		await _gather()
 
 
 func _hunt_for(s: Dictionary) -> void:

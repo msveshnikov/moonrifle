@@ -7,11 +7,12 @@ signal level_ready(id: String)
 const BOSS_MOON := 2.2                       ## so much faster the moon loads the rifle while a boss is awake: a fight never ends for want of charges
 const PHASE_CHARGES := 3                    ## that Selena gets when a boss goes into the next phase
 const PICK_RADIUS := 1.7
-const HELPERS := ["lynx", "drowned", "shade"]      ## whom a boss calls; the place in this list is a part of the number: only append
+const HELPERS := ["lynx", "drowned", "shade", "wolf", "stag", "owl", "fox", "toad", "crawler", "knight"]      ## whom a boss or a beacon calls; the place in this list is a part of the number: only append
 const HELPER_NID := 90000
 
 var level: Node3D
 var level_id := ""
+var beacons: Beacons                       ## the old fires of rings 2 to 4
 var wisps: WispField                      ## the lights of the swamp
 var portraits := {}                         ## who -> Portrait, in the family gallery
 var sleeper: Mother                         ## only in her own room
@@ -289,6 +290,10 @@ func go(id: String, spawn: String, why := "enter") -> void:
 	hero.armed = armed_in(id)
 	hero.in_moonlight = Game.ring_of(id) > 0
 	hero.mire = layout.get("mire", {})
+	beacons = null
+	if not Beacons.of(id).is_empty():
+		beacons = Beacons.make(self, id)
+		level.add_child(beacons)
 	wisps = null
 	if layout.has("wisps"):
 		wisps = WispField.make(self, layout.wisps)
@@ -383,6 +388,7 @@ func _clear_level() -> void:
 	felix = null
 	pop = null
 	wisps = null
+	beacons = null
 	if level:
 		remove_child(level)
 		level.queue_free()
@@ -759,7 +765,7 @@ static func helper_zone(k: int, i: int, p: Vector3, lv: String) -> Dictionary:
 		members.append({"pos": at, "yaw": 0.0})
 	var who: String = HELPERS[k]
 	return {"name": "ZONE_%s_call_%s" % ["r" + lv.right(1) if lv.begins_with("ring") else lv, who], "nid": HELPER_NID + k * 100, "who": who, "band": "far", "pos": at, "radius": 8.0,
-		"count": i + 1, "curse": 1.0, "behaviour": {"lynx": "pounce", "drowned": "lurk", "shade": "blink"}[who], "dawn": {"behaviour": "peaceful", "curse": 0.0}, "members": members,
+		"count": i + 1, "curse": 1.0, "behaviour": {"lynx": "pounce", "drowned": "lurk", "shade": "blink", "wolf": "circle_lunge", "stag": "stag_charge", "owl": "swoop", "fox": "hit_and_run", "toad": "tongue", "crawler": "burrow", "knight": "statue"}[who], "dawn": {"behaviour": "peaceful", "curse": 0.0}, "members": members,
 		"wander": [at], "leash": 60.0, "respawn": {"minutes": 9999, "on_return": false, "min_hero_distance": 0}, "fx": ["beast_smoke"]}
 
 
@@ -772,6 +778,21 @@ func call_helper(by: Beast, who: String, p: Vector3, i: int) -> void:
 	var b := spawn(z, i)
 	b.hero = by.hero
 	b._provoke(by.hero.global_position if by.hero else p)
+
+
+## The night answers a beacon.
+func send_beast(who: String, p: Vector3) -> Beast:
+	var k := HELPERS.find(who)
+	for i in 10:
+		var nid := HELPER_NID + k * 100 + i
+		if beasts.any(func(b): return is_instance_valid(b) and b.nid == nid):
+			continue
+		Effects.burst(level, "anvil_runes", p + Vector3.UP * 0.8, {"amount": 2.0, "color": [1.0, 0.2, 0.2]})
+		Sfx.play_at("curse_lift", p, -4.0, 0.6)
+		var b := spawn(helper_zone(k, i, p, level_id), i)
+		b._provoke(hero.global_position)
+		return b
+	return null
 
 
 func _on_killed(b: Beast, weak: bool) -> void:
@@ -1059,6 +1080,10 @@ func _find_use() -> Dictionary:
 			var s := p.distance_to(felix.global_position) / Felix.TALK_RADIUS
 			if s < score:
 				best = {"kind": "felix", "data": {"name": "felix"}}
+	if beacons:
+		var n := beacons.here(p)
+		if n >= 0:
+			best = {"kind": "beacon", "data": {"name": beacons.list[n].name, "n": n}}
 	if cache_node and p.distance_to(LevelBuilder.v3(Game.s.cache.pos)) < 2.0:
 		best = {"kind": "cache", "data": {"name": "cache"}}
 	if Game.paired:
@@ -1086,6 +1111,8 @@ func _describe(i: Dictionary) -> Dictionary:
 			return {"text": Tx.t("go_castle" if d.target == "hall" and wild() else "go_" + d.target), "ok": true}
 		"light":
 			return {"text": Tx.t("light"), "ok": true}
+		"beacon":
+			return {"text": Tx.t("beacon_light"), "ok": true}
 		"felix":
 			return {"text": Tx.t("pet" if felix.post.behaviour == "lie" else "talk"), "ok": true}
 		"cache":
@@ -1153,6 +1180,9 @@ func interact() -> void:
 			_use_door(d)
 		"light":
 			light(d.name)
+		"beacon":
+			hero.gesture("cast")
+			beacons.kindle(int(d.n))
 		"felix":
 			felix.talk()
 		"cache":
@@ -1255,6 +1285,10 @@ func light(group: String) -> void:
 ## A lamp that the partner has lit.
 func lamp_lit(id: String, group: String) -> void:
 	Game.set_lit(id, group)
+	if group.begins_with("BEACON_"):
+		if id == level_id and beacons and not busy:
+			beacons.burns(group)
+		return
 	if id == level_id and level and not busy and level.find_child(group, true, false):
 		_lamp_burns(group)
 
@@ -1519,7 +1553,7 @@ func _process(dt: float) -> void:
 		_portraits()
 	if wild() and hero.alive and not busy:
 		_pick_up()
-		Game.recharge(dt * (BOSS_MOON if duel else 1.0))
+		Game.recharge(dt * (BOSS_MOON if duel or beacons and beacons.active >= 0 else 1.0))
 		_respawn_t += dt
 		if _respawn_t > 3.0:
 			_respawn_t = 0.0

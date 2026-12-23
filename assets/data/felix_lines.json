@@ -890,5 +890,26 @@
    "ru": "Готов? Я буду у двери. Морально я рядом.",
    "en": "Ready? I will be by the door. Morally I am beside you."
   }
+ ],
+ "q_beacons2": [
+  {
+   "id": "q_beacons2_1",
+   "ru": "Маяки зажигал ещё твой прадед. Потом всем стало лень. Потом стало темно.",
+   "en": "Your great-grandfather used to light the beacons. Then everybody grew lazy. Then it grew dark."
+  }
+ ],
+ "q_beacons3": [
+  {
+   "id": "q_beacons3_1",
+   "ru": "Нормальный огонь не уводит с тропы, а стоит на месте. Зажги нормальный.",
+   "en": "A proper fire does not lead you off the path, it stays where it is. Light a proper one."
+  }
+ ],
+ "q_beacons4": [
+  {
+   "id": "q_beacons4_1",
+   "ru": "Три огня, и отсюда будет видно дом. Я проверял. Давно.",
+   "en": "Three fires, and one can see home from here. I have checked. Long ago."
+  }
  ]
 }

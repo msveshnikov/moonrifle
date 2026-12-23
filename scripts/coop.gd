@@ -852,6 +852,16 @@ func _got_gone(d: Dictionary) -> void:
 		Strike.burn(get_tree(), p, "fire")
 
 
+## The beacons: the side with the beasts runs the waves.
+func beacon_ask(i: int) -> void:
+	say("beacon", {"b": i, "ask": true})
+
+
+func beacon_tell(i: int, w: int) -> void:
+	if Net.connected() and their_level == world.level_id:
+		say("beacon", {"b": i, "w": w})
+
+
 ## Leo's heavy blow throws a small beast into the air, for the rifle of the other one.
 func tosses(act: String, b: Beast) -> bool:
 	return Game.paired and act == "heavy" and b.kind in _cfg.toss.kinds
@@ -1289,6 +1299,13 @@ func _on_event(k: String, d: Dictionary, ms: int) -> void:
 		"kill": _got_kill(d, ms)
 		"cast": _got_cast(d, ms)
 		"gone": _got_gone(d)
+		"beacon":
+			if world.beacons and not world.busy and their_level == world.level_id:
+				var n := int(Net.num(d, "b", 0, 9, -1))
+				if d.get("ask") == true and owner_here:
+					world.beacons.kindle(n)
+				elif d.get("ask") != true:
+					world.beacons.told(n, int(Net.num(d, "w", 0, 9)))
 		"cut": _got_cut(d, ms)
 		"set": _got_set(d)
 		"buy": _got_buy(d)
