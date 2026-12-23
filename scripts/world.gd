@@ -839,7 +839,7 @@ func _drop(item: String, n: int, at: Vector3) -> void:
 		return
 	var a := randf() * TAU
 	var p := at + Vector3(cos(a), 0, sin(a)) * randf_range(0.35, 0.9)
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 3.0, Hero.LAYER_WORLD)
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 25.0, Hero.LAYER_WORLD)      # an owl falls from high up
 	var h := get_world_3d().direct_space_state.intersect_ray(q)
 	if h:
 		p = h.position
@@ -848,7 +848,8 @@ func _drop(item: String, n: int, at: Vector3) -> void:
 
 func _pick_up() -> void:
 	for d in drops.duplicate():
-		if hero.global_position.distance_to(d.pos) < PICK_RADIUS:
+		var e: Vector3 = hero.global_position - d.pos
+		if Vector2(e.x, e.z).length() < PICK_RADIUS and absf(e.y) < 2.4:      # also from the foot of a stone it lies on
 			drops.erase(d)
 			Game.give(d.item, d.count, true)
 			ui.item_toast(d.item, d.count)
@@ -954,6 +955,8 @@ func really_dead() -> void:
 	busy = true
 	use = {}
 	Game.s.deaths = int(Game.s.deaths) + 1
+	if _boss_near():
+		Game.s.falls[level_id] = int(Game.s.falls.get(level_id, 0)) + 1
 	Engine.time_scale = 1.0
 	Sfx.set_theme("castle")
 	ui.death()

@@ -60,7 +60,7 @@ func fresh() -> Dictionary:
 		"doors": {}, "lit": {}, "visited": {}, "stations": {}, "upgrades": {}, "harvest": {}, "dead": {},
 		"kills": 0, "zones_killed": {}, "ring1": false, "cache": {}, "time": 0.0, "recharge": 0.0,
 		"trips": 0, "deaths": 0, "shots": 0, "pages": [], "quests": {}, "said": {}, "level": "bedroom", "intro": false,
-		"potion": "potion_heal", "life": {}, "wid": "", "gifts": [], "cleared": {}, "letters": {},
+		"potion": "potion_heal", "life": {}, "wid": "", "gifts": [], "cleared": {}, "letters": {}, "falls": {},
 	}
 
 

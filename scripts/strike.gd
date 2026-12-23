@@ -13,7 +13,8 @@ extends Node3D
 const RED := Color(1.0, 0.16, 0.12)
 const ROOT := "root_barrier"
 
-const LEO_BEARS := 0.75
+const LEO_BEARS := 0.65
+const MERCY := 0.1                          ## so much weaker a boss hits after every fall before it, four times at most
 
 var a := {}
 var by: Beast
@@ -79,7 +80,10 @@ func covered(p: Vector3, q: Vector3) -> bool:
 
 func bite(h: Hero, amount: float, origin: Vector3) -> bool:
 	hurts += 1
-	if h.who == "leo" and by is Boss:                # he has to stand close to it
+	var boss := is_instance_valid(by) and by is Boss
+	if boss:
+		amount *= 1.0 - MERCY * minf(float(Game.s.falls.get(Game.s.level, 0)), 4.0)
+	if boss and h.who == "leo":                # he has to stand close to it
 		amount *= LEO_BEARS
 	var blocked := h.hurt(amount, origin, by if is_instance_valid(by) and a.get("kind") in ["melee", "grab"] else null)
 	if not blocked:

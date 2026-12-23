@@ -29,6 +29,7 @@ var _sightseen := {}
 var _tick := 0
 var _what := ""
 var _lured := 0.0
+var _no_way := 0
 var _last_home := -999.0
 var _wisps_out := 0
 
@@ -612,6 +613,17 @@ func _walk(to: Vector3, near: float, brave := true) -> bool:
 			if Vector2(e.x, e.z).length() < near + 0.8:
 				return true
 			note("     %s no way in %s from %s to %s" % [_stamp(), world.level_id, hero.global_position.round(), to.round()])
+			_no_way += 1
+			if _no_way % 3 == 0:                          # the marks of former troubles have shut him in
+				_floor.clear()
+			if _no_way % 6 == 0 and world.wild():
+				var best := Vector3.INF
+				for q in world.layout.path:
+					if LevelBuilder.v3(q).distance_to(hero.global_position) < best.distance_to(hero.global_position):
+						best = LevelBuilder.v3(q)
+				helped += 1
+				hero.teleport(best + Vector3.UP * 0.4, 0)
+				await wait(1.0)
 			return false
 	return false
 
