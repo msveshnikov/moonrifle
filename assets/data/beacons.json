@@ -3,13 +3,13 @@
  "far": 34, "far_s": 6, "wave_s": 45, "pause_s": 3.0,
  "ring2": [
   {"name": "BEACON_r2_1", "pos": [9.8, 0, 28.0], "waves": [["wolf"], ["lynx", "wolf"], ["stag"]], "gift": {"crystal": 1, "potion_heal": 1}},
-  {"name": "BEACON_r2_2", "pos": [34.0, 0, 43.2], "waves": [["owl", "owl"], ["wolf", "wolf"], ["lynx", "owl"]], "gift": {"crystal": 1, "essence_moon": 3}},
-  {"name": "BEACON_r2_3", "pos": [-31.0, 0, 56.0], "waves": [["lynx"], ["stag", "wolf"], ["lynx", "lynx", "owl"]], "gift": {"crystal": 1, "essence_moon": 3}}
+  {"name": "BEACON_r2_2", "pos": [34.0, 0, 43.2], "waves": [["owl", "owl"], ["wolf", "wolf"], ["lynx", "owl"]], "gift": {"crystal": 1, "essence_moon": 2, "potion_heal": 1}},
+  {"name": "BEACON_r2_3", "pos": [-31.0, 0, 56.0], "waves": [["lynx"], ["stag", "wolf"], ["lynx", "lynx", "owl"]], "gift": {"crystal": 1, "essence_moon": 2, "potion_heal": 1}}
  ],
  "ring3": [
   {"name": "BEACON_r3_1", "pos": [-5.0, 0, 52.0], "waves": [["fox", "fox"], ["toad"], ["crawler", "fox"]], "gift": {"crystal": 1, "potion_heal": 1}},
-  {"name": "BEACON_r3_2", "pos": [30.0, 0, 41.5], "waves": [["crawler"], ["toad", "fox"], ["crawler", "crawler"]], "gift": {"crystal": 1, "essence_moon": 3}},
-  {"name": "BEACON_r3_3", "pos": [-33.5, 0, 62.0], "waves": [["toad"], ["crawler", "toad"], ["wolf", "wolf", "crawler"]], "gift": {"crystal": 1, "essence_moon": 3}}
+  {"name": "BEACON_r3_2", "pos": [30.0, 0, 41.5], "waves": [["crawler"], ["toad", "fox"], ["crawler", "crawler"]], "gift": {"crystal": 1, "essence_moon": 2, "potion_heal": 1}},
+  {"name": "BEACON_r3_3", "pos": [-33.5, 0, 62.0], "waves": [["toad"], ["crawler", "toad"], ["wolf", "wolf", "crawler"]], "gift": {"crystal": 1, "essence_moon": 2, "potion_heal": 1}}
  ],
  "ring4": [
   {"name": "BEACON_r4_1", "pos": [-28.0, 0, 46.5], "waves": [["shade"], ["knight"], ["shade", "shade"]], "gift": {"crystal": 1, "potion_heal": 1}},

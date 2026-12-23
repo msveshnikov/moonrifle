@@ -229,7 +229,7 @@ ESSENCES = {
     "essence_pierce": dict(name=dict(ru="Звёздная эссенция", en="Star essence"), color=[.35, 1.0, .86]),
 }
 AMMO = {
-    "ammo_moon": dict(name=dict(ru="Лунный заряд", en="Moon charge"), essence="essence_moon", start=6, max=12, recharge=dict(where="outside", seconds=16, up_to=4), damage_weak=1, damage_body=.15),
+    "ammo_moon": dict(name=dict(ru="Лунный заряд", en="Moon charge"), essence="essence_moon", start=6, max=12, recharge=dict(where="outside", seconds=12, up_to=4), damage_weak=1, damage_body=.15),
     "ammo_fire": dict(name=dict(ru="Огненный заряд", en="Fire charge"), essence="essence_fire", start=0, max=8, unlocked_by="INT_station_fireflower", damage_weak=1, damage_body=.25,
                       burn=dict(per_second=.12, seconds=4)),
     "ammo_burst": dict(name=dict(ru="Разрывной заряд", en="Burst charge"), essence="essence_burst", start=0, max=6, unlocked_by="INT_station_burstpod", damage_weak=1, damage_body=.4,

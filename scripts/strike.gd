@@ -13,6 +13,8 @@ extends Node3D
 const RED := Color(1.0, 0.16, 0.12)
 const ROOT := "root_barrier"
 
+const LEO_BEARS := 0.75
+
 var a := {}
 var by: Beast
 var from := Vector3.ZERO
@@ -77,6 +79,8 @@ func covered(p: Vector3, q: Vector3) -> bool:
 
 func bite(h: Hero, amount: float, origin: Vector3) -> bool:
 	hurts += 1
+	if h.who == "leo" and by is Boss:                # he has to stand close to it
+		amount *= LEO_BEARS
 	var blocked := h.hurt(amount, origin, by if is_instance_valid(by) and a.get("kind") in ["melee", "grab"] else null)
 	if not blocked:
 		Sfx.play_at("bite", h.global_position, -2.0)

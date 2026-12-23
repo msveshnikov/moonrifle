@@ -29,6 +29,7 @@ var _sightseen := {}
 var _tick := 0
 var _what := ""
 var _lured := 0.0
+var _last_home := -999.0
 var _wisps_out := 0
 
 func _process(_dt: float) -> void:
@@ -816,6 +817,18 @@ func _beacon() -> void:
 		await _gather()
 
 
+func _go_home() -> void:
+	var from: String = world.level_id
+	_chores = true
+	var n := 0
+	while world.wild() and hero.alive and n < 14 and fails == 0:
+		n += 1
+		await _ready_to_act()
+		await _travel("hall")
+	if hero.alive and not world.wild():
+		await _at_home(from)
+
+
 func _hunt_for(s: Dictionary) -> void:
 	var kinds: Array = s.target.beast
 	_what = "hunt %s" % [kinds]
@@ -848,6 +861,11 @@ func _hunt_for(s: Dictionary) -> void:
 			await _travel("hall")
 		else:
 			await wait(20.0)
+		return
+	if best is Boss and world.wild() and not best.awake and Game.count("potion_heal") < 2 and Game.count("tuft") > 1 and Game.count("fang") + Game.count("essence_moon") + Game.count("antler") + Game.count("dust") > 1 and clock - _last_home > 420.0:
+		_last_home = clock                                # with a full bag and no potions nobody goes to a boss
+		note("     %s home for potions before the %s" % [_stamp(), best.kind])
+		await _go_home()
 		return
 	if await _gate_before(best.global_position):
 		return
