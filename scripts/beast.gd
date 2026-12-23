@@ -53,6 +53,7 @@ var _blocked := 0.0
 var _dodge := 0.0
 var _dodge_dir := 1.0
 var _hit_done := false
+var _missed := false                       ## the last swipe went into the air
 var _swipes := 0
 var _roar_t := 0.0
 var _calm := 0.0
@@ -189,6 +190,12 @@ func cast(group: int, i: int, at: Vector3) -> Strike:
 	var s := _rng.randi() % 100000
 	casted.emit(self, {"g": group, "a": i, "p": global_position, "y": _yaw, "q": at, "s": s})
 	return Strike.make(self, spec(group, i), global_position, _yaw, at, s)
+
+
+## A swipe starts from farther away than it reaches, so one can step back out of it. Whoever missed comes nearer first, or it would claw
+## the air for ever before a hero who stands still; after four seconds without getting there it strikes from where it is.
+func _swipe_range(from: float) -> float:
+	return minf(from, 0.8 + reach() + float(info.clips.attack.get("lunge_m", 0.1))) if _missed and _t < 4.0 else from
 
 
 func reach() -> float:
@@ -601,7 +608,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 			_stop(dt)
 			_face(hero.global_position, dt, 200)
 			_clip(b.windup_clip, 0.1, 2.4 if b.windup_clip == "idle" else 1.3)
-			if _hero_dist() < float(b.charge_from[0]) * 0.5 and _t > 0.4:
+			if _hero_dist() < _swipe_range(float(b.charge_from[0]) * 0.5) and _t > 0.4:
 				_attack()
 				_next = REST
 			elif _t > _for:
@@ -643,7 +650,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 			_run(hero.global_position, float(info.run_speed) * float(b.get("chase_speed", 1.0)), dt)
 			if _lost():
 				_go(RETURN)
-			elif _hero_dist() < float(b.get("swipe_from", 2.0)):
+			elif _hero_dist() < _swipe_range(float(b.get("swipe_from", 2.0))):
 				_swipes = _rng.randi_range(int(b.swipes[0]), int(b.swipes[1]))
 				_attack()
 				_next = REST
@@ -838,6 +845,7 @@ func _attacking(dt: float) -> void:
 		var front := _flat(to).normalized().dot(global_basis.z)
 		if _flat(to).length() < 0.95 + reach() + float(info.clips[_atk_clip].get("lunge_m", 0.1)) and front > (0.25 if _atk_clip != "sweep" else -0.35) and absf(to.y) < 1.4 + above():
 			_hit_done = true
+			_missed = false
 			bites += 1
 			if not hero.hurt(float(info.damage), global_position, self):
 				Sfx.play_at("bite", global_position, 0.0 if kind in ["wolf", "bear", "boar"] else -6.0)
@@ -845,6 +853,7 @@ func _attacking(dt: float) -> void:
 				return
 		elif _t > float(w[1]):
 			_hit_done = true
+			_missed = true
 	if _t > _for:
 		_swipes -= 1
 		if kind == "bear" and _swipes > 0 and hero and _hero_dist() < 3.2:

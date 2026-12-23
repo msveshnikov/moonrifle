@@ -481,11 +481,13 @@ func _moves() -> void:
 			st.hurt += h0 - hero.health
 			st.states[b.state] = true
 			st.hidden += get_process_delta_time() if b.get("hidden") else 0.0
+			st.unfair = st.get("unfair", false) or (b.get("hidden") == true and b.state == Beast.ATTACK)
 			st.high = maxf(st.high, b.global_position.y - y0)
 			st.far = maxf(st.far, b.global_position.distance_to(b.home))
 		var k: Array = st.states.keys()
 		k.sort()
 		check("%s fights" % z.who, b.bites > 0 or st.casts.size() > 0 or st.states.has(Beast.CHARGE), "%d bites, hurt %d, casts %s, states %s, hidden %.0f s, up to %.1f m high, %.0f m from home" % [b.bites, st.hurt, st.casts, k, st.hidden, st.high, st.far])
+		check("%s strikes only where it can be seen" % z.who, not st.unfair) if st.unfair else null
 		if is_instance_valid(b):
 			b.casted.disconnect(f)
 	_calm(false)
@@ -493,6 +495,10 @@ func _moves() -> void:
 
 func _alone_with(z: Dictionary) -> Beast:
 	_calm(true)
+	if world.wisps:                                        # they would draw him across the planks, where no beast can follow
+		for o in world.wisps.list:
+			if not o.out:
+				world.wisps.put_out(o)
 	var b := beast(z.name)
 	if not b:
 		check("a beast of " + z.name, false)
@@ -502,10 +508,37 @@ func _alone_with(z: Dictionary) -> Beast:
 	b.add_to_group("beasts")
 	hero.revive()
 	_fill()
-	var p := b.home + Beast._flat(Vector3.ZERO - b.home).normalized() * 6.0
-	var g: Dictionary = hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 4.0, p + Vector3.DOWN * 6.0, Hero.LAYER_WORLD))
-	hero.teleport((g.position if g else p) + Vector3.UP * 0.2, rad_to_deg(atan2(b.home.x - p.x, b.home.z - p.z)))
+	var p := _open_ground(b)
+	hero.teleport(p + Vector3.UP * 0.2, rad_to_deg(atan2(b.home.x - p.x, b.home.z - p.z)))
 	return b
+
+
+## Ground 6 m from the home of a beast (nearer if need be), towards the entrance if possible: as high as the beast stands, nothing solid between.
+## On the wrong side of a rock both only strike the stone.
+func _open_ground(b: Beast) -> Vector3:
+	var space := hero.get_world_3d().direct_space_state
+	var to := Beast._flat(Vector3.ZERO - b.home).normalized()
+	var ball := SphereShape3D.new()
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.collision_mask = Hero.LAYER_WORLD
+	for k in 6:                                        # strict first, then looser: small ones live between roots
+		var far: float = [6.0, 5.0, 4.0][k % 3]
+		var loose := k > 2
+		for i in 16:
+			var p := b.home + to.rotated(Vector3.UP, ceilf(i * 0.5) * (1.0 if i % 2 else -1.0) * TAU / 16.0) * far
+			var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 4.0, p + Vector3.DOWN * 6.0, Hero.LAYER_WORLD))
+			if g.is_empty() or absf(g.position.y - b.home.y) > (1.6 if loose else 0.45) or g.normal.y < (0.7 if loose else 0.85):
+				continue
+			if hero.mire.has("slow") and g.position.y < float(hero.mire.slow):      # firm ground: the deep would carry the hero away
+				continue
+			ball.radius = 0.25 if loose else 0.6       # the body of the beast must fit through, a root in the way stuns a boar
+			q.transform.origin = g.position + Vector3.UP * 0.95
+			q.motion = b.home - g.position
+			if space.cast_motion(q)[0] > 0.99:
+				return g.position
+	check("open ground near the %s" % b.kind, false, b.home)
+	return b.home + to * 6.0
 
 
 func _beasts() -> void:

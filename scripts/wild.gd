@@ -318,7 +318,7 @@ func _chase(dt: float) -> void:
 				_run(hero.global_position, speed, dt)
 			return
 		"crawler":
-			if _up_t > float(b.stay) and hd > 2.0 or hd > 9.0:
+			if hidden or _up_t > float(b.stay) and hd > 2.0 or hd > 9.0:      # nobody is bitten from under the ground: first it bursts out
 				_go(CHARGE, _r(b.dig_time))
 				_clip("burrow", 0.1, 1.3, true)
 				_voice("alert")
@@ -330,7 +330,7 @@ func _chase(dt: float) -> void:
 		"knight":                                    # whoever walks backwards before him would never see his visor open
 			speed = lerpf(speed, float(info.run_speed) * float(b.get("rush", 1.25)), clampf((_t - 2.5) / 1.5, 0.0, 1.0))
 	_run(hero.global_position, speed, dt)
-	if hd < float(b.get("swipe_from", 2.0)):
+	if hd < _swipe_range(float(b.get("swipe_from", 2.0))):
 		_attack("sweep" if kind == "knight" and _rng.randf() < float(b.sweep) else "attack")
 		_next = REST
 

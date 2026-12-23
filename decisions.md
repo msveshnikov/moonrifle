@@ -339,6 +339,8 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Leo's blade reaches 0.9 m higher against bosses** (`REACH_UP`). The stars of the darkness hang at 3.3 m; before that Leo could not win.
 - **A boss that cannot reach anybody strikes where it stands.** Its light opens only when it strikes; a hero behind furniture could stop the fight for ever.
 - **The stone knight gets faster the longer it follows** (`rush`), for the same reason: whoever walked backwards never saw his visor open.
+- **Whoever missed comes nearer before the next swipe** (`_swipe_range`). Most beasts start a swipe from farther away than it reaches, so that one can step back; before a hero who stood still they clawed the air for ever.
+- **The crawler always bursts out before it bites.** It could bite from under the ground, where nobody sees or hits it.
 - The darkness was softened by a fifth, because Leo lost every fight at first.
 
 ### Playing together
