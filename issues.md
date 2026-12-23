@@ -107,7 +107,7 @@
 - In a mirror of still water `moat_water` paints the lit windows of the castle. Away from the castle set `glow_strength` 0 and `facade_z` 1000 on a copy (see `tools/kit_check/stage2.gd`).
 - A particle system that is added with `emitting = true` throws its first puff at the origin, before the node gets its place. Start it deferred.
 - Vertex colours of glTF files are exported only when they are the active colour of the mesh in Blender.
-- **`coop_test.sh bad` fails now and then** (2 of 6 runs; 0 of 3 on the commit before). Once Selena's bot did not fire a single shot at the resting hare in 30 s, not explained, and every later step failed because of it
+- **(solved in task 9, a fault of the test)** `coop_test.sh bad` fails now and then (2 of 6 runs; 0 of 3 on the commit before). Once Selena's bot did not fire a single shot at the resting hare in 30 s, not explained, and every later step failed because of it
   (among them script errors about `roar` and `swipes`: the test puts a hare into the state REST, which only bears and boars use). Once "the hall is his now" was asked the moment Selena's new level was known: the message about
   the owner may come a moment later on a slow line; waiting for it with `until` would be right. The code of the pair was not changed in this task.
 

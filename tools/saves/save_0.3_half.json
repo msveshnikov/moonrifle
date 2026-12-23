@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "items": {
+  "ammo_moon": 9,
+  "ammo_fire": 3,
+  "essence_moon": 2,
+  "fang": 4,
+  "tail": 2,
+  "claw": 1,
+  "potion_heal": 2
+ },
+ "trip": {
+  "fang": 2
+ },
+ "ammo": "ammo_fire",
+ "doors": {},
+ "lit": {
+  "hall": {
+   "INT_light_hall_1": true,
+   "INT_light_hall_2": true,
+   "INT_light_hall_3": true,
+   "INT_light_hall_4": true
+  },
+  "bedroom": {
+   "INT_light_bedroom_1": true,
+   "INT_light_bedroom_2": true
+  },
+  "forge": {
+   "INT_light_forge_1": true,
+   "INT_light_forge_2": true
+  },
+  "greenhouse": {
+   "INT_light_greenhouse_1": true,
+   "INT_light_greenhouse_2": true,
+   "INT_light_greenhouse_3": true
+  },
+  "library": {
+   "INT_light_library_1": true,
+   "INT_light_library_2": true,
+   "INT_light_library_3": true,
+   "INT_light_library_4": true
+  }
+ },
+ "visited": {
+  "hall": true,
+  "bedroom": true,
+  "forge": true,
+  "outside": true
+ },
+ "stations": {},
+ "upgrades": {},
+ "harvest": {},
+ "dead": {},
+ "kills": 9,
+ "zones_killed": {
+  "ZONE_hare_1": 3,
+  "ZONE_hare_2": 3,
+  "ZONE_squirrel_1": 3,
+  "ZONE_squirrel_2": 3,
+  "ZONE_hedgehog_1": 3,
+  "ZONE_hedgehog_2": 3,
+  "ZONE_fox_1": 3,
+  "ZONE_fox_2": 3,
+  "ZONE_wolf_1": 3,
+  "ZONE_boar_1": 3,
+  "ZONE_boar_2": 3
+ },
+ "ring1": false,
+ "cache": {},
+ "time": 5400.0,
+ "recharge": 0.0,
+ "trips": 7,
+ "deaths": 2,
+ "shots": 140,
+ "pages": [
+  "1",
+  "2"
+ ],
+ "quests": {},
+ "said": {},
+ "level": "hall",
+ "intro": true,
+ "potion": "potion_moon",
+ "life": {
+  "ZONE_wolf_1_1": 2
+ },
+ "wid": "abcdefgh",
+ "gifts": []
+}

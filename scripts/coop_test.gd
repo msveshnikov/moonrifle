@@ -258,7 +258,7 @@ func _apart() -> void:
 	else:
 		await hear("host", "apart")
 		await until(func(): return coop.their_level == "forge", 5.0)
-		check("the hall is his now", coop.owner_here and coop.mate.away and coop.felix_lives(), coop.their_level)
+		check("the hall is his now", await until(func(): return coop.owner_here and coop.mate.away and coop.felix_lives(), 5.0), [coop.their_level, coop.owner_here])      # word of the owner comes a moment later
 		tell("apart")
 		await meet("apart2")
 		await _go("greenhouse")
@@ -385,7 +385,7 @@ func _beasts() -> Dictionary:
 func _rest_all() -> void:
 	for b: Beast in world.beasts:
 		if is_instance_valid(b) and not b.remote:
-			b._go(Beast.REST, 60.0)
+			b._go(Beast.REST, 900.0)
 			b.hero = null
 
 
@@ -455,7 +455,7 @@ func _forest_two() -> void:
 	if who == "host":
 		var b := beast("ZONE_hare_1")
 		await _face_beast(b, 14.0)
-		b._go(Beast.REST, 60.0)
+		b._go(Beast.REST, 900.0)
 		check("she shoots one", await hunt(b, 30.0))
 		tell("shot")
 		await hear("guest", "cut", 90.0)
@@ -548,11 +548,16 @@ func _face_beast(b: Beast, gap: float) -> void:
 	side.y = 0.0
 	if side.length() < 0.05:
 		side = Vector3.BACK
-	for i in 12:
-		var at := b.global_position + side.normalized().rotated(Vector3.UP, i * 0.5) * gap
+	var space := hero.get_world_3d().direct_space_state
+	for i in 48:                                   # nothing may stand between her eyes and the weak spot; nearer when there is no such place
+		var at := b.global_position + side.normalized().rotated(Vector3.UP, i * 0.5) * gap * (1.0 - 0.2 * (i / 12))
 		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 12.0, at + Vector3.DOWN * 12.0, Hero.LAYER_WORLD)
-		var h := hero.get_world_3d().direct_space_state.intersect_ray(q)
+		var h := space.intersect_ray(q)
 		if h and b.weak_visible(h.position + Vector3.UP * 1.5) and absf(h.position.y - b.global_position.y) < 1.5:
+			var eye: Vector3 = h.position + Vector3.UP * 1.6
+			var right: Vector3 = (b.global_position - h.position).normalized().cross(Vector3.UP) * 0.6
+			if [eye, eye + right, eye - right].any(func(e): return not space.intersect_ray(PhysicsRayQueryParameters3D.create(e, b.look.weak_position(), Hero.LAYER_WORLD)).is_empty()):
+				continue
 			hero.teleport(h.position + Vector3.UP * 0.1, 0)
 			break
 	_look_at(b.global_position)
@@ -609,7 +614,7 @@ func _armor() -> void:
 	if who == "host":
 		var b := beast("ZONE_boar")
 		b.armor = true
-		b._go(Beast.REST, 60.0)
+		b._go(Beast.REST, 900.0)
 		hero.teleport(b.global_position + Vector3(6, 0.4, 0), 0)
 		_look_at(b.global_position)
 		await wait(0.6)
@@ -801,7 +806,7 @@ func _forest_short() -> void:
 		_rest_all()
 		var b := beast("ZONE_hare_1")
 		await _face_beast(b, 14.0)
-		b._go(Beast.REST, 60.0)
+		b._go(Beast.REST, 900.0)
 		tell("aim", int(Game.s.kills))
 		check("she shoots one", await hunt(b, 30.0))
 	else:

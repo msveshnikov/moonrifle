@@ -45,6 +45,52 @@ func _calm(on: bool) -> void:
 				b.add_to_group("beasts")
 
 
+# ------------------------------------------------------------------ from the title with --level=<id>, like a person does it
+func _title() -> void:
+	Game.flags.level = id
+	for what in ["new_game", "continue_game"]:
+		world.show_title()
+		await wait(0.4)
+		check("the title is there", world.menus.is_open() and not world.playing)
+		await world.call(what)
+		await wait(0.6)
+		check("%s leads to %s" % [what, id], world.level_id == id and world.playing and not world.busy and world.hero.is_on_floor(), [world.level_id, world.hero.global_position, world.playing, world.busy])
+		check("in a file of its own", "test_level" in Game.slot, Game.slot)
+	Game.flags.erase("level")
+	_attach_bot()
+	brain.hero = hero
+	brain.bot = bot
+
+
+# ------------------------------------------------------------------ games saved by 0.2 and 0.3 (tools/saves)
+func _saves() -> void:
+	for f in ["save_0.2_half", "save_0.2_ring1_done", "save_0.3_half", "save_0.3_ring1_done"]:
+		world.show_title()                              # it also forgets the file of the last game
+		await wait(0.3)
+		Game.slot = "user://old_save.json"
+		var out := FileAccess.open(Game.slot, FileAccess.WRITE)
+		out.store_string(FileAccess.get_file_as_string("res://tools/saves/%s.json" % f))
+		out.close()
+		await world.continue_game()
+		_attach_bot()
+		var done: bool = "done" in f
+		check(f + " goes on in the hall", world.level_id == "hall" and Game.s.ring1 == done and int(Game.s.kills) > 5 and Game.s.has("cleared") and Game.s.has("letters"), world.level_id)
+		Quests.update()
+		var q: Dictionary = Quests.step()
+		check("and has a task", not q.is_empty() and str(q.get("title", "")) != "", q.get("id", "-"))
+		check("the new doors are sealed", ["observatory", "armory"].all(func(x): return not Game.door_open("INT_door_" + x)))
+		Game.write_save(Game.slot)
+		check("it is saved again", Game.load_save(Game.slot) and Game.s.ring1 == done)
+		await world.go("outside", "MARK_spawn")
+		_attach_bot()
+		check("the forest stands", world.level_id == "outside" and world.preset == ("dawn" if done else "night") and world.beasts.size() > 10, "%s, %d beasts" % [world.preset, world.beasts.size()])
+		if done:
+			check("what was lost lies there", world.cache_node != null)
+			await world.go("ring2", "MARK_spawn")
+			_attach_bot()
+			check("and the next ring is open", world.level_id == "ring2" and hero != null)
+
+
 # ------------------------------------------------------------------ the castle: every new door, sealed first, then in and out again
 func _castle() -> void:
 	for x in ["observatory", "armory", "potions"]:

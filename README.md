@@ -138,7 +138,7 @@ The goal is a complete game of two to three hours that can still be finished alo
 - [x] [Task 6](task6.md): Leo and sword fighting ([report](report_task6.md))
 - [x] [Task 7](task7.md): playing together, potions, release 0.3 ([report](report_task7.md))
 - [x] [Task 8](task8.md): new beasts, bosses, the mother, props for rings 2 to 4 and the new rooms ([report](report_task8.md))
-- [ ] [Task 9](task9.md): rings 2 to 4 and the new rooms
+- [x] [Task 9](task9.md): rings 2 to 4, five new rooms, four bosses ([report](report_task9.md))
 - [ ] [Task 10](task10.md): story, balance, release 1.0
 
 ## How it is made
@@ -247,6 +247,20 @@ Raw input: `blender/tripo/raw/` (ids in `blender/tripo/stage2_jobs.json`, part `
 
 Trailer: `tools/promo/promo.gd` films the clips (`godot --fixed-fps 30 --path . --resolution 1920x1080 res://tools/promo/promo.tscn -- --quality=2 --clips=castle,cat,... --out=<folder>`),
 `python tools/promo/make.py <folder> <out.mp4>` cuts them with captions, voice, effects and music (`--sheet` for a quick look).
+
+### Task 9: rings 2 to 4 and the new rooms
+```
+python blender/scripts/build_levels.py ring2 ring3 ring4 observatory armory potions gallery mother   # shapes in rings_shape.py, rings_layout.py, rooms_layout.py
+"$B" -b --factory-startup -P blender/scripts/ring_terrain.py             # ground and water of the rings
+python blender/scripts/build_population.py                                # after build_levels.py
+python tools/add_texts.py                                                 # texts of tools/text/*.py into assets/data
+godot --path . -- --level=ring3                                           # the title, then "play" starts there, with everything before it done; a save of its own
+bash tools/ring_test.sh ring3 [gates+walk+fights+boss+dawn] [leo]         # a bot in one ring, 5 to 60 s
+bash tools/ring_test.sh armory room [leo] · bash tools/ring_test.sh mother room+boss+dawn+castle   # rooms: every lamp, station and door on foot; castle = seals and doors
+bash tools/coop_test.sh ring2|ring3|ring4|mother (bad_ring2 …)            # a pair with the boss, SEED=n; several at once with PORT=n B=<folder>
+python tools/stage2_sheet.py out.jpg 3 960 picture=caption …              # contact sheets, renders/previews/stage2
+```
+Pictures: `--tour="mother:0,0,6,180;…" --lit --nohud`, plus `--dawn`, `--sun` (Mother is awake), `--open` (gates open), `--do="<expression on World>"` and `--frames=n`.
 
 Flags after `--`: `--hero=leo` (Leo, with a save of his own), `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
 Music: `assets/audio/music/<theme>_<n>.ogg` (themes `menu`, `castle`, `forest`, `fight`, `dawn`), the takes of a theme play at random. Licences: `assets/audio/CREDITS.md`.

@@ -45,7 +45,7 @@ Selena leaves the lobby as soon as she has a partner and comes back a minute aft
 | `e {q, a, ms, k, d}` | an event: numbered, kept and sent again until confirmed by `a` in any message, applied in order and exactly once, also over a broken line |
 
 `s`: `l` level number, `p` place in cm, `r` [body, camera, pitch] in degrees, `v` vertical speed, `f` flags (ground, aim, back, sneak, armed, alive, down, menu),
-`h` health, `g` energy %, `b` potions that work, `u` beast in the crosshair + 1, `d` seconds left while down.
+`h` health %, `g` energy %, `b` potions that work, `u` beast in the crosshair + 1, `d` seconds left while down.
 
 `w`: `l`, `r` rows of 12 whole numbers `[number, life, x, y, z, yaw, state, clip, clip starts, speed %, health %, flags]`, `full` = the list is complete,
 `x` Felix `[x, y, z, yaw, clip]`. The number of a beast is zone × 100 + place, the same on both sides because both read the same population file.
@@ -73,37 +73,30 @@ same room; then the pair ends. A partner whose game was restarted is let back th
 ## Events
 
 `enter {l, own, fx}` level, −1 = in a door · `do {a, …}` a move of the hero to be repeated (act, hit, gesture, enchant, shove, fire, hurt) · `blow {u, i, k, …}` ·
-`bite {u}` · `kill {u, i, l, w}` · `cut {p, w, s, h}` sparks of a hit · `set {doors, stations, quests, lit, pages, upgrades, ring1}` · `buy {o, w, id, lv}` · `sold {o, ok}` ·
-`cache {p, me, i}` · `fetched {i}` the red beam · `felix {id, x}` · `raise` · `glow` moonlight for the sword · `mark {m, p}` · `flask {i, o, a, b}` · `caught {i}` ·
+`bite {u}` · `kill {u, i, l, w}` · `cut {p, w, s, h}` sparks of a hit · `set {doors, stations, quests, lit, pages, upgrades, ring1, cleared, letters}` · `buy {o, w, id, lv}` · `sold {o, ok}` ·
+`cache {p, me, i, l}` · `cast {…}` · `gone {p}` · `fetched {i}` the red beam · `felix {id, x}` · `raise` · `glow` moonlight for the sword · `mark {m, p}` · `flask {i, o, a, b}` · `caught {i}` ·
 `lies {i, o, p, l}` · `take {i}` · `taken {i, g}` · `bye {ban}`
 
-## A new level or a boss (tasks 8–10)
+## A new level or a boss
 
-1. Append the level to `Game.LEVELS` (never insert: the place is its number on the wire) and give it a layout and a population file. Ownership, beasts, Felix, lamps and doors then work.
-2. `World` spawns beasts of `outside` only (`spawn_beasts`, `_respawn`, `check_ring`): widen these three places to every level with `zones`.
-3. A boss with `behaviour: "heavy"` stays single for two players; a guest who joins during the fight appears `spawn.boss` metres away on the side of `MARK_spawn`.
-4. New moves of a hero: add the name to the white lists in `Coop._got_do`; new kinds of blows: to `Coop._got_blow`; what a boss does to the ground or the hall: a new event, played with `_at(ms, …)`.
-5. Raise `Net.PROTOCOL` when old and new builds would misunderstand each other. (Different versions never meet anyway.)
+1. Append the level to `Game.LEVELS` (never insert: the place is its number on the wire) and give it a layout and a population file. Ownership, beasts, Felix, lamps, doors and respawn then work.
+2. A boss stays single for two players and takes more precise hits (`Boss.need`); a guest who joins during the fight reads phase, shells and "awake" from its row.
+3. New moves of a hero: add the name to the white lists in `Coop._got_do`; new kinds of blows: to `Coop._got_blow`; what a beast does to the ground: a kind of `Strike`, sent with `cast`.
+4. Raise `Net.PROTOCOL` when old and new builds would misunderstand each other. (Different versions never meet anyway.)
 
-## Beasts and bosses of stage 2: what task 9 has to send
+## Rings 2 to 4 and the darkness (protocol 2, task 9)
 
-The models, clips and numbers are made (task 8), nothing of this is on the wire yet. All looks go through `CreatureVisuals`, so both sides call the same functions.
-
-- **`w` row, no new fields:** clip, clip start and speed carry every new move, because each move is one clip and its moments (`hit_time`, `cast_time`, `cast_times`, `shot_time`, `air`, `weak_open`)
-  stand in `creatures.json` / `bosses.json`. The clip number is its place in the list of clips of that kind: never sort or insert, append.
-- **Flags:** free bits for *fade* (shade and darkness melt), *statue* (`set_petrify`) and *buried / under water* (crawler, drowned, Mire: no body to hit, no star).
-- **Shells are a mask,** not one bit: bit n = `SHELL_n+1` whole. The owner decides; the other side calls `armor([...])` on joining and `break_armor(n)` when a bit falls. A broken plate never comes back within a phase.
-- **Phase of a boss:** event `phase {i, n, ms}` from the owner, played with `_at(ms, …)`: `set_phase(n)`, clip `enter`. The full state (`phase`, hits left, shells) also belongs into the `full` list, for a partner who joins in the middle.
-- **Which spot was hit:** `blow` needs `s`, the index from `weak_at(point)`. The owner checks that this spot is open now (`open_spots`, and `weak_open` of the running clip when the phase says `open: "clip"`).
-- **What a boss does to the ground** is one event `cast {i, a, ms, p, q, seed}`: `a` = index of the attack in the phase, `p` place, `q` direction or target, `seed` for everything random. Each side builds ring, wall,
-  bolts, rain or beam itself from the numbers in `bosses.json` and decides only about its own hero, as with `bite`. Kinds: melee, ring, wall, bolt, beam, rain, blink, summon, grab, dodge.
-- **Things that can be destroyed** (roots, cover) get a number from the cast (`event × 16 + place`); the owner says `gone {n}`.
-- **Tongue of the toad:** `lash {i, ms, u}`; both sides call `ToadTongue.lash` to where their picture of hero `u` stands. Only the side of `u` decides whether it holds.
-- **Grab (darkness, drowned):** the grabbed one is held by his own side; the partner frees him with a `blow` on the holder. `raise` stays for the fallen.
-- **Summoned beasts** take numbers `900 + place`, so they never meet the numbers of zones.
-- **Wisps** are not sent: place = function of `seed_t` and the clock of the room. Only `go_out` is an event, once per wisp (`set`-like).
-- **Portraits, shards, the ritual circle, the sleeping mother:** progress of the story, a `set` that only grows.
-- Raise `Net.PROTOCOL` with the first of these.
+- **Rows of `w` have no new fields.** Every move is one clip; its moments (`hit_time`, `cast_time`, `weak_open`, …) stand in `creatures.json` / `bosses.json`. The clip number is its place in the list of clips: append, never sort.
+- **Flags of a row, from bit 8** (`Beast._more`): a beast of the new rings says there whether it is hidden (melted, buried, under water) or a statue; a boss says phase (2 bits), whole plates (4 bits), awake, hidden. So a partner who joins in the
+  middle of a fight sees the right state, and no event for a phase is needed.
+- **`blow` carries `s`,** the number of the weak spot. The owner checks that this spot is open now, with half a second of grace (`Boss._is_open`).
+- **`cast {u, g, a, p, y, q, s}`:** beast, phase or group, number of the attack, place, direction, target, seed. Each side builds the ring, wall, bolts, rain, beam or tongue itself (`Strike`) and judges only its own hero.
+- **`gone {p}`:** a root, cover or field at this place was burnt or cut.
+- **Summoned beasts** have numbers from 90000, so they never meet those of zones.
+- **`h` in `s` is a share** of the hero's own greatest health in per cent, because the jackets of the armoury raise it for both.
+- **`set` also carries `cleared`** (levels with a dawn, the mother's room included) **and `letters`.** Each side plays the dawn and the waking of the mother when the word comes.
+- **`cache` also carries `l`,** the level where the things lie.
+- **Not sent:** wisps (every player has his own, only he is pulled), portraits, training dummies, the potion belt (it is an upgrade like the others).
 
 ## Tests
 
