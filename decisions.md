@@ -386,5 +386,5 @@ cellar vaults along the walls of the forge (2.3 m).
 ## Task 10: phones
 - Things disappear nearer on low and medium quality (72 % and 86 % of the distance). Every new place now draws no more than the hall of 0.3 did.
 - **Web:** colours 512, normal maps of walls and props 256, the big flat pictures lossy. The pack is 132 MB (0.3: 91).
-- **The browser says that the first start is slow.** It builds its shaders at the first picture; on the PC of the build (Intel UHD 620) this took about two minutes, in 0.3 just as in 1.0. Later starts were not measured.
+- **The browser says that the first start is slow.** It builds its shaders at the first picture; on the PC of the build (Intel UHD 620) this took 75 s to two minutes, in 0.3 just as in 1.0. A second start needs about 20 s.
 - On phones and in the browser only one forest stays in memory.

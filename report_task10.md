@@ -18,7 +18,7 @@ Measured with a bot that has the hands of a person: it reacts late, misses, over
 | Leo, four games | 1:06:16, 0:54:20, 0:55:13 (clumsy), 0:54:30 (packed game) | 6, 3, 2, 2 |
 | Selena from a save of 0.2 | 1:01:20 | 0 |
 | Pair, new game, real time | 1:10:49 | 0 |
-| Pair from a save of 0.2, packed game, real time | @W3@ | @W3F@ |
+| Pair from a save of 0.2, packed game, real time | 1:00:03 | 1, raised by the partner |
 
 **No person has played it through.** A bot never gets lost, never looks around and stands in no menu; with 1.6 to 2 times its time a first game would take about 1.5 to 2.7 hours. That is an estimate. A quick Leo may stay under the 2 hours that were asked for.
 
@@ -29,19 +29,19 @@ All of it passed at the end; what failed on the way is below.
 
 | | source | packed Windows game |
 |---|---|---|
-| Autotest | Selena 122, Leo 96 checks | the same, on the released file |
+| Autotest | Selena 122, Leo 96 checks | the same |
 | Rings 2, 3, 4 | 78, 73, 68 checks, both heroes | the same |
 | Rooms (mother, observatory, armoury, potions, gallery) | 13, 11, 17, 8, 18, both heroes | the same |
 | Title and saves of 0.2 and 0.3; castle | 31; 34, both heroes | the same |
 | Short scenes: Selena, Leo, all skipped | passed | |
-| Co-op | all 20 parts, good and bad line, eleven ways of leaving | six parts: long play good and bad, rings 2 and 3, mother good and bad |
+| Co-op | all 20 parts, good and bad line, eleven ways of leaving | seven parts: long play good and bad, rings 2 to 4, mother good and bad |
 | Whole game | see above | Selena, Leo, pair from 0.2 |
 
-@FINAL@
+The middle column of the packed game was run on **the released exe itself**, except the whole games: they ran on the build before it, which differs only in one line of text on the loading screen of the browser version. The pack of the web build passed both autotests in the desktop engine.
 
-**In a browser:** @WEB@
+**In a browser:** the released web build was started from a local server in a headless Chrome with an empty profile (Intel UHD 620). Title, opening scene, bedroom, hall and pause menu work, no errors in the console, the save is found again at the next start. **The first start stands still for about 75 s** while the browser builds its shaders (up to 2 minutes when the computer is busy; 0.3 does the same), the second needs about 20 s. After that 28 to 60 pictures a second. The loading screen now says so. The forest was not walked in a browser. @LIVE@
 
-**Weights:** Windows @EXE@ MB (0.3: 385), APK @APK@ MB (196), browser download about @PCK@ MB (0.3: about 123). Draw calls and triangles of the new places are at or below the hall of 0.3 on low and medium quality, counted on the PC. 3D MSAA is off on Android only.
+**Weights:** Windows 573 MB (0.3: 385), APK 290 MB (196), browser download about 164 MB (0.3: about 123). Draw calls and triangles of the new places are at or below the hall of 0.3 on low and medium quality, counted on the PC. 3D MSAA is off on Android only.
 
 ## Failed on the way and solved
 - In the game: owl loot hung in the air; aiming slowed the recharge of the rifle, so Selena could stand before the Leshy with nothing to shoot; the great circle of ring 4 had no marker; a beacon hid the letter beside it; beacons on the paths stopped the knights.

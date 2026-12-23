@@ -43,7 +43,7 @@ you: *"Again?"*
 | 🧪 **Potions** | Healing, moon, stone skin, speed and torch: brew them in the cauldron, drink them or throw them to your partner. |
 | 🤝 **Alone or as a pair** | A second player joins as Leo, who fights with a sword. |
 
-For Windows, the browser and Android; in Russian and English.
+For Windows, the browser and Android; in Russian and English. In a browser the very first start is slow: the picture may stand still for up to two minutes.
 
 ### Controls
 
