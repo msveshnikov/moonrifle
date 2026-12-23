@@ -43,6 +43,10 @@ func _think() -> void:
 
 
 func _fill() -> void:
+	if Game.flags.has("poor"):                    # --poor: what a first game has in the bag, moon charges only
+		for a in Game.AMMO:
+			Game.s.items[a] = 12 if a == "ammo_moon" else 0
+		return
 	if _person:
 		Game.s.items.merge({"ammo_moon": 12, "ammo_fire": 4, "ammo_burst": 2, "ammo_pierce": 2 if Game.ammo_known("ammo_pierce") else 0}, true)
 		return

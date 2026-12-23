@@ -670,7 +670,14 @@ func _fight(b: Beast, secs := 60.0) -> bool:
 	var seen := clock
 	await wait(randf_range(0.2, 0.6))
 	brain.rest()
-	while is_instance_valid(b) and b.state != Beast.DEAD and _free() and clock - t0 < secs:
+	var told := clock
+	while is_instance_valid(b) and b.state != Beast.DEAD and (_free() or b is Boss and hero.alive and world.busy) and clock - t0 < secs:
+		if not _free():                                 # swallowed by the mire, back in a moment
+			await get_tree().process_frame
+			continue
+		if b is Boss and clock - told > 15.0:
+			told = clock
+			note("        %.0f s: phase %d left %.2f, health %.0f, charges %d, shots %d, %.0f m, %s" % [clock - t0, b.phase + 1, b.left(), hero.health, _charges(), int(Game.s.shots), b.global_position.distance_to(hero.global_position), "awake" if b.awake else "asleep"])
 		var at := b
 		for o in world.beasts:                          # the nearest attacker first
 			if is_instance_valid(o) and o != b and o.state in Beast.FIGHT and o.can_be_hit() and not o is Boss and o.global_position.distance_to(hero.global_position) < minf(5.0, b.global_position.distance_to(hero.global_position)):
