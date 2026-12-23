@@ -72,6 +72,8 @@ func run() -> void:
 	get_tree().quit(0 if fails == 0 else 1)
 
 
+var _no_step := 0
+
 func _press(text: String) -> void:
 	for b: Button in world.menus.stack.back().find_children("*", "Button", true, false):
 		if b.text.begins_with(Tx.t(text).split("%s")[0]):
@@ -83,6 +85,7 @@ func _press(text: String) -> void:
 func _host() -> void:
 	var most := float(Game.flags.get("hours", 2.5)) * 3600.0
 	while clock < most and fails == 0:
+		await get_tree().process_frame
 		await _ready_to_act()
 		if await _help():
 			continue
@@ -103,6 +106,7 @@ func _host() -> void:
 func _guest() -> void:
 	var most := float(Game.flags.get("hours", 2.5)) * 3600.0
 	while clock < most and not told("host", "end") and fails == 0:
+		await get_tree().process_frame                  # some of the ways below end at once
 		await _ready_to_act()
 		if not Net.connected():
 			await wait(0.5)
@@ -143,8 +147,19 @@ func _walk_after() -> void:
 	var way := _path(to, 3.0)
 	if way.size() > 30:
 		way = way.slice(0, 30)
+	var was := hero.global_position
 	if way.is_empty() or not await _walk(way[-1], 0.8):
 		await wait(0.3)
+	if hero.global_position.distance_to(was) > 1.0 or not _free() or not coop.together():
+		_no_step = 0
+		return
+	_no_step += 1
+	await wait(0.3)
+	if _no_step > 12:                                   # she got through where he does not
+		_no_step = 0
+		helped += 1
+		note("     %s no way to her in %s from %s to %s, set beside her" % [_stamp(), world.level_id, hero.global_position.round(), to.round()])
+		hero.teleport(coop.mate.global_position + Vector3(1.2, 0.4, 0), 0)
 
 
 ## The other one lies on the ground: that comes before everything.
