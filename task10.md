@@ -8,7 +8,8 @@ Android only, also in every SubViewport; old saves must keep loading; the single
 All text and speech in Russian and English. Check Russian stress in speech as in task 5.
 
 ## Steps
-1. AI of the new beasts and the four bosses, alone and for two. Every boss can be beaten by Selena alone and by the pair.
+1. Finish and balance the fights of the new beasts and the four bosses, which task 9 made work, alone and for two. Every boss can be beaten
+   by Selena alone, Leo alone and by the pair.
 2. Pierce charge, moon shards, sword and jacket upgrades, new recipes and loot; the quest chain with markers for all rings.
 3. Story from the design: portraits, letters, lore pages, Felix lines, short in-engine scenes that can be skipped, finale, credits,
    free play after it, new game as Leo.
