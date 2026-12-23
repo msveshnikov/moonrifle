@@ -7,7 +7,7 @@ extends Node3D
 ##   bursts                            the one-shot effects a moment after their event -> shots/<renderer>_burst_<n>.png (--fixed-fps 30)
 ##   pop                               posts, spawn places, walks and flights of the population, names of effects and clips
 ##   walk                              markers stand on the floor, a body walks the routes, lights per mesh, node counts
-const IDS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]
+const IDS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside", "ring2"]
 var tag := "mobile"
 var fails := 0
 

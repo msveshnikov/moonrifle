@@ -485,7 +485,20 @@ def export(path, objs):
         o.name = n
     for o in sel:
         o.name = old[o]
+    stamp(path)
     return path
+
+
+def stamp(path):
+    """Writes the hash of the .bin into the .gltf: Godot compares only the .gltf and kept the old import when nothing but the .bin had changed."""
+    import hashlib
+    import json
+    b = os.path.splitext(path)[0] + ".bin"
+    if not os.path.exists(b):
+        return
+    d = json.load(open(path, encoding="utf8"))
+    d["asset"]["extras"] = dict(bin=hashlib.md5(open(b, "rb").read()).hexdigest())
+    json.dump(d, open(path, "w", encoding="utf8"), indent=1)
 
 
 def reset():

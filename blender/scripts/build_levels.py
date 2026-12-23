@@ -78,6 +78,15 @@ class Level:
     def station(self, kind, inst_id, x, y, z, yaw, **kw):
         self.stations.append(dict(name="INT_station_" + kind, instance=inst_id, pos=[round(x, 3), round(y, 3), round(z, 3)], yaw=round(yaw % 360, 1), **kw))
 
+    def circle(self, x, z, gz, yaw=0.0, k=.46):
+        """The moon stone: sleeps until the ring is cleared, then it carries the hero home or to another cleared ring."""
+        self.put("standing_stone", x, gz(x, z) - .1, z, yaw, group="secret", id="moon_stone", light="base", s=k)
+        a = math.radians(yaw)
+        sx, sz = x + 1.5 * math.sin(a), z + 1.5 * math.cos(a)
+        self.station("circle", "moon_stone", x, gz(x, z), z, yaw, radius=1.9, stand=[round(sx, 2), gz(sx, sz), round(sz, 2)], stand_yaw=round((yaw + 180) % 360, 1))
+        sx, sz = x + 2.3 * math.sin(a), z + 2.3 * math.cos(a)
+        self.mark("MARK_circle", sx, gz(sx, sz) + .1, sz, yaw)
+
     def light_group(self, n, x, y, z, yaw=0.0, **kw):
         name = "INT_light_%s_%d" % (self.d["id"], n)
         self.groups[name] = dict(name=name, pos=[round(x, 3), round(y, 3), round(z, 3)], yaw=round(yaw % 360, 1), **kw)
@@ -752,8 +761,12 @@ def outside():
     p = kit["play"]
     L.areas += [dict(name="AREA_ring1", shape="box", min=[p["x"][0], -3, p["z"][0]], max=[p["x"][1], 14, p["z"][1]]),
                 dict(name="AREA_bridge", shape="box", min=[-2.6, -1, 0], max=[2.6, 6, 25], note="beasts turn back here"),
-                dict(name="AREA_ring2_blocked", shape="box", min=[-2, -1, 95.6], max=[7, 8, 98], needs="ammo_mist",
-                     note="crimson mist; delete the node ring2_barrier of outside_terrain and the fx to open ring 2")]
+                dict(name="AREA_ring2_blocked", shape="box", min=[-2, -1, 95.6], max=[7, 8, 98], needs="outside",
+                     note="crimson mist; the door INT_door_ring2 hides ring2_barrier and FX_ring2_mist once ring 1 is cleared")]
+    L.circle(5.4, 28.6, gz, 300)
+    L.mark("MARK_spawn_from_ring2", 2.5, gz(2.5, 92.0) + .1, 92.0, 180)
+    L.doors.append(dict(name="INT_door_ring2", target="ring2", kind="way", instance="outside_terrain", pos=[2.5, gz(2.5, 96.4), 96.4], yaw=180, locked=False, spawn="MARK_spawn_from_ring2",
+                        use=[2.5, gz(2.5, 95.0), 95.0], use_radius=2.8, needs="outside", closed="way_mist", hides=["ring2_barrier", "FX_ring2_mist"]))
     L.fx.append(dict(name="FX_ring2_mist", kind="mist_wall", pos=[2.5, gz(2.5, 96.4) - .6, 96.4], size=[13, 8], layers=4, depth=2.4, color=[.11, .006, .022], amount=dict(night=1.0, dawn=1.0)))
     for n, (x, z, w, h) in enumerate(((-30, 99, 40, 11), (33, 99, 40, 11), (-55, 72, 34, 10), (55, 78, 34, 10))):
         L.fx.append(dict(name="FX_far_mist_%d" % (n + 1), kind="mist_wall", pos=[x, gz(x, min(z, 104)) - 1, z], size=[w, h], layers=2, depth=3.0,
@@ -780,7 +793,12 @@ def outside():
     L.save(dict(night=night, dawn=dawn), "night")
 
 
-ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside)
+def ring(n):
+    import rings_layout
+    return lambda: getattr(rings_layout, n)(Level)
+
+
+ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside, ring2=ring("ring2"))
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
         ALL[n]()

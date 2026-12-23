@@ -92,7 +92,7 @@ func _actions(_dt: float) -> void:
 			Game.toast.emit(Tx.t("aim_first"), UiKit.DIM)
 	if input.take("shove"):
 		shove()
-	for i in 3:
+	for i in Game.AMMO.size():
 		if input.take("ammo_%d" % (i + 1)) and Game.ammo_known(Game.AMMO[i]):
 			Game.s.ammo = Game.AMMO[i]
 			Game.changed.emit()
@@ -146,24 +146,28 @@ func trace(from: Vector3, dir: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * RANGE, LAYER_WORLD, [get_rid()])
 	var w := space.intersect_ray(q)
 	var far: float = from.distance_to(w.position) if w else RANGE
-	var out := {"point": from + dir * far, "normal": w.normal if w else -dir, "beast": null, "weak": false, "world": not w.is_empty(), "sword": null}
+	var out := {"point": from + dir * far, "normal": w.normal if w else -dir, "beast": null, "weak": false, "world": not w.is_empty(), "sword": null, "spot": 0}
 	var help := 1.0
 	if input and input.device != "mouse" and Game.settings.assist:
 		help = 1.5
+	if Game.loot.ammo[Game.s.ammo].has("pierce") and w:            # through trunks, stones and walls, as far as it carries
+		far = minf(RANGE, far + float(Game.loot.ammo[Game.s.ammo].pierce))
 	var best := far + 0.25
 	for b: Beast in get_tree().get_nodes_in_group("beasts"):
 		if not b.can_be_hit():
 			continue
-		var p := b.look.weak_position()
-		var t := (p - from).dot(dir)
-		if t < 0.2 or t > best:
-			continue
-		if (from + dir * t).distance_to(p) < b.weak_radius() * help and b.weak_visible(from):
-			best = t
-			out.beast = b
-			out.weak = true
-			out.point = from + dir * t
-			out.normal = -dir
+		for i in b.look.open_spots:
+			var p := b.look.sockets[i].global_position
+			var t := (p - from).dot(dir)
+			if t < 0.2 or t > best:
+				continue
+			if (from + dir * t).distance_to(p) < b.spot_radius(i) * help and b.spot_visible(i, from):
+				best = t
+				out.beast = b
+				out.weak = true
+				out.spot = i
+				out.point = from + dir * t
+				out.normal = -dir
 	for h: Hero in get_tree().get_nodes_in_group("heroes"):      # the raised sword of the partner drinks the charge
 		if h != self and h is HeroLeo and h.blocking() and not h.away and Game.s.ammo == "ammo_moon":
 			var p: Vector3 = h.sword_spot()

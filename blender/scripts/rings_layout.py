@@ -1,0 +1,268 @@
+"""Layouts of the rings 2 to 4: ring2 thicket, ring3 swamp, ring4 Heart. Called by build_levels.py; the shape of the ground is rings_shape.py.
+
+Everything that a player sees first is put by hand next to its concept art, the rest is scattered around the paths.
+"""
+import math
+import random
+import numpy as np
+from outside_shape import fbm, smooth
+from rings_shape import R2, R3, R4
+
+RADIUS = {"giant_tree": 2.9, "tree_oak": 1.3, "tree_oak_mossy": 1.3, "tree_oak_red": 1.3, "tree_pine": .8, "tree_fir": .8, "tree_dead": .7, "tree_fir_low": .8, "tree_pine_low": .8,
+          "willow_dead": 1.4, "rock_moss": 1.2, "cliff_rock": 3.0, "log": 1.9, "bush": .5, "hollow_log": 2.6, "root_barrier": 2.6, "mushroom_giant": .8, "mushroom_small": .4,
+          "forester_hut": 4.6, "skull_lantern": .5, "lantern_post": .5, "standing_stone": 1.7, "ruin_wall": 3.6, "gravestone": .7, "grave_angel": 1.6, "tomb": 1.2,
+          "sunken_house": 5.0, "sunken_belfry": 3.4, "boat_wreck": 1.9, "brazier": .6, "candles_melted": .3}
+MMS = {"tree_oak", "tree_oak_mossy", "tree_oak_red", "tree_pine", "tree_fir", "tree_dead", "tree_fir_low", "tree_pine_low", "bush", "fern", "fern_red", "rock_moss", "cliff_rock", "log",
+       "reeds", "gravestone", "boardwalk_4", "boardwalk_2", "cover_green", "cover_red", "cover_sedge", "mushroom_small", "root_barrier", "giant_tree"}
+
+
+class Scene:
+    def __init__(s, Level, ring, title, music, **kw):
+        s.r = ring
+        x0, x1, z0, z1 = ring.play
+        s.L = Level(ring.id, title, rect=dict(x=list(ring.X), z=list(ring.Z)), size=[ring.X[1] - ring.X[0], ring.Z[1] - ring.Z[0], 60], play=dict(x=[x0, x1], z=[z0, z1]),
+                    kill_y=-6.0, music=music, path=s.poly(ring.path), branches=[s.poly(b) for b in ring.branches],
+                    clearings=[dict(name=n, pos=[x, s.gz(x, z), z], radius=r) for x, z, r, n in ring.clear], multimesh=sorted(MMS), multimesh_cell=30, **kw)
+        s.taken = []
+        s.rng = random.Random(ring.seed)
+        s.L.K(ring.id + "_terrain", 0, 0, 0, id=ring.id + "_terrain")
+
+    def poly(s, P):
+        return [[round(float(x), 2), s.gz(x, z), round(float(z), 2)] for x, z in P]
+
+    def gz(s, x, z):
+        return round(float(s.r.ground(x, z)), 2)
+
+    def put(s, asset, x, z, yaw=0.0, k=1.0, dy=-.05, y=None, group="dressing", block=True, **kw):
+        s.L.put(asset, x, (s.gz(x, z) if y is None else y) + dy, z, yaw, k, group, **kw)
+        if block and asset in RADIUS:
+            s.taken.append((x, z, RADIUS[asset] * k))
+
+    def free(s, x, z, r):
+        return all((x - a) ** 2 + (z - b) ** 2 > (r + c) ** 2 for a, b, c in s.taken)
+
+    def spot(s, x, z, r=1.2):
+        """The nearest free point."""
+        for rad in np.arange(0, 10, .5):
+            for a in np.arange(0, 360, 30):
+                px, pz = x + rad * math.cos(math.radians(a)), z + rad * math.sin(math.radians(a))
+                if s.free(px, pz, r) and s.r.edge(px, pz) > 3:
+                    return round(px, 2), round(pz, 2)
+        raise RuntimeError("no free spot at %s %s" % (x, z))
+
+    def grow(s, kinds, count, r, lo, hi, dmin, inner=1.5, clump=0.0, near=(1.2, 3.4), dy=-.03, group="undergrowth", ok=None, edge=0.0, clear=.4, dmax=99.0):
+        """Scatters plants: `dmin` metres off the paths, `clump` = share that gathers around trunks and rocks."""
+        c, trunks = 0, [t for t in s.taken if t[2] > .6]
+        for _ in range(count * 60):
+            if c >= count:
+                break
+            if s.rng.random() < clump and trunks:
+                t = s.rng.choice(trunks)
+                a, q = s.rng.uniform(0, 6.28), t[2] * .6 + s.rng.uniform(*near)
+                x, z = t[0] + q * math.cos(a), t[1] + q * math.sin(a)
+            else:
+                x, z = s.rng.uniform(*s.r.X), s.rng.uniform(*s.r.Z)
+            if s.r.edge(x, z) < edge or not dmin < float(s.r.path_dist(x, z)) < dmax or float(s.r.clear_mask(x, z)) > clear or (ok and not ok(x, z)):
+                continue
+            if r > .3 and not s.free(x, z, r):
+                continue
+            a = s.rng.choice(kinds)
+            s.L.put(a, x, s.gz(x, z) + dy, z, s.rng.uniform(0, 360), s.rng.uniform(lo, hi), group)
+            if r > .3:
+                s.taken.append((x, z, r))
+            c += 1
+        return c
+
+    def cover(s, kinds, count, dmin, lo, hi, clear=.75, ok=None):
+        """Low leaves: dense along the paths where they are seen, thinner in the wood."""
+        names = [k for k, w in kinds for _ in range(w)]
+        c = 0
+        for _ in range(count * 40):
+            if c >= count:
+                break
+            x, z = s.rng.uniform(s.r.play[0] - 2, s.r.play[1] + 2), s.rng.uniform(s.r.play[2] - 3, s.r.play[3] + 2)
+            d = float(s.r.path_dist(x, z))
+            if d < dmin or s.rng.random() > (1.0 if d < 7 else .30) or float(s.r.clear_mask(x, z)) > clear or (ok and not ok(x, z)):
+                continue
+            red = float(fbm(x, z, 8, s.r.seed + 5, 2)) > .56
+            s.L.put(names[-1] if red and len(kinds) > 1 else names[0], x, s.gz(x, z) - .02, z, s.rng.uniform(0, 360), s.rng.uniform(lo, hi), "cover")
+            c += 1
+
+    def border(s, kinds, step=3.0, rows=((1.5, 1.0), (5.5, 1.1)), k=(.8, 1.15)):
+        """Rows of cheap trees outside the border close the view."""
+        x0, x1, z0, z1 = s.r.play
+        for off, kk in rows:
+            a, b, c, d = x0 - off, x1 + off, z0 - off, z1 + off
+            P = [(a, c), (b, c), (b, d), (a, d), (a, c)]
+            for (ax, az), (bx, bz) in zip(P[:-1], P[1:]):
+                n = int(math.hypot(bx - ax, bz - az) / step)
+                for i in range(n):
+                    t = (i + s.rng.uniform(.1, .9)) / n
+                    x, z = ax + (bx - ax) * t + s.rng.uniform(-.8, .8), az + (bz - az) * t + s.rng.uniform(-.8, .8)
+                    if s.free(x, z, .8):
+                        s.L.put(s.rng.choice(kinds), x, s.gz(x, z) - .3, z, s.rng.uniform(0, 360), s.rng.uniform(*k) * kk, "border")
+
+    def zone(s, kind, n, x, z, r, count, band, **kw):
+        x, z = s.spot(x, z, 1.7)
+        s.L.mark("MARK_beast_%s_%s_%d" % ("r" + s.r.id[-1], kind, n), x, s.gz(x, z), z, math.degrees(math.atan2(-x, -10 - z)), kind=kind, radius=r, count=count, band=band,
+                 distance=round(math.hypot(x, z), 1), **kw)
+
+    def way(s, target, x, z, yaw, spawn=3.2, name=None, **kw):
+        """A way to another level that is no door: a gap between the trees."""
+        dx, dz = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+        nm = "INT_door_" + (name or target)
+        sp = "MARK_spawn_from_" + target
+        sx, sz = x + dx * spawn, z + dz * spawn
+        s.L.mark(sp, sx, s.gz(sx, sz) + .1, sz, yaw)
+        s.L.doors.append(dict(name=nm, target=target, kind="way", instance=s.r.id + "_terrain", pos=[x, s.gz(x, z), z], yaw=yaw % 360, locked=False, spawn=sp,
+                              use=[round(x + dx, 2), s.gz(x + dx, z + dz), round(z + dz, 2)], use_radius=2.6, **kw))
+
+    def circle(s, x, z, yaw=0.0):
+        s.L.circle(x, z, s.gz, yaw)
+        s.taken.append((x, z, 1.0))
+
+    def letter(s, n, asset, x, z, yaw=0.0, k=1.0, y=None, stand=(0, 1.0), group="secret"):
+        """A page of Leo or an old story lying around. Texts: lore.json, letters."""
+        nm = "%s_letter_%d" % (s.r.id, n)
+        s.put(asset, x, z, yaw, k, y=y, dy=0, id=nm, group=group, block=False)
+        a = math.radians(yaw)
+        sx, sz = x + stand[0] * math.cos(a) + stand[1] * math.sin(a), z - stand[0] * math.sin(a) + stand[1] * math.cos(a)
+        s.L.station("letter", nm, x, s.gz(x, z) if y is None else y, z, yaw, radius=1.7, stand=[round(sx, 2), s.gz(sx, sz), round(sz, 2)], stand_yaw=round((yaw + 180) % 360, 1), letter="%s_%d" % (s.r.id, n))
+        s.L.stations[-1]["name"] = "INT_station_%s" % nm
+
+
+def moonlit(moon, top, horizon, haze, ambient, amb_e, fog, dens, sun, sun_e, fill, gain, moat=None, size=.15, clouds=.8, stars=.7, **kw):
+    d = dict(lit="base", background="sky", sky=dict(top=top, horizon=horizon, haze=haze, moon_dir=moon, moon_size=size, clouds=clouds, stars=stars), ambient=ambient, ambient_energy=amb_e,
+             exposure=1.0, glow=.5, saturation=1.12, contrast=1.08, beams=.3, fog=dict(color=fog, density=dens, sky=.0, height=-1.0, height_density=.05),
+             sun=dict(dir=moon, color=sun, energy=sun_e, shadow=True), fill=dict(dir=[.4, .6, -.7], color=fill, energy=.5, shadow=False),
+             gain=dict(fire=gain, candle=gain, moon=gain, magic=gain), warm=[1.0, .80, .60])
+    if moat:
+        d["moat"] = moat
+    d.update(kw)
+    return d
+
+
+def sunrise(night, top, horizon, haze, ambient, fog, sun, dens=.0028, moat=None, **kw):
+    ds = [.30, .16, .92]
+    return dict(night, sky=dict(top=top, horizon=horizon, haze=haze, moon_dir=ds, moon_size=.045, clouds=.6, stars=0.0, moon_color=[1.0, .86, .62]), ambient=ambient, ambient_energy=.66, saturation=1.1,
+                contrast=1.0, lit="none", fog=dict(color=fog, density=dens, sky=.0, height=-.5, height_density=.05), sun=dict(dir=[.42, .34, .82], color=sun, energy=1.8, shadow=True),
+                fill=dict(dir=[-.5, .7, -.5], color=[.62, .70, .95], energy=.4, shadow=False), **(dict(moat=moat) if moat else {}), **kw)
+
+
+# ================================================================ 2: the thicket (concept/locations/thicket_night.png)
+def ring2(Level):
+    s = Scene(Level, R2, "Thicket", "forest", terrain=dict(tint=[1.10, .94, .86], brightness=1.3, path_brightness=1.8))
+    put, L = s.put, s.L
+    # ---- the view of the art: from (1.5, 9) to +z; the hut on the left hand (+x), the arch over the path, the wall of roots on the right
+    put("forester_hut", 13.2, 28.5, 218, 1.0, light="base", gain=2.2)
+    put("skull_lantern", 7.3, 23.4, 200, 1.05, light="base", gain=1.6)
+    put("root_bridge", -1.4, 35.0, 6, 1.55, dy=-.5)
+    s.taken += [(-9.0, 35.8, 2.4), (6.2, 34.3, 2.4)]
+    for x, z, yaw, k in ((-9.6, 34.8, 14, 1.15), (-13.8, 37.0, 215, 1.2), (-17.6, 40.6, 40, 1.1)):
+        put("root_barrier", x, z, yaw, k, dy=-.3)
+    put("hollow_log", 6.4, 16.6, 238, .72, dy=-.2)
+    for x, z, yaw, k, li in ((8.6, 14.4, 30, 1.15, 1), (10.6, 18.0, 130, .8, 0), (-6.0, 14.2, 200, 1.05, 1), (-7.6, 47.0, 80, 1.2, 1), (8.4, 58.5, 10, 1.35, 1), (-9.0, 62.0, 150, 1.0, 0), (30.5, 69.5, 60, 1.2, 1),
+                             (-38.5, 60.0, 100, 1.3, 1), (38.6, 44.0, 200, 1.1, 1), (-7.5, 86.0, 40, 1.0, 1)):
+        put("mushroom_giant", x, z, yaw, k, light="base", no_light=None if li else True, gain=1.5)
+    n = 0
+    for cx, cz, m in ((7.0, 11.4, 5), (9.6, 21.2, 4), (-5.4, 17.6, 4), (4.8, 32.4, 3), (-6.0, 27.0, 3), (-5.0, 51.5, 4), (6.8, 63.0, 4), (28.5, 52.0, 4), (-26.0, 45.0, 4), (-23.0, 74.0, 4), (14.0, 82.0, 3),
+                      (5.5, 90.0, 3), (-31.0, 77.0, 3), (36.0, 37.0, 4), (22.0, 30.0, 3)):
+        for i in range(m):
+            for _ in range(20):
+                a, q = s.rng.uniform(0, 6.28), s.rng.uniform(.3, 2.2)
+                x, z = cx + q * math.cos(a), cz + q * math.sin(a)
+                if s.free(x, z, .35) and s.r.path_dist(x, z) > 1.9:
+                    put("mushroom_small", x, z, s.rng.uniform(0, 360), s.rng.uniform(.5, 1.1), light="base", no_light=None if i == 0 and n % 2 == 0 else True, gain=1.4)
+                    break
+        n += 1
+    for x, z, yaw, k in ((-13, 24, 20, .95), (22, 17, 140, 1.0), (-17, 8, 250, .9), (17.5, 45.5, 160, 1.05), (10.5, 45, 30, .85), (-17, 53, 110, 1.0), (-13, 72, 200, .95), (17, 69, 300, 1.0), (-40, 38, 30, 1.0),
+                         (42, 55, 90, 1.0), (-40, 78, 160, 1.05), (39, 84, 220, 1.05), (17, 12, 60, .8), (-27, 25, 330, .95), (19, 98, 10, 1.05), (-19, 99, 130, 1.05), (22, 114, 200, 1.1), (-22, 113, 80, 1.1),
+                         (9.5, 128.5, 40, 1.0), (-10, 128.5, 280, 1.0)):
+        put("giant_tree", x, z, yaw, k, dy=-.35, group="trees")
+    for x, z, yaw, k in ((-8.8, 10.5, 40, .95), (-10.2, 19, 200, 1.0), (9.8, 6.0, 120, .9), (7.0, 41.0, 250, .95), (-9.4, 43, 10, .9)):       # red crowns hang into the picture
+        put("tree_oak_red", x, z, yaw, k, dy=-.15, group="trees")
+    for x, z, k, yaw in ((3.6, 7.2, .8, 20), (5.4, 9.2, .6, 200), (-3.8, 11.2, .5, 80), (-4.6, 20.5, .8, 140), (4.2, 20.8, .55, 30), (5.2, 27.6, .6, 300), (-5.8, 31.8, .7, 10), (3.8, 42.0, .7, 70), (15.6, 22.2, .9, 60),
+                         (10.2, 32.8, 1.0, 190), (18.0, 18.6, 1.1, 260)):
+        put("rock_moss", x, z, yaw, k, dy=-.15, group="rocks")
+    # ---- the bank before the arena and the roots in its gap; the second roots close the short way behind the hut
+    for x in (-43, -36.5, -30, -23.5, -17, -11, -6.4, 6.4, 11, 17, 23.5, 30, 36.5, 43):
+        put("cliff_rock", x + s.rng.uniform(-.5, .5), 96 + s.rng.uniform(-.8, .8), s.rng.uniform(0, 360), s.rng.uniform(.72, .95), dy=-1.2, group="rocks")
+    L.col("arena_bank_left", [3.6, -2, 94.0], [46, 12, 98])
+    L.col("arena_bank_right", [-46, -2, 94.0], [-3.6, 12, 98])
+    s.gates = []
+
+    def roots(name, places, needs="fire", **kw):
+        ids = []
+        for i, (x, z, yaw, k) in enumerate(places):
+            ids.append("%s_%d" % (name, i))
+            put("root_barrier", x, z, yaw, k, dy=-.2, id=ids[-1], group="gate")
+        c = [sum(p[i] for p in places) / len(places) for i in (0, 1)]
+        s.gates.append(dict(name=name, needs=needs, instances=ids, pos=[round(c[0], 2), round(s.gz(*c) + 1.2, 2), round(c[1], 2)], radius=round(1.6 + .6 * len(places), 1), **kw))
+    roots("GATE_r2_arena", [(-1.9, 95.4, 4, 1.0), (1.9, 95.9, 184, 1.0)])
+    roots("GATE_r2_short", [(20.6, 29.2, 40, 1.05)])
+    s.L.d["gates"] = s.gates
+    L.col("short_left", [17.4, -2, 31.4], [19.6, 6, 37.5])
+    L.col("short_right", [22.9, -2, 21.5], [24.6, 6, 27.2])
+    put("cliff_rock", 18.4, 34.8, 40, .75, dy=-1.0, group="rocks")
+    put("cliff_rock", 24.2, 24.2, 140, .75, dy=-1.0, group="rocks")
+    # ---- arena: a ring of roots, mushrooms give the light
+    for i in range(11):
+        a = math.radians(40 + i * 280 / 10)
+        x, z = 16.4 * math.sin(a), 111 - 15.6 * math.cos(a)
+        low = min(s.gz(x + 2.6 * math.cos(a) * t - 1.4 * u * math.sin(a), z + 2.6 * math.sin(a) * t + 1.4 * u * math.cos(a)) for t in (-1, 0, 1) for u in (0, 1))
+        k = s.rng.uniform(1.25, 1.7)
+        put("root_barrier", x, z, math.degrees(math.atan2(-x, 111 - z)) + s.rng.uniform(-10, 10), k, y=low, dy=-.45 * k)
+    for i, a in enumerate((50, 110, 180, 250, 310)):
+        x, z = 14.2 * math.sin(math.radians(a)), 111 - 13.4 * math.cos(math.radians(a))
+        put("mushroom_giant", x, z, a, 1.0 + .15 * (i % 2), light="base", gain=1.5, no_light=None if i != 2 else True)
+    for x, z, yaw in ((3.4, 91.6, -130), (-3.2, 76.0, 100), (3.0, 48.4, -100), (-16.6, 33.2, 40), (17.5, 56.4, 170), (30.5, 63.5, 200)):
+        x, z = s.spot(x, z, .5)
+        put("skull_lantern", x, z, yaw, 1.0, light="base", gain=1.4)
+    # ---- secrets and letters
+    s.letter(1, "book_pile", 9.9, 25.4, 218, 1.0)
+    s.letter(2, "chest", 35.6, 40.2, 250, 1.0)
+    s.letter(3, "book_pile", -35.6, 55.4, 120, 1.0)
+    put("candles_melted", 36.9, 41.0, 0, 1.2, light="base", gain=1.4)
+    put("candles_melted", -36.4, 54.6, 0, 1.2, light="base", gain=1.4)
+    put("barrel", 9.4, 23.6, 30, .9)
+    # ---- the forest around
+    s.grow(["tree_fir", "tree_pine", "tree_oak_mossy", "tree_oak_red", "tree_dead"], 26, 2.3, .8, 1.15, 4.6, dy=-.15, group="trees", edge=2.0, clear=.2, dmax=9.5)
+    s.grow(["tree_fir_low", "tree_fir_low", "tree_pine_low"], 40, 2.0, .8, 1.15, 9.0, dy=-.15, group="trees", edge=1.0, clear=.2)
+    s.border(["tree_fir_low", "tree_fir_low", "tree_pine_low"], 4.6, k=(.95, 1.35))
+    s.grow(["rock_moss"], 28, 1.1, .4, 1.2, 2.6, dy=-.16, group="rocks", edge=-2)
+    s.grow(["log"], 9, 2.0, .7, 1.05, 3.6, dy=-.1, group="rocks", edge=2)
+    s.grow(["bush"], 50, .6, .7, 1.4, 2.4, clump=.4, edge=-3, clear=.55)
+    s.grow(["fern", "fern", "fern_red"], 105, .2, .7, 1.5, 1.7, clump=.55, edge=-3, clear=.6)
+    s.grow(["fern_red", "fern"], 34, .2, .6, 1.2, 1.5, dmax=4.0, clear=.7)
+    s.cover([("cover_green", 3), ("cover_red", 1)], 1500, 1.15, .8, 1.5)
+    # ---- ways, posts, beasts
+    s.circle(4.6, 121.2, 205)
+    L.mark("MARK_spawn", 0, s.gz(0, 1.5) + .1, 1.5, 0)
+    s.way("outside", 0, -2.6, 0)
+    s.way("ring3", 0, 124.5, 180, needs="ring2")
+    x, z = s.spot(-2.6, 3.0, .4)
+    L.mark("MARK_felix_ring2", x, s.gz(x, z), z, 60)
+    x, z = s.spot(1.5, 6)
+    L.mark("MARK_trophy_cache", x, s.gz(x, z), z, 180)
+    for a in (("hare", 1, -7, 6, 6, 2, "near"), ("squirrel", 1, 6, 48, 6, 2, "near"), ("hedgehog", 1, -12, 40, 6, 1, "near"),
+              ("stag", 1, 0, 58, 9, 1, "mid"), ("stag", 2, -29, 69, 9, 2, "far"), ("lynx", 1, 1.5, 44, 7, 1, "mid"), ("lynx", 2, 31, 61, 9, 2, "mid"), ("owl", 1, -33, 51, 9, 2, "mid"), ("owl", 2, 6, 84, 8, 1, "far"),
+              ("wolf", 1, 24, 80, 8, 2, "far"), ("boar", 1, -18, 77, 7, 1, "far")):
+        s.zone(*a)
+    L.mark("MARK_beast_r2_leshy_1", 0, s.gz(0, 116), 116, 180, kind="leshy", radius=12, count=1, band="far", distance=116.0, boss=True)
+    x0, x1, z0, z1 = R2.play
+    L.areas += [dict(name="AREA_ring2", shape="box", min=[x0, -6, z0], max=[x1, 24, z1]),
+                dict(name="AREA_arena", shape="box", min=[-16, -4, 98.5], max=[16, 14, 127], boss="ZONE_r2_leshy_1", lock=[0, 97.5])]
+    for n, (x, z, w, h, yaw) in enumerate(((0, -5.5, 26, 9, 0), (-30, 100, 44, 12, 0), (30, 100, 44, 12, 0), (0, 129.5, 60, 13, 0), (-46, 60, 90, 12, 90), (46, 60, 90, 12, 90), (0, 47, 16, 5, 0))):
+        L.fx.append(dict(name="FX_mist_%d" % (n + 1), kind="mist_wall", pos=[x, s.gz(x, min(z, 128)) - 1, z], size=[w, h], layers=2, depth=3.0, color=[.055, .006, .022] if n else [.05, .006, .03],
+                         amount=dict(night=.9 if n < 6 else .8, dawn=0.0), yaw=yaw))
+    L.cam("art", "thicket_night", [1.7, 2.1, 8.2], [.6, 3.6, 38], 74)
+    L.cam("glade", None, [-1.5, 2.0, 45.0], [2.0, 2.0, 66], 70)
+    L.cam("west", None, [-24, 2.2, 40], [-34, 2.0, 56], 70)
+    L.cam("east", None, [23.5, 2.4, 54], [34, 2.0, 66], 70)
+    L.cam("arena", None, [0, 2.4, 99.5], [0, 2.8, 116], 74)
+    L.cam("back", None, [0, 2.0, 24], [2, 2.5, 0], 70)
+    moon = [-.30, .40, .86]
+    night = moonlit(moon, [.006, .014, .065], [.040, .050, .150], [.120, .020, .070], [.36, .46, .86], .62, [.040, .036, .105], .0052, [.56, .70, 1.0], 1.35, [.45, .55, 1.0], 2.2, size=.105)
+    dawn = sunrise(night, [.12, .22, .42], [.70, .42, .26], [1.0, .62, .28], [.72, .70, .66], [.62, .50, .30], [1.0, .80, .52])
+    L.save(dict(night=night, dawn=dawn), "night")
+    return s

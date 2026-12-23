@@ -664,6 +664,20 @@ func _choice(g: GridContainer, k: String, names: Array, now: int, f: Callable) -
 
 
 # ------------------------------------------------------------------ stations
+## The moon stone: home, or to any other place where it is light.
+func circle(ways: Array) -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(40)
+	_center(c, fr)
+	var v := _column(fr, 14)
+	_title(v, Tx.t("circle"), 32)
+	v.add_child(UiKit.label(Tx.t("circle_long"), 20, UiKit.DIM))
+	for id: String in ways:
+		v.add_child(UiKit.button(Tx.t("go_castle") if id == "hall" else Tx.t(id), world.circle_to.bind(id)))
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+
+
 func station(k: String, d: Dictionary) -> void:
 	if k == "lectern":
 		var i := 0                              # the first page she has not read
@@ -875,4 +889,23 @@ func _lore(i: int) -> void:
 	h.add_child(UiKit.button(Tx.t("back"), back))
 	if n > 1:
 		h.add_child(UiKit.button("→", turn.bind(1)))
+	_open(c)
+
+
+## A page that lay in the forest: a letter of Leo, or an older story. Texts: lore.json, "letters".
+func letter(id: String) -> void:
+	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/lore.json")).letters.get(id, {})
+	if l.is_empty():
+		return
+	var c := _dim()
+	var fr := UiKit.Frame.new(40)
+	_center(c, fr)
+	var v := _column(fr, 18)
+	_title(v, l["title_" + Game.lang()], 26)
+	var t := UiKit.label(l[Game.lang()], 24)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(680, 170)
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	v.add_child(UiKit.button(Tx.t("back"), back))
 	_open(c)

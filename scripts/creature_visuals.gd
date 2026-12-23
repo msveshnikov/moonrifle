@@ -53,6 +53,9 @@ static func data(kind: String) -> Dictionary:
 	if _db.is_empty():
 		for f in DB:
 			_db.merge(JSON.parse_string(FileAccess.get_file_as_string(f)))
+		for k in _db:                              # where the back is: known for the first animals, two thirds up for the others
+			if _db[k] is Dictionary and _db[k].has("size_m") and not _db[k].has("shoulder_m"):
+				_db[k]["shoulder_m"] = float(_db[k].size_m[1]) * 0.66
 	if not _db.has(kind):
 		_db[kind] = JSON.parse_string(FileAccess.get_file_as_string(DIR + kind + ".json"))
 	return _db[kind]

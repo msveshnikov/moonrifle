@@ -161,7 +161,7 @@ func _world_info() -> Dictionary:
 	if Game.s.wid == "":
 		Game.s.wid = "%08x%08x" % [randi(), randi()]
 	var w := {}
-	for k in ["doors", "stations", "quests", "upgrades", "lit", "pages", "kills", "zones_killed", "life", "dead", "ring1", "wid", "visited", "said", "trips"]:
+	for k in ["doors", "stations", "quests", "upgrades", "lit", "pages", "kills", "zones_killed", "life", "dead", "ring1", "cleared", "letters", "wid", "visited", "said", "trips"]:
 		w[k] = Game.s[k]
 	w["time"] = roundf(float(Game.s.time) * 10.0) / 10.0
 	w["cache"] = _pack_cache()
@@ -337,7 +337,7 @@ func arrived() -> void:
 		return
 	if not owner_here and not (Net.connected() and their_level == world.level_id and they_own):
 		_own_level()
-		if world.level_id == "outside" and world.beasts.is_empty():
+		if world.pop.data.has("zones") and world.beasts.is_empty():
 			world.spawn_beasts()
 	announce()
 
@@ -365,12 +365,12 @@ func _follow_level() -> void:
 # ------------------------------------------------------------------ tougher for two
 func tougher(on: bool) -> void:
 	Game.paired = on
-	if world.level_id != "outside" or not owner_here:
+	if world.pop == null or not world.pop.data.has("zones") or not owner_here:
 		return
 	for b: Beast in world.beasts:
 		if is_instance_valid(b):
 			_harden(b)
-	if on and not Game.s.ring1:
+	if on and world.wild() and not Game.cleared(world.level_id):
 		for e in extra(world.pop.data.zones):
 			var z: Dictionary = e[0]
 			var id := "%s_%d" % [z.name, e[1] + 1]
@@ -383,24 +383,27 @@ func _harden(b: Beast, crust: Variant = null) -> void:
 	if b.remote or b.state == Beast.DEAD:
 		return
 	b.paired = Game.paired
+	if b is Boss:                               # its phases take more precise hits, see Boss.need()
+		return
 	var most := float(_cfg.pair.health) if Game.paired and not b.peaceful() else 1.0
 	if most != b.hp_max:
 		b.hp = b.hp / b.hp_max * most
 		b.hp_max = most
 		b.armor = most > 1.0 and (crust if crust != null else armored(b))
 	elif not Game.paired:
-		b.armor = false
+		b.armor = not b.peaceful() and (bool(crust) if crust != null else armored(b))
 
 
 ## The same life of the same beast always has or has no crust.
 func armored(b: Beast) -> bool:
-	var chance := float(_cfg.pair.armor.get(b.kind, 0.0))
+	var chance := maxf(float(b.zone.get("crust", 0.0)), float(_cfg.pair.armor.get(b.kind, 0.0)) if Game.paired else 0.0)
 	return float(absi(hash("%s/%d" % [b.id, int(Game.s.life.get(b.id, 0))])) % 1000) < chance * 1000.0
 
 
 ## Every new beast comes through here.
 func spawned(b: Beast) -> void:
 	b.asked.connect(_on_asked)
+	b.casted.connect(_on_casted)
 	if owner_here:
 		_harden(b)
 	else:
@@ -413,7 +416,7 @@ func extra(zones: Array) -> Array:
 	var sum := 0.0
 	var given := 0
 	for z in zones:
-		if z.behaviour == "heavy":
+		if z.behaviour in ["heavy", "boss"]:
 			continue
 		sum += float(z.count) * (float(_cfg.pair.count) - 1.0)
 		var n := roundi(sum) - given
@@ -735,7 +738,7 @@ func _on_rows(m: Dictionary) -> void:
 			seen[nid] = true
 			var b := find(nid)
 			if b == null:
-				b = _make(nid, int(r[1]))
+				b = _make(nid, int(r[1]), Vector3(r[2], r[3], r[4]) * 0.01)
 			if b and b.remote and b.state != Beast.DEAD and not b.has_meta("dying"):
 				b.net_row(ms, r)
 	if m.get("full") == true:
@@ -750,8 +753,14 @@ static func _number(x: Variant) -> bool:
 
 
 ## A beast this side has not seen yet.
-func _make(nid: int, life: int) -> Beast:
+func _make(nid: int, life: int, at := Vector3.ZERO) -> Beast:
 	var zones: Array = world.pop.data.get("zones", [])
+	var k := (nid - World.HELPER_NID) / 100
+	if nid >= World.HELPER_NID and k < World.HELPERS.size() and nid % 100 < 10:
+		var hz := World.helper_zone(k, nid % 100, at, world.level_id)
+		if life < int(Game.s.life.get("%s_%d" % [hz.name, nid % 100 + 1], 0)):
+			return null
+		return world.spawn(hz, nid % 100)
 	if nid < 0 or nid / 100 >= zones.size() or nid % 100 > 12:
 		return null
 	var i := nid % 100
@@ -789,11 +798,12 @@ func _got_blow(d: Dictionary) -> void:
 	var gap := b.global_position.distance_to(from)
 	var yaw := deg_to_rad(Net.num(d, "yaw", -360, 360))
 	var dir := Vector3(sin(yaw), 0, cos(yaw))
+	var spot := int(Net.num(d, "s", 0, 3))
 	stats.blows += 1
 	match d.get("k"):
 		"shot":
 			if mate is HeroSelena and gap < HeroSelena.RANGE + 8.0 and d.get("ammo") in Game.AMMO:
-				b.hit(Game.loot.ammo[d.ammo], d.get("weak") == true, from)
+				b.hit(Game.loot.ammo[d.ammo], d.get("weak") == true, from, spot)
 		"blast":
 			if mate is HeroSelena and gap < HeroSelena.RANGE + 8.0:
 				b.damage(float(Game.loot.ammo.ammo_burst.area.damage), from)
@@ -805,10 +815,40 @@ func _got_blow(d: Dictionary) -> void:
 				b.parried(from)
 		"cut":
 			var act: Variant = d.get("act")
-			if mate is HeroLeo and gap < 7.5 and act is String and act in HeroLeo.ATTACKS:
-				b.slash({"act": act, "weak": d.get("weak") == true, "at": b.global_position, "dir": dir, "stop": 0.05, "heavy": act == "heavy",
+			if mate is HeroLeo and gap < 7.5 + b.reach() and act is String and act in HeroLeo.ATTACKS:
+				b.slash({"act": act, "spot": spot, "weak": d.get("weak") == true, "at": b.global_position, "dir": dir, "stop": 0.05, "heavy": act == "heavy",
 					"strong": act in ["slash_3", "lunge", "heavy"], "glow": d.get("glow") == true, "damage": HeroLeo.damage_of(act, d.get("glow") == true),
 					"toss": tosses(act, b)}, from)
+
+
+## A drawn attack begins on this side: the partner builds the same one.
+func _on_casted(b: Beast, d: Dictionary) -> void:
+	if owner_here and Net.connected() and their_level == world.level_id:
+		say("cast", {"u": b.nid, "g": d.g, "a": d.a, "p": Net.cm(d.p), "y": _deg(d.y), "q": Net.cm(d.q), "s": d.s})
+
+
+func _got_cast(d: Dictionary, ms: int) -> void:
+	var nid := int(Net.num(d, "u", 0, 99999, -1))
+	var p: Variant = Net.vec(d.get("p"))
+	var q: Variant = Net.vec(d.get("q"))
+	if owner_here or p == null or q == null:
+		return
+	_at(ms, func():
+		var b := find(nid)
+		if b and b.remote and b.state != Beast.DEAD and world.level and not world.busy:
+			Strike.make(b, b.spec(int(Net.num(d, "g", 0, 7)), int(Net.num(d, "a", 0, 15))), p, deg_to_rad(Net.num(d, "y", -360, 360)), q, int(Net.num(d, "s", 0, 99999))))
+
+
+## Roots that a strike has left are burnt on one side: they go on the other one too.
+func root_gone(p: Vector3) -> void:
+	if Net.connected() and their_level == world.level_id:
+		say("gone", {"p": Net.cm(p)})
+
+
+func _got_gone(d: Dictionary) -> void:
+	var p: Variant = Net.vec(d.get("p"))
+	if p != null and world.level and not world.busy:
+		Strike.burn(get_tree(), p, "fire")
 
 
 ## Leo's heavy blow throws a small beast into the air, for the rifle of the other one.
@@ -850,6 +890,9 @@ func _got_kill(d: Dictionary, ms: int) -> void:
 
 
 static func _zone_of(nid: int, lv: String) -> Dictionary:
+	if nid >= World.HELPER_NID:
+		var k := (nid - World.HELPER_NID) / 100
+		return World.helper_zone(k, nid % 100, Vector3.ZERO, lv) if k < World.HELPERS.size() and nid % 100 < 10 else {}
 	var zones: Array = Population.load_data(lv).get("zones", [])
 	return zones[nid / 100] if nid >= 0 and nid / 100 < zones.size() and nid % 100 <= 12 else {}
 
@@ -915,6 +958,8 @@ func _remember_shared() -> void:
 	_seen["lit"] = Game.s.lit.duplicate(true)
 	_seen["pages"] = Game.s.pages.duplicate()
 	_seen["ring1"] = Game.s.ring1
+	_seen["cleared"] = Game.s.cleared.duplicate()
+	_seen["letters"] = Game.s.letters.duplicate()
 
 
 func _tell_shared() -> void:
@@ -947,6 +992,13 @@ func _tell_shared() -> void:
 		d["pages"] = pages
 	if Game.s.ring1 and not _seen.ring1:
 		d["ring1"] = true
+	for k in ["cleared", "letters"]:
+		var fresh := []
+		for x in Game.s[k]:
+			if not _seen[k].has(x):
+				fresh.append(x)
+		if not fresh.is_empty():
+			d[k] = fresh
 	if d.is_empty():
 		return
 	_remember_shared()
@@ -960,7 +1012,7 @@ static func _names(v: Variant) -> Array:
 
 func _got_set(d: Dictionary) -> void:
 	for x in _names(d.get("doors")):
-		if Net.guest and not Game.s.doors.has(x):   # doors are opened on Selena's side only
+		if (Net.guest or x.begins_with("GATE_")) and not Game.s.doors.has(x):   # doors are sold on Selena's side only; roots burn for both
 			Game.s.doors[x] = true
 			world.door_opened(x)
 	for x in _names(d.get("stations")):
@@ -985,7 +1037,13 @@ func _got_set(d: Dictionary) -> void:
 			if d.upgrades.has(u.id):
 				_upgraded(u, int(Net.num(d.upgrades, u.id, 0, u.levels.size())))
 	if d.get("ring1") == true and not Game.s.ring1:
-		world.dawn_breaks()
+		world.dawn_breaks("outside")
+	for x in _names(d.get("cleared")):
+		if x in Game.LEVELS and not Game.cleared(x):
+			world.dawn_breaks(x)
+	for x in _names(d.get("letters")):
+		if x.length() < 12:
+			Game.s.letters[x] = true
 	Game.changed.emit()
 	_remember_shared()
 	Game.save()
@@ -1073,7 +1131,7 @@ func _got_sold(d: Dictionary) -> void:
 # ------------------------------------------------------------------ the red beam: what was lost at death, each his own
 func _pack_cache() -> Dictionary:
 	var c: Dictionary = Game.s.cache
-	return {} if c.is_empty() else {"p": c.pos, "me": c.get("items", {}), "i": c.get("id", 0)}
+	return {} if c.is_empty() else {"p": c.pos, "me": c.get("items", {}), "i": c.get("id", 0), "l": Game.LEVELS.find(c.get("level", "outside"))}
 
 
 func _counts(v: Variant) -> Dictionary:
@@ -1100,8 +1158,13 @@ func _got_cache(d: Dictionary) -> void:
 	if not _place(d.get("p")):
 		return
 	var mine: Dictionary = Game.s.cache.get("items", {})      # this hero's share is known best here
-	Game.s.cache = {"pos": d.p, "items": mine, "other": _counts(d.get("me")), "id": int(Net.num(d, "i", 0, 1.0e9))}
+	Game.s.cache = {"pos": d.p, "items": mine, "other": _counts(d.get("me")), "id": int(Net.num(d, "i", 0, 1.0e9)), "level": _wild_level(d)}
 	world.show_cache_again()
+
+
+static func _wild_level(d: Dictionary) -> String:
+	var l: String = Game.LEVELS[int(Net.num(d, "l", 0, Game.LEVELS.size() - 1, 5))]
+	return l if Game.ring_of(l) > 0 else "outside"
 
 
 func cache_taken(id: int) -> void:
@@ -1222,6 +1285,8 @@ func _on_event(k: String, d: Dictionary, ms: int) -> void:
 		"bite": _got_bite(d, ms)
 		"blow": _got_blow(d)
 		"kill": _got_kill(d, ms)
+		"cast": _got_cast(d, ms)
+		"gone": _got_gone(d)
 		"cut": _got_cut(d, ms)
 		"set": _got_set(d)
 		"buy": _got_buy(d)
@@ -1274,11 +1339,17 @@ func _clean_world(d: Dictionary) -> Dictionary:
 	s["kills"] = int(Net.num(d, "kills", 0, 99999))
 	s["trips"] = int(Net.num(d, "trips", 0, 99999))
 	s["ring1"] = d.get("ring1") == true
+	for k in ["cleared", "letters"]:
+		s[k] = {}
+		if d.get(k) is Dictionary:
+			for x in _names(d[k].keys()):
+				if x.length() < 12:
+					s[k][x] = true
 	s["time"] = Net.num(d, "time", 0, 1.0e7)
 	s["wid"] = str(d.get("wid", "")).left(20)
 	var c: Variant = d.get("cache")
 	if c is Dictionary and _place(c.get("p")):
-		s["cache"] = {"pos": c.p, "items": {}, "other": _counts(c.get("me")), "id": int(Net.num(c, "i", 0, 1.0e9))}
+		s["cache"] = {"pos": c.p, "items": {}, "other": _counts(c.get("me")), "id": int(Net.num(c, "i", 0, 1.0e9)), "level": _wild_level(c)}
 	return s
 
 
@@ -1291,7 +1362,7 @@ func place_near(at: Vector3) -> Vector3:
 	var hero_at := middle
 	var sp: Dictionary = _cfg.spawn
 	for b: Beast in world.beasts:
-		if is_instance_valid(b) and b.b_name == "heavy" and b.fighting() and b.global_position.distance_to(hero_at) < float(sp.boss):
+		if is_instance_valid(b) and (b.b_name == "heavy" or b is Boss) and b.fighting() and b.global_position.distance_to(hero_at) < float(sp.boss):
 			var gate := (world.level.find_child("MARK_spawn", true, false) as Node3D).global_position
 			middle = b.global_position + Beast._flat(gate - b.global_position).normalized() * float(sp.boss)
 	var space := world.get_world_3d().direct_space_state

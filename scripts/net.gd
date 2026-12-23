@@ -19,7 +19,7 @@ signal rows(d: Dictionary)                 ## his beasts
 signal status                              ## a room opened or closed, for the menus
 
 const SERVER := "wss://maxims.top/village-ws"
-const PROTOCOL := 1
+const PROTOCOL := 2
 const LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"      # nothing that is easily confused
 const FILE := "user://net.json"
 const MAX_OUT := 2000

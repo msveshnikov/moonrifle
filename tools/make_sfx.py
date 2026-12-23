@@ -187,6 +187,227 @@ def dawn_sting():
     return room(out, 1.4, 0.35, 300, 6000)
 
 
+# ------------------------------------------------------------------ rings 2 to 4: voices of beasts and bosses, drawn attacks
+def throat(f, s, breath=.25, rough=.0, bright=1.0, forms=((600, 1), (1200, .6), (2600, .3)), seed=1):
+    """A voice: pulses at the pitch `f` (a function of 0..1), roughness = pulses that skip, through formants."""
+    n = int(s * R)
+    g = np.random.default_rng(seed)
+    u = np.linspace(0, 1, n)
+    w = np.array([f(x) for x in np.linspace(0, 1, 200)])
+    pitch = np.interp(u, np.linspace(0, 1, 200), w) * (1 + .012 * slow(n, 9, -1, 1))
+    ph = np.cumsum(pitch) / R
+    x = sum(np.sin(2 * np.pi * k * ph + k) / k ** (1.35 / bright) for k in range(1, 16))
+    if rough:
+        x *= 1 + rough * np.sign(np.sin(np.pi * ph)) * np.abs(slow(n, 23, .3, 1))
+    x = x / np.abs(x).max() + breath * g.standard_normal(n) * (.4 + .6 * np.abs(np.sin(np.pi * ph)))
+    return sum(a * band(x, c * .72, c * 1.35, .25) for c, a in forms) + .12 * band(x, 60, 6000)
+
+
+def bow(s, a=.05, r=.35, k=1.0):
+    t = np.linspace(0, 1, int(s * R))
+    return (np.clip(t / a, 0, 1) * np.clip((1 - t) / r, 0, 1)) ** k
+
+
+def hard(x, k=2.5):
+    return np.tanh(k * x / np.abs(x).max())
+
+
+def put(*parts, s):
+    out = np.zeros(int(s * R))
+    for t, x in parts:
+        k = int(t * R); m = min(len(x), len(out) - k); out[k:k + m] += x[:m]
+    return out
+
+
+def stag():
+    a = throat(lambda t: 190 + 330 * min(1, t * 3) - 140 * max(0, t - .6), 1.3, .3, .5, 1.1, ((520, 1), (1150, .8), (2500, .3))) * bow(1.3, .08, .4)
+    return room(hard(a, 2.2), .7, .35)
+
+
+def lynx():
+    a = throat(lambda t: 420 + 330 * np.sin(np.pi * t) ** 2 - 120 * t, .75, .45, .9, 1.4, ((900, 1), (1900, .9), (3600, .5)), 2) * bow(.75, .06, .45)
+    return room(hard(a, 3.2), .4, .25)
+
+
+def owl():
+    h = lambda f, s: (np.sin(2 * np.pi * np.cumsum(f * (1 + .05 * np.sin(np.pi * np.linspace(0, 1, int(s * R))))) / R) + .16 * band(noise(s), 250, 800)) * bow(s, .2, .4)
+    return room(put((0, h(395, .26)), (.36, .7 * h(385, .14)), (.56, h(370, .62)), s=1.25), .9, .5, 150, 2600)
+
+
+def screech():
+    a = throat(lambda t: 1150 + 900 * t + 260 * np.sin(t * 40), .85, .9, .9, 1.7, ((2100, 1), (3600, .9), (5600, .6)), 3) * bow(.85, .03, .3)
+    return room(hard(a, 3.5), .6, .35, 800, 9000)
+
+
+def drowned():
+    n = int(1.3 * R)
+    a = throat(lambda t: 118 - 34 * t, 1.3, .5, .8, .8, ((420, 1), (860, .7), (2100, .15)), 4) * bow(1.3, .15, .4)
+    b = scatter(1.3, 34, bubble) * bow(1.3, .1, .3)
+    return room(hard(a * (.55 + .45 * np.sin(2 * np.pi * 17 * np.arange(n) / R)), 2) + 1.1 * b, .4, .3, 120, 3000)
+
+
+def bubble():
+    f = rng.uniform(220, 900); s = rng.uniform(.03, .09)
+    return sweep(f, f * rng.uniform(1.5, 2.4), s) * np.hanning(int(s * R)) * rng.uniform(.3, 1)
+
+
+def toad():
+    n = int(.55 * R)
+    p = throat(lambda t: 92 + 26 * np.sin(np.pi * t), .55, .25, .2, 1.0, ((480, 1), (1050, .9), (1900, .4)), 5) * bow(.55, .1, .3)
+    p *= .5 + .5 * np.sign(np.sin(2 * np.pi * 31 * np.arange(n) / R))
+    return room(put((0, hard(p, 2)), (.62, .8 * hard(p, 2)), s=1.25), .35, .2, 100, 4000)
+
+
+def crawler():
+    out = np.zeros(int(1.1 * R)); t = 0.0
+    while t < 1.0:
+        c = band(noise(.018), 1800, 7000) * env(int(.018 * R), .001, .005) + .4 * modes([1450, 2900], [.006, .004], [1, .5], .018)
+        k = int(t * R); m = min(len(c), len(out) - k); out[k:k + m] += c[:m] * (.4 + .6 * np.sin(np.pi * t))
+        t += .016 + .03 * abs(np.sin(t * 9))
+    a = throat(lambda t: 210 - 60 * t, 1.1, .8, .9, 1.2, ((1500, 1), (3100, .8)), 6) * bow(1.1, .1, .5)
+    return room(out / np.abs(out).max() + .5 * hard(a), .3, .2)
+
+
+def knight():
+    a = throat(lambda t: 74 - 14 * t, 1.4, .35, .7, .9, ((300, 1), (640, .7), (1500, .3)), 7) * bow(1.4, .12, .5)
+    b = modes([311, 523, 1130, 2210], [.5, .4, .25, .12], [.6, .5, .4, .2], 1.4) * .35
+    return room(hard(a, 2.4) + b, 1.1, .6, 100, 4000)
+
+
+def stone_wakes():
+    g = band(noise(1.5), 60, 900) * slow(int(1.5 * R), 17, .1, 1) * bow(1.5, .1, .4)
+    return room(put((0, 1.6 * hard(g, 2)), *[(rng.uniform(.1, 1.2), .6 * crack_low()) for _ in range(16)], s=1.6), .8, .4, 80, 3000)
+
+
+def crack_low():
+    s = rng.uniform(.03, .1)
+    return band(noise(s), 200, 2600) * env(int(s * R), .001, s * .3)
+
+
+def shade():
+    n = int(1.4 * R)
+    a = band(noise(1.4), 500, 1100) * slow(n, 6) + .8 * band(noise(1.4), 2200, 3400) * slow(n, 9) + .3 * throat(lambda t: 260 - 60 * t, 1.4, .9, .2, .8, ((700, 1), (1700, .6)), 8)
+    return room(a * bow(1.4, .4, .5), 1.4, .9, 300, 6000)
+
+
+def melt():
+    a = band(noise(.8), 300, 2400) * np.linspace(.1, 1, int(.8 * R)) ** 2 + .4 * sweep(900, 240, .8) * bow(.8, .5, .2)
+    return room(a * bow(.8, .5, .2), .9, .7, 300, 6000)
+
+
+def creak(f0, f1, s):
+    n = int(s * R); u = np.linspace(0, 1, n)
+    ph = np.cumsum((f0 + (f1 - f0) * u) * (1 + .3 * slow(n, 8, -1, 1))) / R
+    x = np.zeros(n); x[np.flatnonzero(np.diff(np.floor(ph)) > 0)] = 1
+    return sum(a * np.convolve(x, modes([f], [d], [1], .06))[:n] for f, d, a in ((240, .02, 1), (610, .012, .9), (1420, .006, .5), (2800, .003, .3)))
+
+
+def leshy():
+    a = throat(lambda t: 62 - 12 * t, 1.6, .5, .9, .9, ((260, 1), (560, .8), (1300, .3)), 9) * bow(1.6, .12, .4)
+    return room(1.0 * hard(a, 2.6) + .8 * hard(creak(34, 80, 1.6), 1.5) * bow(1.6, .1, .3), .9, .45, 70, 4000)
+
+
+def mire():
+    a = throat(lambda t: 86 + 30 * np.sin(np.pi * t), 1.8, .5, .6, .8, ((330, 1), (720, .7), (1500, .2)), 10) * bow(1.8, .2, .4)
+    return room(hard(a, 2) + .9 * scatter(1.8, 40, bubble) * bow(1.8, .1, .3), 1.0, .6, 80, 2600)
+
+
+def shooter():
+    a = throat(lambda t: 98 - 20 * t, 1.3, .7, .3, .8, ((420, 1), (900, .7), (2300, .3)), 11) * bow(1.3, .15, .5)
+    return room(a + .25 * chime([392, 370], 1.3, .3, .6), 1.5, 1.0, 120, 5000)
+
+
+def darkness():
+    n = int(2.2 * R)
+    a = sum(throat(lambda t, f=f: f * (1 - .08 * t), 2.2, .5, .15, .8, ((500, 1), (1100, .6), (2600, .25)), i + 12) for i, f in enumerate((73, 78, 110, 117)))
+    return room(hard(a, 1.6) * bow(2.2, .5, .3) + .5 * band(noise(2.2), 100, 500) * slow(n, 5) * bow(2.2, .4, .3), 1.8, 1.0, 60, 4000)
+
+
+def boss_roar():
+    a = throat(lambda t: 78 + 46 * np.sin(np.pi * min(1, t * 1.4)) - 20 * t, 2.2, .7, 1.0, 1.2, ((330, 1), (760, .9), (1700, .5), (3200, .2)), 20) * bow(2.2, .1, .5)
+    return room(hard(a, 4) + .7 * band(noise(2.2), 40, 160) * bow(2.2, .1, .5), 1.4, .5, 60, 6000)
+
+
+def boss_wakes():
+    return room(put((0, sweep(34, 58, 1.6) * bow(1.6, .7, .2)), (0, .5 * band(noise(1.6), 60, 300) * np.linspace(0, 1, int(1.6 * R)) ** 2), (1.5, modes([41, 62, 93, 131], [1.1, .8, .5, .3], [1, .7, .5, .3], 1.5)), s=3.0), 1.4, .5, 40, 3000)
+
+
+def boss_dies():
+    a = throat(lambda t: 120 - 78 * t ** .7, 2.8, .7, .7, 1.0, ((330, 1), (760, .8), (1700, .4)), 21) * bow(2.8, .05, .7)
+    return room(put((0, hard(a, 3)), (1.0, .8 * chime([523, 659, 784, 1046, 1318], 2.6, .16, 1.1)), s=3.8), 1.6, .6)
+
+
+def roots():
+    return room(put((0, .9 * hard(creak(60, 190, .5)) * bow(.5, .1, .3)), (.02, band(noise(.45), 50, 500) * env(int(.45 * R), .004, .14) * 1.6), s=.6), .4, .3, 80, 4000)
+
+
+def splash():
+    a = band(noise(.7), 350, 5000) * env(int(.7 * R), .008, .17) + .9 * band(noise(.7), 70, 320) * env(int(.7 * R), .004, .09)
+    return room(a / np.abs(a).max() + .5 * scatter(.7, 40, bubble) * bow(.7, .3, .4), .4, .25)
+
+
+def wave():
+    n = int(2.4 * R)
+    return room(band(noise(2.4), 120, 2600) * slow(n, 7, .5, 1) * bow(2.4, .35, .55) + .8 * band(noise(2.4), 40, 160) * bow(2.4, .3, .5), .8, .4)
+
+
+def spit():
+    return room(put((0, sweep(170, 620, .16) * bow(.16, .1, .3)), (.05, .9 * band(noise(.22), 500, 3000) * env(int(.22 * R), .01, .06)), s=.35), .25, .2)
+
+
+def tongue():
+    return room(put((0, .8 * swing(.22, 400, 2600)[:int(.22 * R)]), (.17, band(noise(.12), 300, 4500) * env(int(.12 * R), .001, .025) * 1.4), (.18, sweep(300, 120, .12) * bow(.12, .05, .6)), s=.4), .2, .2)
+
+
+def dig():
+    out = [(rng.uniform(0, .75), crack_low() * rng.uniform(.4, 1)) for _ in range(46)]
+    return room(put((0, band(noise(.9), 50, 420) * slow(int(.9 * R), 14, .2, 1) * bow(.9, .1, .3) * 1.4), *out, s=.95), .3, .25, 80, 2500)
+
+
+def moonfall():
+    return room(put((0, .5 * sweep(2600, 700, .18) * bow(.18, .5, .1)), (.16, band(noise(.6), 60, 1500) * env(int(.6 * R), .002, .11) * 1.5), (.16, .55 * chime([1568, 2093, 2637], .7, .03, .25)), s=.95), .7, .4)
+
+
+def wail():
+    a = sum(throat(lambda t, k=k: k * (420 + 260 * np.sin(np.pi * t)), 1.7, .5, .3, 1.1, ((800, 1), (1700, .8), (3300, .5)), i + 30) for i, k in enumerate((1, 1.06, .5)))
+    return room(hard(a, 2.2) * bow(1.7, .1, .35), 1.6, .9, 200, 7000)
+
+
+def shot_boss():
+    n = int(1.1 * R)
+    a = band(noise(1.1), 50, 7000) * env(n, .001, .05) * 1.5 + band(noise(1.1), 40, 220) * env(n, .002, .22) + .6 * sweep(240, 38, 1.1) * env(n, .001, .18)
+    return room(hard(a, 3), 1.5, .8, 100, 5000)
+
+
+def shot_pierce():
+    n = int(.8 * R)
+    a = band(noise(.8), 200, 9000) * env(n, .001, .035) * 1.2 + .7 * sweep(3200, 420, .8) * env(n, .001, .16) + .5 * modes([1244, 2489, 3729], [.3, .2, .1], [1, .6, .3], .8)
+    return room(a, .8, .4)
+
+
+def circle():
+    return room(chime([392, 523, 659, 784, 1046, 1318], 2.0, .11, .9) + .25 * band(noise(2.0), 900, 4000) * bow(2.0, .5, .4), 1.4, .7)
+
+
+def amb_swamp():
+    s = 16.0; n = int(s * R)
+    x = .5 * band(noise(s), 60, 420) * slow(n, 3, .5, 1) + .05 * band(noise(s), 2500, 5200) * slow(n, 7, .2, 1)
+    x += .35 * scatter(s, 5, bubble)
+    q = lambda: throat(lambda t: rng.uniform(80, 120), .22, .1, .1, 1.0, ((520, 1), (1100, .6)), int(rng.integers(1, 999))) * bow(.22, .1, .4) * rng.uniform(.04, .16)
+    x += scatter(s, 1.3, q)
+    k = np.arange(n) / R
+    return x + .035 * np.sin(2 * np.pi * 4300 * k) * (np.sin(2 * np.pi * 11 * k) > .2) * slow(n, 5, 0, 1)
+
+
+def amb_heart():
+    s = 16.0; n = int(s * R); k = np.arange(n) / R
+    x = .5 * band(noise(s), 90, 700) * slow(n, 4, .25, 1) + .12 * band(noise(s), 900, 2600) * slow(n, 6, 0, 1)
+    for f, a in ((55, .16), (82.5, .09), (110, .05), (164.8, .03)):
+        f = round(f * s) / s
+        x += a * np.sin(2 * np.pi * f * k) * slow(n, 3, .4, 1)
+    return x + scatter(s, .25, lambda: .10 * chime([rng.choice([523, 587, 784, 880])], 1.6, 0, .9))
+
+
 LOOPS = {
     "fire_loop": lambda: scatter(9, 34, crack) * 1.0 + band(noise(9), 60, 420, 0.6) * slow(9 * R, 9, 0.5, 1.0) * 0.55,
     "cauldron_loop": lambda: scatter(9, 11, pop) * 0.55 + band(noise(9), 70, 380, 0.6) * slow(9 * R, 6, 0.5, 1.0) * 0.4 + scatter(9, 9, crack) * 0.4,
@@ -326,6 +547,10 @@ ONE = {
 for i in range(1, 5):
     ONE["step_stone_%d" % i] = lambda: step(False)
     ONE["step_forest_%d" % i] = lambda: step(True)
+
+
+LOOPS.update(amb_swamp=amb_swamp, amb_heart=amb_heart)
+ONE.update(stag=stag, lynx=lynx, owl=owl, screech=screech, drowned=drowned, toad=toad, crawler=crawler, knight=knight, stone_wakes=stone_wakes, shade=shade, melt=melt, leshy=leshy, mire=mire, shooter=shooter, darkness=darkness, boss_roar=boss_roar, boss_wakes=boss_wakes, boss_dies=boss_dies, roots=roots, splash=splash, wave=wave, spit=spit, tongue=tongue, dig=dig, moonfall=moonfall, wail=wail, shot_boss=shot_boss, shot_pierce=shot_pierce, circle=circle)
 
 
 def save(name, x, loop):

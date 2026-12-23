@@ -216,8 +216,8 @@
   "en": "To the library"
  },
  "go_outside": {
-  "ru": "Выйти в лес",
-  "en": "Out to the forest"
+  "ru": "В проклятый лес",
+  "en": "To the cursed forest"
  },
  "go_castle": {
   "ru": "Вернуться в замок",
@@ -384,8 +384,8 @@
   "en": "Ring 1 is cleared. The beasts woke up, the forest breathes."
  },
  "dawn_after": {
-  "ru": "Продолжение следует: второе кольцо, за багровым туманом.",
-  "en": "To be continued: the second ring, beyond the crimson mist."
+  "ru": "Багровый туман разошёлся. За ним — чаща.",
+  "en": "The crimson mist has parted. Behind it lies the Thicket."
  },
  "room_lit": {
   "ru": "Комната освещена",
@@ -1006,5 +1006,113 @@
  "desc_potion_torch": {
   "ru": "Светит в темноте, бережёт от болотных огней",
   "en": "Lights the dark, guards from the lights of the swamp"
+ },
+ "ring2": {
+  "ru": "Чаща",
+  "en": "The Thicket"
+ },
+ "go_ring2": {
+  "ru": "В чащу",
+  "en": "Into the Thicket"
+ },
+ "ring_n": {
+  "ru": "Кольцо %d",
+  "en": "Ring %d"
+ },
+ "ring_leshy": {
+  "ru": "и Леший",
+  "en": "and the Leshy"
+ },
+ "dawn_title_ring2": {
+  "ru": "Рассвет в чаще",
+  "en": "Dawn in the Thicket"
+ },
+ "dawn_text_ring2": {
+  "ru": "Кольцо 2 зачищено. Корни отпустили тропы.",
+  "en": "Ring 2 is cleared. The roots have let go of the paths."
+ },
+ "dawn_after_ring2": {
+  "ru": "Леший отдал лунный осколок. Дальше тропа уходит в болото.",
+  "en": "The Leshy gave up a moon shard. Farther on the path goes down into the swamp."
+ },
+ "boss_down_leshy": {
+  "ru": "Кора осыпалась. Под ней был просто лес.",
+  "en": "The bark has fallen. Under it there was only a forest."
+ },
+ "way_closed": {
+  "ru": "Дальше не пройти",
+  "en": "No way through"
+ },
+ "way_closed_long": {
+  "ru": "Здесь станет светлее, когда хозяин этих мест отступит.",
+  "en": "It will grow light here once the master of this place gives way."
+ },
+ "gate_needs_fire": {
+  "ru": "Корни держат крепко. Их возьмёт огонь или тяжёлый удар мечом.",
+  "en": "The roots hold fast. Fire will take them, or a heavy blow of the sword."
+ },
+ "gate_open": {
+  "ru": "Путь открыт",
+  "en": "The way is open"
+ },
+ "use_letter": {
+  "ru": "Прочитать",
+  "en": "Read"
+ },
+ "mire_out": {
+  "ru": "Трясина вернула тебя. Нехотя.",
+  "en": "The mire gave you back. Reluctantly."
+ },
+ "ctl_ammo": {
+  "ru": "Заряды: 1–4 или колесо",
+  "en": "Charges: 1–4 or the wheel"
+ },
+ "q_thicket": {
+  "ru": "Войди в чащу",
+  "en": "Enter the Thicket"
+ },
+ "q_thicket_how": {
+  "ru": "За медвежьей поляной туман разошёлся: там тропа к гигантским деревьям.",
+  "en": "Beyond the bear's glade the mist has parted: a path leads to the giant trees."
+ },
+ "q_roots": {
+  "ru": "Очисти чащу",
+  "en": "Clear the Thicket"
+ },
+ "q_roots_how": {
+  "ru": "Олень бьёт с разбега, рысь прыгает, сова пикирует. Корни на тропах горят от огненного заряда и от тяжёлого удара.",
+  "en": "The stag charges, the lynx leaps, the owl dives. Roots on the paths burn from a fire charge or a heavy blow."
+ },
+ "q_leshy": {
+  "ru": "Победи Лешего",
+  "en": "Defeat the Leshy"
+ },
+ "q_leshy_how": {
+  "ru": "Он спит за корнями в глубине чащи. Сначала разбей кору — огнём, взрывом или тяжёлым ударом, потом бей в свет под ней. Кольцо на земле перепрыгивай.",
+  "en": "He sleeps behind the roots, deep in the Thicket. First break his bark with fire, a burst or a heavy blow, then hit the light under it. Jump over the ring on the ground."
+ },
+ "way_mist": {
+  "ru": "Багровый туман",
+  "en": "Crimson mist"
+ },
+ "way_mist_long": {
+  "ru": "Туман держит, пока лес проклят.",
+  "en": "The mist holds as long as the forest is cursed."
+ },
+ "use_circle": {
+  "ru": "Коснуться лунного камня",
+  "en": "Touch the moon stone"
+ },
+ "circle_sleeps": {
+  "ru": "Лунный камень спит до рассвета",
+  "en": "The moon stone sleeps until dawn"
+ },
+ "circle": {
+  "ru": "Лунный камень",
+  "en": "The moon stone"
+ },
+ "circle_long": {
+  "ru": "Где светло, туда он и ведёт.",
+  "en": "It leads wherever there is light."
  }
 }

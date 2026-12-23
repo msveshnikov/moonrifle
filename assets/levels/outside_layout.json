@@ -30,17 +30,22 @@
   {"name": "MARK_beast_wolf_1", "pos": [-36.0, -0.45, 62.0], "yaw": 133.4, "kind": "wolf", "radius": 10, "count": 3, "band": "mid", "distance": 76.6},
   {"name": "MARK_beast_boar_1", "pos": [-21.57, 1.8, 84.25], "yaw": 159.0, "kind": "boar", "radius": 9, "count": 1, "band": "far", "distance": 88.1},
   {"name": "MARK_beast_boar_2", "pos": [8.0, 0.37, 85.0], "yaw": 188.0, "kind": "boar", "radius": 8, "count": 1, "band": "far", "distance": 85.5},
-  {"name": "MARK_beast_bear_1", "pos": [26.5, -0.43, 86.0], "yaw": 204.6, "kind": "bear", "radius": 9, "count": 1, "band": "far", "distance": 91.5}
+  {"name": "MARK_beast_bear_1", "pos": [26.5, -0.43, 86.0], "yaw": 204.6, "kind": "bear", "radius": 9, "count": 1, "band": "far", "distance": 91.5},
+  {"name": "MARK_circle", "pos": [3.408, -0.4, 29.75], "yaw": 300},
+  {"name": "MARK_spawn_from_ring2", "pos": [2.5, -0.12, 92.0], "yaw": 180}
  ],
  "doors": [
-  {"name": "INT_door_hall", "target": "hall", "kind": "gate", "instance": "castle_gate", "pos": [0, 0, -1], "yaw": 0, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [0, 0, 0.6], "use_radius": 2.4}
+  {"name": "INT_door_hall", "target": "hall", "kind": "gate", "instance": "castle_gate", "pos": [0, 0, -1], "yaw": 0, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [0, 0, 0.6], "use_radius": 2.4},
+  {"name": "INT_door_ring2", "target": "ring2", "kind": "way", "instance": "outside_terrain", "pos": [2.5, -0.52, 96.4], "yaw": 180, "locked": false, "spawn": "MARK_spawn_from_ring2", "use": [2.5, -0.56, 95.0], "use_radius": 2.8, "needs": "outside", "closed": "way_mist", "hides": ["ring2_barrier", "FX_ring2_mist"]}
  ],
- "stations": [],
+ "stations": [
+  {"name": "INT_station_circle", "instance": "moon_stone", "pos": [5.4, -0.5, 28.6], "yaw": 300, "radius": 1.9, "stand": [4.1, -0.5, 29.35], "stand_yaw": 120}
+ ],
  "lights": [],
  "areas": [
   {"name": "AREA_ring1", "shape": "box", "min": [-52, -3, 25], "max": [52, 14, 97]},
   {"name": "AREA_bridge", "shape": "box", "min": [-2.6, -1, 0], "max": [2.6, 6, 25], "note": "beasts turn back here"},
-  {"name": "AREA_ring2_blocked", "shape": "box", "min": [-2, -1, 95.6], "max": [7, 8, 98], "needs": "ammo_mist", "note": "crimson mist; delete the node ring2_barrier of outside_terrain and the fx to open ring 2"}
+  {"name": "AREA_ring2_blocked", "shape": "box", "min": [-2, -1, 95.6], "max": [7, 8, 98], "needs": "outside", "note": "crimson mist; the door INT_door_ring2 hides ring2_barrier and FX_ring2_mist once ring 1 is cleared"}
  ],
  "colliders": [],
  "fx": [
@@ -1097,6 +1102,7 @@
   {"asset": "lantern_post", "lib": "props", "pos": [-11.6, -0.18, 82.6], "yaw": 80, "scale": 1.05, "group": "path", "light": "base"},
   {"asset": "candles_melted", "lib": "props", "pos": [12.0, -0.54, 58.6], "yaw": 0, "scale": 1.2, "group": "path", "light": "base", "no_light": true},
   {"asset": "candles_melted", "lib": "props", "pos": [-10.5, -0.52, 47.0], "yaw": 0, "scale": 1.2, "group": "path", "light": "base", "no_light": true},
-  {"asset": "candles_melted", "lib": "props", "pos": [4.6, -0.54, 73.8], "yaw": 0, "scale": 1.2, "group": "path", "light": "base", "no_light": true}
+  {"asset": "candles_melted", "lib": "props", "pos": [4.6, -0.54, 73.8], "yaw": 0, "scale": 1.2, "group": "path", "light": "base", "no_light": true},
+  {"asset": "standing_stone", "lib": "props", "pos": [5.4, -0.6, 28.6], "yaw": 300, "scale": 0.46, "group": "secret", "id": "moon_stone", "light": "base"}
  ]
 }

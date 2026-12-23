@@ -4,12 +4,16 @@ extends RefCounted
 ## old saves join in the middle; a finished task is remembered in Game.s.quests and never comes back.
 ## Texts: q_<id> and q_<id>_how in texts.json. Felix has a line for every step (group `felix` in felix_lines.json).
 
-const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge", "library", "candles", "book", "rune", "ring", "bear"]
+const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge", "library", "candles", "book", "rune", "ring", "bear",
+	"thicket", "roots", "leshy"]
 const BREW := ["moon_tuft", "moon_fang", "moon_any"]      ## claws and crystals are worth more at the rune bench
 const FIRST_KILLS := 3
 const PAGES := 5
 const SMALL := ["hare", "squirrel", "hedgehog", "fox"]
 const GAME := ["hare", "squirrel", "hedgehog", "fox", "wolf", "boar"]
+const GAME2 := ["stag", "lynx", "owl", "wolf", "boar"]
+const PARENT := {"bedroom": "hall", "forge": "hall", "greenhouse": "hall", "library": "hall", "outside": "hall", "observatory": "hall", "armory": "hall", "gallery": "hall", "mother": "hall",
+	"potions": "forge", "ring2": "outside", "ring3": "ring2", "ring4": "ring3"}      ## the way from room to room
 
 ## Where the way to another floor begins: level -> [floor she is on, floor of the target, point].
 const STAIRS := {
@@ -39,6 +43,9 @@ static func _done(id: String) -> bool:
 		"rune": return not s.upgrades.is_empty()
 		"ring": return s.ring1 or int(s.kills) >= Game.ring_need()
 		"bear": return s.ring1 or s.zones_killed.has("ZONE_bear_1")
+		"thicket": return s.visited.has("ring2")
+		"roots": return Game.cleared("ring2") or Game.kills_in("ring2") >= Game.ring_need("ring2")
+		"leshy": return Game.cleared("ring2") or s.zones_killed.has("ZONE_r2_leshy_1")
 	return false
 
 
@@ -63,7 +70,7 @@ static func current() -> String:
 ## {id, title, how, n, of, felix, target}; target = {level, and one of: door, station, light, beast, cache} or {}.
 static func step() -> Dictionary:
 	if not Game.s.cache.get("items", {}).is_empty():       # in a pair it may hold only what the other one has lost
-		return _make("cache", "hint_cache", {"level": "outside", "cache": true})
+		return _make("cache", "hint_cache", {"level": Game.s.cache.get("level", "outside"), "cache": true})
 	var id := current()
 	var moon := Game.count("essence_moon")
 	match id:
@@ -94,8 +101,15 @@ static func step() -> Dictionary:
 			return _make(id, "q_ring_pair" if Game.paired else "q_ring", _prey(GAME), int(Game.s.kills), Game.ring_need())
 		"bear":
 			return _make(id, "hint_bear", _prey(["bear"]))
-	if not Game.s.ring1:                               # 12 beasts and the bear, only the sunrise is missing
+	if not Game.s.ring1:                               # 12 beasts and the bear, only the sunrise is missing; or the pair is one again
 		return _make("ring", "q_ring", _prey(GAME), int(Game.s.kills), Game.ring_need())
+	match id:
+		"thicket":
+			return _make(id, "q_thicket", {"level": "ring2"})
+		"roots":
+			return _make(id, "q_roots", _prey(GAME2, "ring2"), Game.kills_in("ring2"), Game.ring_need("ring2"))
+		"leshy":
+			return _make(id, "hint_leshy", _prey(["leshy"], "ring2"))
 	return _make("free", "hint_dawn", {})
 
 
@@ -118,8 +132,8 @@ static func _station(n: String) -> Dictionary:
 	return {"level": {"cauldron": "forge", "anvil": "forge", "lectern": "library", "runebench": "library"}.get(n, "greenhouse"), "station": "INT_station_" + n}
 
 
-static func _prey(kinds: Array) -> Dictionary:
-	return {"level": "outside", "beast": kinds}
+static func _prey(kinds: Array, level := "outside") -> Dictionary:
+	return {"level": level, "beast": kinds}
 
 
 ## The step as it is when its price can be paid; otherwise the way to what is missing.
@@ -194,7 +208,7 @@ static func point(target: Dictionary, world: Node3D) -> Variant:
 	var to: Variant = null
 	var level_y := from.y                              # the floor the target is on
 	if target.level != world.level_id or target.has("door"):
-		var next: String = target.level if world.level_id == "hall" else "hall"
+		var next := next_level(world.level_id, target.level)
 		for d in world.layout.doors:
 			if d.name == target.door if target.level == world.level_id else d.get("target", "") == next:
 				to = LevelBuilder.v3(d.use) + Vector3.UP * 1.9
@@ -228,21 +242,32 @@ static func point(target: Dictionary, world: Node3D) -> Variant:
 	return to
 
 
+## The next room on the way from one level to another.
+static func next_level(here: String, to: String) -> String:
+	var x := to
+	while PARENT.has(x):
+		if PARENT[x] == here:
+			return x
+		x = PARENT[x]
+	return PARENT.get(here, "hall")
+
+
 static func _nearest_prey(kinds: Array, world: Node3D, from: Vector3) -> Variant:
 	var best: Variant = null
 	var near := INF
-	if Game.s.ring1 or not world.drops.is_empty():         # what lies on the ground comes first
+	var free: bool = Game.cleared(world.level_id)
+	if free or not world.drops.is_empty():         # what lies on the ground comes first
 		for d in world.drops:
 			var l := from.distance_to(d.pos)
-			if l < near and (Game.s.ring1 or l < 25.0):
+			if l < near and (free or l < 25.0):
 				near = l
 				best = d.pos + Vector3.UP * 0.8
-		if best != null or Game.s.ring1:
+		if best != null or free:
 			return best
 	for b: Beast in world.beasts:
 		if is_instance_valid(b) and b.kind in kinds and b.state != Beast.DEAD:
 			var l := from.distance_to(b.global_position)
 			if l < near:
 				near = l
-				best = b.global_position + Vector3.UP * (float(b.info.size_m[1]) + 0.5)
+				best = b.global_position + Vector3.UP * (float(b.info.size_m[1]) + 0.5 + b.above())
 	return best

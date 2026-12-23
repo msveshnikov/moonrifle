@@ -8,7 +8,7 @@ GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий с
 X=""; [ "$(uname)" = Linux ] && [ -z "$DISPLAY" ] && X="xvfb-run -a -s '-screen 0 1280x1400x24'"
 mkdir -p "$OUT/assets"
 for d in architecture props textures materials levels characters data; do mkdir -p "$OUT/assets/$d"; cp -ru assets/$d/. "$OUT/assets/$d/"; done
-mkdir -p "$OUT/scripts"; cp -u scripts/{kit_materials,level_builder,creature_visuals,effects,population}.gd "$OUT/scripts/"; cp -u tools/level_check/{project.godot,check.gd,check.tscn} "$OUT/"; cd "$OUT"
+mkdir -p "$OUT/scripts"; cp -u scripts/{kit_materials,level_builder,creature_visuals,effects,population,crust,portrait,wisp}.gd "$OUT/scripts/"; cp -u tools/level_check/{project.godot,check.gd,check.tscn} "$OUT/"; cd "$OUT"
 "$GD" --headless --path . --import > import.log 2>&1; grep -iE "error" import.log | grep -v "leaked\|RID" | head -20
 M="${*:-all}"
 W=""; [[ $M =~ walk:([a-z,]+) ]] && W="${BASH_REMATCH[1]}"      # walk:hall,forge = only these

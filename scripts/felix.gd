@@ -221,7 +221,7 @@ func talk() -> void:
 ## What is worth doing now: [group of lines, arguments].
 static func hint() -> Array:
 	var st := Quests.step()
-	if Game.count("ammo_moon") + Game.count("ammo_fire") + Game.count("ammo_burst") <= 2 and Game.count("essence_moon") > 0 \
-			and st.target.get("level", "") == "outside" and not st.target.has("cache"):
+	if Game.AMMO.reduce(func(n, a): return n + Game.count(a), 0) <= 2 and Game.count("essence_moon") > 0 \
+			and Game.ring_of(st.target.get("level", "")) > 0 and not st.target.has("cache"):
 		return ["hint_anvil", []]
 	return [st.felix, []]

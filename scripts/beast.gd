@@ -1,9 +1,12 @@
 class_name Beast
 extends CharacterBody3D
-## One beast of ring 1: senses, wanders, flees, circles, charges or swipes as its `behaviour` in behaviours.json says.
-## The numbers come from creatures.json, behaviours.json and the zone in outside_population.json.
+## One beast: senses, wanders, flees, circles, charges or swipes as its `behaviour` in behaviours.json says.
+## The numbers come from creatures.json, behaviours.json and the zone in <level>_population.json.
+## The beasts of rings 2 to 4 have moves of their own (wild.gd), bosses are played from bosses.json (boss.gd). Attacks that are drawn on
+## the ground or fly are strikes (strike.gd): cast() starts one here and on the partner's screen.
 
 signal killed(beast: Beast, weak: bool)
+signal casted(beast: Beast, what: Dictionary)     ## a drawn attack begins, for the partner to see
 signal asked(beast: Beast, what: Dictionary)      ## remote: a blow of the hero of this screen, for the owner of the level to count
 
 enum { WANDER, ALERT, FLEE, CIRCLE, LUNGE, ATTACK, RETREAT, WINDUP, CHARGE, STUN, CHASE, ROAR, REST, RETURN, CURL, STAGGER, DEAD }
@@ -17,6 +20,7 @@ var id := ""
 var info := {}
 var b := {}                                ## the behaviour
 var b_name := ""
+var style := ""                            ## the behaviour of ring 1 that this one is made of
 var look: CreatureVisuals
 var model: Node3D
 var state := WANDER
@@ -65,17 +69,21 @@ var _clip_n := 0                           ## counts the starts of clips, so tha
 var _shown_n := -1
 var _rolled := false
 var _crust: Node3D
+var _cracks := 0                           ## plain charges that have met the crust
+var _atk_clip := "attack"
 
 
 static func make(pop: Population, z: Dictionary, i: int) -> Beast:
-	var x := Beast.new()
+	var data := CreatureVisuals.data(z.who)
+	var x: Beast = Boss.new() if data.has("phases") else (Wild.new() if z.who in Wild.KINDS else Beast.new())
 	x.zone = z
 	x.kind = z.who
 	x.id = "%s_%d" % [z.name, i + 1]
-	x.nid = pop.data.zones.find_custom(func(q): return q.name == z.name) * 100 + i
+	x.nid = int(z.nid) + i if z.has("nid") else pop.data.zones.find_custom(func(q): return q.name == z.name) * 100 + i
 	x.name = "Beast_" + x.id
-	x.info = CreatureVisuals.data(z.who)
+	x.info = data
 	x.model = pop.spawn_beast(z, i)
+	x.look = CreatureVisuals.of(x.model)
 	pop.beasts.clear()                     # Population.apply_preset() would replace them with a still picture
 	x.home = LevelBuilder.v3(z.members[i].pos)
 	pop.add_child(x)
@@ -83,7 +91,6 @@ static func make(pop: Population, z: Dictionary, i: int) -> Beast:
 	x._yaw = x.model.rotation.y
 	x.model.reparent(x, false)
 	x.model.transform = Transform3D.IDENTITY
-	x.look = CreatureVisuals.of(x.model)
 	x.rotation.y = x._yaw
 	x.set_mood(pop.preset == "dawn")
 	return x
@@ -159,6 +166,31 @@ func weak_radius() -> float:
 	return maxf(0.085, info.weak_spot.radius) + (0.05 if open_t > 0.0 else 0.0)
 
 
+## Several weak spots: bosses. `i` = index in look.sockets.
+func spot_radius(_i: int) -> float:
+	return weak_radius()
+
+
+func spot_visible(_i: int, from: Vector3) -> bool:
+	return weak_visible(from)
+
+
+## How far over the hero the body may stand or fly and still be within a jump of the sword.
+func above() -> float:
+	return 0.0
+
+
+## A drawn attack of this beast by its number; the partner looks it up in his own tables.
+func spec(_group: int, _i: int) -> Dictionary:
+	return {}
+
+
+func cast(group: int, i: int, at: Vector3) -> Strike:
+	var s := _rng.randi() % 100000
+	casted.emit(self, {"g": group, "a": i, "p": global_position, "y": _yaw, "q": at, "s": s})
+	return Strike.make(self, spec(group, i), global_position, _yaw, at, s)
+
+
 func reach() -> float:
 	return float(info.size_m[2]) * 0.4
 
@@ -178,6 +210,7 @@ func fighting() -> bool:
 func set_mood(dawn: bool) -> void:
 	b_name = zone.dawn.behaviour if dawn else zone.behaviour
 	b = Population.behaviour(b_name)
+	style = {"stag_charge": "charge", "pounce": "circle_lunge"}.get(b_name, b_name)
 	if dawn:
 		armor = false
 		look.weak_glow = 0.0
@@ -190,17 +223,18 @@ func set_mood(dawn: bool) -> void:
 
 # ------------------------------------------------------------------ hits
 ## One shot. A weak-spot hit kills at once, the body takes little.
-func hit(ammo: Dictionary, weak: bool, from: Vector3) -> void:
+func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 	if state == DEAD:
 		return
 	look.hit_flash()
 	if remote:
-		asked.emit(self, {"k": "shot", "weak": weak, "ammo": Game.loot.ammo.find_key(ammo)})
+		asked.emit(self, {"k": "shot", "weak": weak, "ammo": Game.loot.ammo.find_key(ammo), "s": spot})
 		return
 	var crust := armor
 	if crust:
 		weak = false
-		if ammo.has("burn") or ammo.has("area"):
+		_cracks += 1
+		if ammo.has("burn") or ammo.has("area") or ammo.has("pierce") or _cracks >= 4:      # plain charges need patience
 			break_armor()
 	hp -= float(ammo.damage_weak if weak else ammo.damage_body) * (_crust_factor() if crust else 1.0)
 	if weak or hp <= 0.0:
@@ -278,7 +312,7 @@ func ignite(seconds: float) -> void:
 func _provoke(from: Vector3) -> void:
 	hero = Hero.nearest(get_tree(), from)
 	if state in [WANDER, RETURN, CURL, ALERT]:
-		match b_name:
+		match style:
 			"skittish", "curl_up":
 				_flee()
 			"circle_lunge", "hit_and_run":
@@ -522,7 +556,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 			_stop(dt)
 			_face(hero.global_position, dt, 260)
 			if _t > float(b.get("alert", 0.6)):
-				match b_name:
+				match style:
 					"circle_lunge", "hit_and_run":
 						_go(CIRCLE, _r(b.circle_time))
 						_side = 1.0 if _rng.randf() < 0.5 else -1.0
@@ -566,7 +600,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 		WINDUP:
 			_stop(dt)
 			_face(hero.global_position, dt, 200)
-			_clip(b.windup_clip, 0.1, 2.4)
+			_clip(b.windup_clip, 0.1, 2.4 if b.windup_clip == "idle" else 1.3)
 			if _hero_dist() < float(b.charge_from[0]) * 0.5 and _t > 0.4:
 				_attack()
 				_next = REST
@@ -599,7 +633,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 				if _lost():
 					_go(RETURN)
 				else:
-					_go(WINDUP, b.windup) if b_name == "charge" else _go(CHASE)
+					_go(WINDUP, b.windup) if style == "charge" else _go(CHASE)
 		ROAR:
 			_stop(dt)
 			_face(hero.global_position, dt, 160)
@@ -647,7 +681,7 @@ func _sense(near: Hero, d: float) -> void:
 	if d > sight:
 		return
 	hero = near
-	match b_name:
+	match style:
 		"skittish":
 			if d < float(info.sight_m) * float(b.flee_at):
 				_flee()
@@ -786,22 +820,23 @@ func _circle(dt: float) -> void:
 			_go(CIRCLE, _r(b.circle_time) * 0.6)
 
 
-func _attack() -> void:
-	_go(ATTACK, _clip_len("attack"))
-	_clip("attack", 0.08, 1.0, true)
+func _attack(clip := "attack") -> void:
+	_atk_clip = clip
+	_go(ATTACK, _clip_len(clip))
+	_clip(clip, 0.08, 1.0, true)
 	if kind == "bear":
 		_voice("attack")
 
 
 func _attacking(dt: float) -> void:
-	var w: Array = info.clips.attack.hit_window
+	var w: Array = info.clips[_atk_clip].hit_window
 	if _t < float(w[0]) and hero:
 		_face(hero.global_position, dt, 220 if kind != "bear" else 110)
 	_stop(dt)
 	if not _hit_done and _t >= float(w[0]) and hero:
 		var to := hero.global_position - global_position
 		var front := _flat(to).normalized().dot(global_basis.z)
-		if _flat(to).length() < 0.95 + reach() + float(info.clips.attack.get("lunge_m", 0.1)) and front > 0.25 and absf(to.y) < 1.4:
+		if _flat(to).length() < 0.95 + reach() + float(info.clips[_atk_clip].get("lunge_m", 0.1)) and front > (0.25 if _atk_clip != "sweep" else -0.35) and absf(to.y) < 1.4 + above():
 			_hit_done = true
 			bites += 1
 			if not hero.hurt(float(info.damage), global_position, self):
@@ -864,7 +899,7 @@ func _after_stagger() -> void:
 	if hero == null or _lost():
 		_go(RETURN)
 		return
-	match b_name:
+	match style:
 		"skittish", "curl_up":
 			_flee()
 		"circle_lunge", "hit_and_run":
@@ -989,9 +1024,18 @@ func _gravity(dt: float) -> void:
 func row(life: int) -> Array:
 	var c := look.player.assigned_animation
 	var f := int(armor) | int(open_t > 0.0) << 1 | int(burn_t > 0.0) << 2 | int(_rolled) << 3 | int(look.weak_glow > 0.5) << 4 | int(hero is HeroLeo) << 5 \
-		| int(hero != null) << 6 | int(_asleep) << 7
+		| int(hero != null) << 6 | int(_asleep) << 7 | _more() << 8
 	return [nid, life, roundi(global_position.x * 100), roundi(global_position.y * 100), roundi(global_position.z * 100), roundi(rad_to_deg(wrapf(_yaw, -PI, PI))),
 		state, info.clips.keys().find(c), _clip_n % 1000, roundi(_rate * pace * 100), roundi(hp / hp_max * 100), f]
+
+
+## Eight more flags for kinds with more to show: hidden, stone, the phase and the plates of a boss.
+func _more() -> int:
+	return 0
+
+
+func _show_more(_v: int, _dt: float) -> void:
+	pass
 
 
 func net_row(ms: int, r: Array) -> void:
@@ -1057,6 +1101,7 @@ func _follow(dt: float) -> void:
 		_fire_fx = null
 	if not peaceful():
 		look.weak_glow = move_toward(look.weak_glow, 1.0 if f & 16 else 0.0, dt * 7.0)
+	_show_more(f >> 8, dt)
 	hero = null
 	if f & 64:
 		for h: Hero in get_tree().get_nodes_in_group("heroes"):
@@ -1090,7 +1135,8 @@ func _voice(what: String) -> void:
 	if _voice_t > 0.0 and what == "alert":
 		return
 	_voice_t = 4.0
-	var n := {"wolf": "wolf_growl", "fox": "fox", "bear": "bear_growl", "boar": "boar"}.get(kind, "squeak") as String
+	var n := {"wolf": "wolf_growl", "fox": "fox", "bear": "bear_growl", "boar": "boar", "stag": "stag", "lynx": "lynx", "owl": "owl", "drowned": "drowned", "toad": "toad", "crawler": "crawler", "knight": "knight",
+		"shade": "shade", "leshy": "leshy", "mire": "mire", "shooter": "shooter", "darkness": "darkness"}.get(kind, "squeak") as String
 	if what == "die" and kind == "wolf":
 		n = "wolf_yelp"
 	var pitch: float = {"hare": 1.0, "squirrel": 1.35, "hedgehog": 0.75}.get(kind, 1.0)

@@ -3,7 +3,7 @@ extends RefCounted
 ## Short effects of the weapons, built in code. The rifle and the shove: tracer, muzzle flash, impact, explosion, wave.
 ## The sword: the trail of the blade, sparks of a cut, the slam, the rune shield and the parry.
 
-const COLOR := {"ammo_moon": Color(0.55, 0.78, 1.0), "ammo_fire": Color(1.0, 0.5, 0.16), "ammo_burst": Color(0.76, 0.36, 1.0)}
+const COLOR := {"ammo_moon": Color(0.55, 0.78, 1.0), "ammo_fire": Color(1.0, 0.5, 0.16), "ammo_burst": Color(0.76, 0.36, 1.0), "ammo_pierce": Color(0.35, 1.0, 0.86)}
 
 
 static func _mat(c: Color, tex := "", energy := 1.0) -> StandardMaterial3D:

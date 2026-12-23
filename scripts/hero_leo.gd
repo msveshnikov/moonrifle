@@ -7,6 +7,8 @@ extends Hero
 ## only him and his prey, never the world. The way of the blade through each clip is baked in leo.json (build_leo.py), so what a swing
 ## touches does not depend on the frame rate or on the animation player.
 
+signal landed(at: Vector3, act: String)    ## a heavy blow on the ground, the point of a lunge: roots and rotten walls give way
+
 const STAMINA := 100.0
 const REGEN := 32.0                        ## per second, after REGEN_WAIT without spending
 const REGEN_WAIT := 0.6
@@ -176,6 +178,10 @@ func _go_on() -> void:
 			ShotFx.slam(get_parent(), Vector3(tip.x, global_position.y + 0.06, tip.z), _dir)
 			Sfx.play_at("slam", global_position, -1.0)
 			shake(0.5)
+			landed.emit(Vector3(tip.x, global_position.y + 0.5, tip.z), "heavy")
+		if act == "lunge" and act_t > float(w[0]) + 0.08 and not _slammed:
+			_slammed = true
+			landed.emit(_blade(act_t)[1], "lunge")
 	if act != "block" and act_t >= float(CreatureVisuals.data("leo").clips[act].length):
 		_end()
 
@@ -371,7 +377,7 @@ func seek(reach: float, dir: Vector3) -> Beast:
 		if not b.can_be_hit():
 			continue
 		var d := b.global_position - global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > 1.8 + b.above():
 			continue
 		d.y = 0.0
 		var n := maxf(0.0, d.length() - b.reach())
@@ -484,7 +490,7 @@ func _sweep_blade(a: float, b: float) -> void:
 			var t := lerpf(a, b, (i + 1.0) / n)
 			var s := _blade(t)
 			for o: Beast in get_tree().get_nodes_in_group("beasts"):
-				if o.can_be_hit() and not (_touched.has(o) and _touched[o] is bool) and o.global_position.distance_squared_to(global_position) < 30.0:
+				if o.can_be_hit() and not (_touched.has(o) and _touched[o] is bool) and o.global_position.distance_squared_to(global_position) < 30.0 + o.reach() * 12.0:
 					_touch(o, s[0], s[1], t)
 	for o in _touched.keys():
 		if not is_instance_valid(o):
@@ -494,11 +500,12 @@ func _sweep_blade(a: float, b: float) -> void:
 
 
 func _touch(o: Beast, base: Vector3, tip: Vector3, t: float) -> void:
-	var p := o.look.weak_position()
-	var c := Geometry3D.get_closest_point_to_segment(p, base, tip)
-	if c.distance_to(p) < o.weak_radius() + float(WEAK_HELP[int(o.open_t > 0.0)]) and o.weak_visible(global_position + Vector3.UP * 1.2) and _clear_to(p):
-		_cut(o, true, p)
-		return
+	for i in o.look.open_spots:
+		var p := o.look.sockets[i].global_position
+		var c := Geometry3D.get_closest_point_to_segment(p, base, tip)
+		if c.distance_to(p) < o.spot_radius(i) + float(WEAK_HELP[int(o.open_t > 0.0)]) and o.spot_visible(i, global_position + Vector3.UP * 1.2) and _clear_to(p):
+			_cut(o, true, p, i)
+			return
 	if _touched.has(o):
 		return
 	var x := o.global_transform.affine_inverse()
@@ -517,14 +524,14 @@ func _clear_to(p: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
-func _cut(o: Beast, weak: bool, at: Vector3) -> void:
+func _cut(o: Beast, weak: bool, at: Vector3, spot := 0) -> void:
 	_touched[o] = true
 	combat_t = 0.0
 	var stop: float = 0.15 if weak else {"heavy": 0.13, "slash_3": 0.09, "lunge": 0.09}.get(act, 0.06)
 	_freeze = maxf(_freeze, stop)
 	shake(0.55 if weak or act == "heavy" else 0.28)
 	_tell("hit", {"stop": stop})
-	struck.emit(o, {"act": act, "weak": weak, "at": at, "dir": _dir, "stop": stop, "heavy": act == "heavy", "strong": act in ["slash_3", "lunge", "heavy"],
+	struck.emit(o, {"act": act, "weak": weak, "spot": spot, "at": at, "dir": _dir, "stop": stop, "heavy": act == "heavy", "strong": act in ["slash_3", "lunge", "heavy"],
 		"glow": glowing(), "damage": damage_of(act, glowing())})
 
 
@@ -598,7 +605,7 @@ func revive() -> void:
 
 # ------------------------------------------------------------------ movement and clips
 func _can_walk() -> bool:
-	return _hold <= 0.0 and (act == "" or act == "block")
+	return _hold <= 0.0 and stun_t <= 0.0 and (act == "" or act == "block")
 
 
 func _top(m: Vector2) -> float:

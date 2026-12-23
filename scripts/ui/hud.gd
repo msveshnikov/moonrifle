@@ -28,6 +28,10 @@ var _banner: Label
 var _big: VBoxContainer
 var _vignette: ColorRect
 var _fade: ColorRect
+var _boss: Boss                           ## whose bar stands at the top
+var _boss_box: VBoxContainer
+var _boss_name: Label
+var _boss_bar: BossBar
 var _flash: ColorRect
 var _load: Control
 var _load_bar: ProgressBar
@@ -73,6 +77,7 @@ func _ready() -> void:
 	_big.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_big.modulate.a = 0.0
 	root.add_child(_big)
+	_boss_corner()
 	_loading_screen()
 	Game.changed.connect(_refresh)
 	Game.toast.connect(toast)
@@ -201,6 +206,42 @@ func _middle() -> void:
 	_speech.visible = false
 
 
+func _boss_corner() -> void:
+	_boss_box = VBoxContainer.new()
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boss_box.offset_top = 14
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.add_theme_constant_override("separation", 2)
+	_boss_name = UiKit.shadowed(UiKit.label("", 25, UiKit.GOLD, "title"))
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_box.add_child(_boss_name)
+	_boss_bar = BossBar.new()
+	_boss_bar.custom_minimum_size = Vector2(300 if Game.touch else 460, 16)
+	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.add_child(_boss_bar)
+	_boss_box.visible = false
+	root.add_child(_boss_box)
+
+
+func boss(b: Boss) -> void:
+	_boss = b
+	_boss_name.text = b.info["name_" + Game.lang()]
+	_boss_bar.shown = 1.0
+
+
+func _boss_step(dt: float) -> void:
+	var on: bool = _boss != null and is_instance_valid(_boss) and _boss.is_inside_tree() and _boss.fighting() and not world.menus.is_open()
+	_boss_box.visible = on
+	if not on:
+		return
+	_boss_bar.parts = _boss.info.phases.size()
+	_boss_bar.now = _boss.left() if not _boss.remote else clampf(_boss.hp / _boss.hp_max, 0.0, 1.0)
+	_boss_bar.crust = not _boss.plates.is_empty()
+	_boss_bar.shown = move_toward(_boss_bar.shown, _boss_bar.now, dt * (0.35 if _boss_bar.shown > _boss_bar.now else 2.0))
+	_boss_bar.queue_redraw()
+
+
 func _loading_screen() -> void:
 	_load = ColorRect.new()
 	_load.color = UiKit.NIGHT
@@ -249,10 +290,12 @@ func _refresh() -> void:
 	if world:
 		if not _step.is_empty():
 			quest(Quests.step(), false)       # another language or another device
-		var ring: bool = world.level_id == "outside" and not Game.s.ring1 and _step.get("id", "") not in ["ring", "bear"]
+		var ring: bool = world.wild() and world.pop != null and world.pop.data.has("ring") and not Game.cleared(world.level_id) and _step.get("id", "") not in ["ring", "bear"]
 		_ring.visible = ring
 		if ring:
-			_ring.text = "%s: %d/%d%s" % [Tx.t("ring"), mini(int(Game.s.kills), Game.ring_need()), Game.ring_need(), "" if Game.s.zones_killed.has("ZONE_bear_1") else " " + Tx.t("ring_bear")]
+			var need: int = Game.ring_need(world.level_id)
+			var must: Array = world.pop.data.ring.clear.must.filter(func(z): return not Game.s.zones_killed.has(z))
+			_ring.text = "%s: %d/%d%s" % [Tx.t("ring_n", [Game.ring_of(world.level_id)]), mini(Game.kills_in(world.level_id), need), need, "" if must.is_empty() else " " + Tx.t("ring_" + must[0].split("_")[-2])]
 
 
 ## The chosen potion with its keys; the others small beside it.
@@ -288,8 +331,9 @@ func _process(dt: float) -> void:
 	_bar.value = move_toward(_bar.value, h.health / h.max_health, rdt * 1.2)
 	_bar.energy = h.energy()
 	_bar.wide = h is HeroLeo
-	_bar.visible = world.level_id == "outside" or h.health < h.max_health
-	_ammo.visible = h is HeroSelena and (world.level_id == "outside" or world.level_id == "forge")
+	_boss_step(rdt)
+	_bar.visible = world.armed_in(world.level_id) or h.health < h.max_health
+	_ammo.visible = h is HeroSelena and (world.armed_in(world.level_id) or world.level_id == "forge")
 	_bar.queue_redraw()
 	_cross.hero = h as HeroSelena
 	_cross.visible = h is HeroSelena and h.aim_blend > 0.3 and h.alive and not world.menus.is_open()
@@ -301,7 +345,7 @@ func _process(dt: float) -> void:
 	_speech.visible = _speech_t > 0.0 and not world.menus.is_open()
 	_use(world.use)
 	_quest_t -= rdt
-	var full: bool = _quest_t > 0.0 or world.level_id != "outside"
+	var full: bool = _quest_t > 0.0 or not world.wild()
 	if _quest_how.visible != full:
 		_quest_how.visible = full
 		_quest.reset_size()
@@ -507,3 +551,23 @@ class Crosshair extends Control:
 			for k in 4:
 				var d := Vector2.RIGHT.rotated(PI / 4 + k * PI / 2.0)
 				draw_line(d * o, d * (o + (14.0 if hit_weak else 8.0)), h, 3.0, true)
+
+
+## The life of a boss: one part for each phase, stone grey while its crust holds.
+class BossBar:
+	extends Control
+	var parts := 3
+	var now := 1.0
+	var shown := 1.0
+	var crust := false
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r.grow(2.0), Color(UiKit.BRASS, 0.9))
+		draw_rect(r, Color(0.03, 0.02, 0.05, 0.92))
+		draw_rect(Rect2(0, 0, size.x * shown, size.y), Color(1.0, 0.85, 0.6, 0.85))
+		draw_rect(Rect2(0, 0, size.x * now, size.y), Color(0.45, 0.44, 0.5) if crust else Color(0.78, 0.09, 0.12))
+		draw_rect(Rect2(0, 0, size.x * now, size.y * 0.35), Color(1, 1, 1, 0.16))
+		for i in range(1, parts):
+			var x := size.x * i / parts
+			draw_line(Vector2(x, -2), Vector2(x, size.y + 2), UiKit.BRASS, 3.0)

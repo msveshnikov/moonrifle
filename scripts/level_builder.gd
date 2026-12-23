@@ -8,8 +8,9 @@ extends RefCounted
 ## The layout stays available as level.get_meta("layout"). The format is described in decisions.md, "Task 3".
 
 const LIB := {"architecture": "res://assets/architecture/%s.gltf", "props": "res://assets/props/%s.gltf"}
-const NO_SHADOW := ["fern", "fern_red", "bush", "ivy_hanging"]
-const FAR := {"fern": 48.0, "fern_red": 48.0, "bush": 70.0, "ivy_hanging": 90.0}
+const NO_SHADOW := ["fern", "fern_red", "bush", "ivy_hanging", "reeds", "mushroom_small", "cliff_rock", "cover_green", "cover_red", "cover_sedge"]
+const FAR := {"fern": 48.0, "fern_red": 48.0, "bush": 70.0, "ivy_hanging": 90.0, "reeds": 60.0, "cover_green": 34.0, "cover_red": 34.0, "cover_sedge": 34.0}
+const FAR_RINGS := {"fern": 29.0, "fern_red": 29.0, "bush": 38.0, "reeds": 44.0, "mushroom_small": 36.0, "cover_green": 24.0, "cover_red": 24.0, "cover_sedge": 25.0, "rock_moss": 50.0, "log": 50.0, "gravestone": 60.0}
 
 static var _scenes := {}
 
@@ -40,7 +41,7 @@ static func build(id: String) -> Node3D:
 	var mm: Array = d.get("multimesh", [])
 	var cells := {}
 	for i in d.instances:
-		if i.asset in mm:
+		if i.asset in mm and not i.has("id") and (not i.has("light") or i.get("no_light", false)):      # a lamp or a gate stays a node of its own
 			var c: float = d.get("multimesh_cell", 26)
 			var key := "%s|%d|%d" % [i.asset, floori(i.pos[0] / c), floori(i.pos[2] / c)]
 			if not cells.has(key):
@@ -49,7 +50,7 @@ static func build(id: String) -> Node3D:
 		else:
 			_instance(groups["Structure" if i.group == "structure" else "Props"], i, d)
 	for key in cells:
-		_multimesh(groups.Props, cells[key][0].asset, cells[key], key)
+		_multimesh(groups.Props, cells[key][0].asset, cells[key], key, FAR_RINGS if d.has("terrain") else FAR)
 	for m in d.markers:
 		_marker(groups.Markers, m)
 	for list in [d.stations, d.lights]:
@@ -68,6 +69,8 @@ static func build(id: String) -> Node3D:
 		b.name = "COL_" + c.name
 		_box(b, v3(c.min), v3(c.max))
 		groups.Structure.add_child(b)
+	if d.has("terrain"):
+		_ground_look(groups.Structure, d.terrain)
 	for f in d.fx:
 		if f.kind == "mist_wall":
 			_mist(groups.FX, f)
@@ -81,6 +84,20 @@ static func build(id: String) -> Node3D:
 		l.visible = false
 		root.add_child(l)
 	return root
+
+
+## Every ring has its own ground: tint and brightness of the shared terrain shader, colours of the water.
+static func _ground_look(parent: Node3D, t: Dictionary) -> void:
+	for n in parent.find_children("*", "MeshInstance3D", true, false):
+		for i in n.mesh.get_surface_count():
+			var m: Material = n.get_surface_override_material(i)
+			if m == KitMaterials.SWAP.M_terrain:
+				if not t.has("_mat"):
+					t["_mat"] = m.duplicate()
+					for k in ["tint", "brightness", "path_brightness"]:
+						if t.has(k):
+							t._mat.set_shader_parameter(k, v3(t[k]) if t[k] is Array else t[k])
+				n.set_surface_override_material(i, t._mat)
 
 
 static func _scene(lib: String, asset: String) -> PackedScene:
@@ -139,7 +156,7 @@ static func light_class(n: String) -> String:
 	for k in ["moon"]:
 		if k in n:
 			return "moon"
-	for k in ["rune", "crystal", "violet", "brew", "seal", "fireflower", "burstpod"]:
+	for k in ["rune", "crystal", "violet", "brew", "seal", "fireflower", "burstpod", "mushroom", "shard", "orb", "ritual"]:
 		if k in n:
 			return "magic"
 	for k in ["fire", "torch", "brazier"]:
@@ -167,7 +184,7 @@ static func _box(body: Node3D, a: Vector3, b: Vector3) -> void:
 
 
 ## One MultiMesh per mesh and cell, one concave collision shape per cell.
-static func _multimesh(parent: Node3D, asset: String, list: Array, key: String) -> void:
+static func _multimesh(parent: Node3D, asset: String, list: Array, key: String, far: Dictionary) -> void:
 	var proto: Node3D = _scene(list[0].lib, asset).instantiate()
 	KitMaterials.apply(proto)
 	var tag := key.replace("|", "_")
@@ -186,8 +203,8 @@ static func _multimesh(parent: Node3D, asset: String, list: Array, key: String) 
 			mi.multimesh = mm
 			if asset in NO_SHADOW:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if FAR.has(asset):
-				mi.visibility_range_end = FAR[asset]
+			if far.has(asset):
+				mi.visibility_range_end = far[asset]
 				mi.visibility_range_end_margin = 6.0
 			parent.add_child(mi, true)
 		elif n is CollisionShape3D and n.shape is ConcavePolygonShape3D:
@@ -196,6 +213,11 @@ static func _multimesh(parent: Node3D, asset: String, list: Array, key: String) 
 		elif n is CollisionShape3D and n.shape is ConvexPolygonShape3D:
 			for i in list:
 				faces.append_array(_xf(i) * local * (n.shape.get_debug_mesh() as ArrayMesh).get_faces())
+		elif n is CollisionShape3D and n.shape is BoxShape3D:
+			var bm := BoxMesh.new()
+			bm.size = n.shape.size
+			for i in list:
+				faces.append_array(_xf(i) * local * bm.get_faces())
 	proto.free()
 	if faces.size() > 0:
 		var b := StaticBody3D.new()

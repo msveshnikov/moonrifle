@@ -9,9 +9,9 @@
   "lobby_full": 12, "lobby_shards": 6
  },
  "pair": {
-  "count": 1.5, "health": 1.6, "ring_kills": 18,
+  "count": 1.5, "health": 1.6, "ring_kills": 18, "boss": 1.5,
   "attackers": 2, "split": 22.0,
-  "armor": {"fox": 0.35, "wolf": 0.4, "boar": 0.6},
+  "armor": {"fox": 0.35, "wolf": 0.4, "boar": 0.6, "stag": 0.5, "lynx": 0.35, "drowned": 0.35, "toad": 0.4, "crawler": 0.5, "knight": 0.5},
   "extra_from_hero": 25.0
  },
  "armor": {"body": 0.3, "open": 2.5},

@@ -12,6 +12,7 @@ uniform float tile = 2.4;
 uniform float brightness = 1.35;
 uniform float path_brightness = 1.7;
 uniform float normal_strength = 0.8;
+uniform vec3 tint = vec3(1.0);
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -46,7 +47,7 @@ void fragment() {
 	vec3 an = abs(wnrm);
 	vec2 side = an.x > an.z ? wpos.zy : wpos.xy;
 	c = mix(c, mix(texture(rock, side / tile * 0.9).rgb, tex2(rock, uv * 0.9), smoothstep(0.60, 0.80, an.y)), w.b);
-	ALBEDO = c * brightness;
+	ALBEDO = c * brightness * tint;
 	NORMAL_MAP = texture(ground_normal, uv).rgb;
 	NORMAL_MAP_DEPTH = normal_strength;
 	ROUGHNESS = mix(0.95, 0.8, w.b);

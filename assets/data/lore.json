@@ -24,5 +24,25 @@
    "ru": "Последняя запись, чужой рукой. Когда первое кольцо увидит солнце, туман покажет дверь. За ней тот, кто выстрелил в луну первым. Он до сих пор целится.",
    "en": "The last entry, in another hand. When the first ring sees the sun, the mist will show a door. Behind it is the one who first shot at the moon. He is still taking aim."
   }
- ]
+ ],
+ "letters": {
+  "ring2_1": {
+   "title_ru": "Письмо Лео",
+   "title_en": "A letter from Leo",
+   "ru": "Селена, я ушёл ночью, чтобы тебя не будить. Следы начинаются у нашего порога. Понимаешь? Никто не входил в замок. Кто-то из него вышел. Босиком. — Лео",
+   "en": "Selena, I left at night so as not to wake you. The tracks begin at our own doorstep. Do you see? Nobody came into the castle. Somebody went out of it. Barefoot. — Leo"
+  },
+  "ring2_2": {
+   "title_ru": "Записки лесника",
+   "title_en": "The forester's notes",
+   "ru": "Леший не злой. Он сторож. Когда луна треснула, на нём наросла чёрная кора, и теперь он сторожит всё подряд, даже от меня. Кора горит. Дуб под ней — нет. Проверял издали.",
+   "en": "The Leshy is not evil. He is a keeper. When the moon cracked, black bark grew over him, and now he guards everything from everybody, even from me. The bark burns. The oak under it does not. I checked from afar."
+  },
+  "ring2_3": {
+   "title_ru": "Письмо Лео",
+   "title_en": "A letter from Leo",
+   "ru": "Нашёл её платок на ветке. Он пахнет нашим очагом. Следы идут дальше, к болоту, и рядом с ними нет ничьих других. Она шла сама. Не бойся за меня. Бойся за неё. — Лео",
+   "en": "I found her kerchief on a branch. It smells of our hearth. The tracks go on to the swamp, and there are no others beside them. She walked by herself. Do not fear for me. Fear for her. — Leo"
+  }
+ }
 }

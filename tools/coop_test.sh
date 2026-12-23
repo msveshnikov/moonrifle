@@ -2,12 +2,14 @@
 # Two (sometimes three) games on this computer play together through a local copy of the relay.
 #   bash tools/coop_test.sh                 everything: the long play, the same on a bad line (150 ms, 5 % late), every way of leaving
 #   bash tools/coop_test.sh play|bad|leave|race|shots      one of them ("shots" opens two windows and writes renders/coop/*.png)
+#   bash tools/coop_test.sh ring2|ring3|ring4|mother (bad_ring2 …)      a pair in one of the new places, with its boss; SEED=n
+#   B=<folder> PORT=<n>      several of these at once
 #   EXE=build/windows/Moonrifle.exe bash tools/coop_test.sh      the packed build instead of the project
 #   LIVE=1 bash tools/coop_test.sh live      a short play over the live relay, in rooms of its own ("moonrifle-tx…"), never seen by players
 # Needs node and the relay of the neighbour project (RELAY=…/village/server); it is copied, never changed. Saves go to build/coop/<who>.
 cd "$(dirname "$0")/.."
 GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
-RELAY="${RELAY:-../village/server}"; B="$PWD/build/coop"; PORT=${PORT:-18091}; BAD=$((PORT + 1))
+RELAY="${RELAY:-../village/server}"; PORT=${PORT:-18091}; B="${B:-$PWD/build/coop}"; BAD=$((PORT + 1))
 WIN() { command -v cygpath > /dev/null && cygpath -m "$1" || echo "$1"; }
 [ -n "$EXE" ] && EXE="$(WIN "$(realpath "$EXE")")"
 mkdir -p "$B/relay"; cp "$RELAY/relay.js" "$B/relay/"
@@ -59,6 +61,8 @@ case "${1:-all}" in
   shots) mkdir -p renders/coop; SHOTS=1; play shots $PORT --shots ;;
   touch) mkdir -p renders/coop; SHOTS=1; play touch $PORT --shots --touch --short ;;
   live) play live "" --short ;;
+  ring?|mother) play "$1" $PORT --ring=$1:${SEED:-1} ;;                # the two in a new place: beasts and the boss
+  bad_ring?|bad_mother) play "$1" $BAD --ring=${1#bad_}:${SEED:-1} ;;
   all) play play $PORT --third; play bad $BAD --third; play bad_guest_bye $BAD --end=guest_bye; play bad_host_bye $BAD --end=host_bye; play race $PORT --race --third; leave ;;
   *) play "$1" $PORT --end=$1 ;;
 esac

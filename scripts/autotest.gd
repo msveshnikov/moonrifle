@@ -257,6 +257,12 @@ func _chain() -> void:
 	look.call("cache", "outside")
 	g.cache = {}
 	g.ring1 = true
+	look.call("thicket", "ring2")
+	g.visited.ring2 = true
+	look.call("roots", "ring2")
+	g.zones_killed.ZONE_r2_wolf_1 = 99
+	look.call("leshy", "ring2")
+	g.zones_killed.ZONE_r2_leshy_1 = 1
 	look.call("free", "")
 	check("the chain of tasks holds together", bad.is_empty(), " > ".join(seen) if bad.is_empty() else bad)
 	Game.s = Game.fresh()
@@ -650,7 +656,7 @@ func _ring() -> void:
 	check("ring 1 is cleared: dawn", ok and Game.s.ring1, world.preset)
 	hero.teleport(Vector3(3, 1.0, 44), 160)
 	await wait(2.8)
-	await task("free", false)
+	await task("thicket")
 	check("the beasts shed trophies", world.drops.size() >= 6, world.drops.size())
 	await shot("dawn")
 	var calm := true
@@ -674,6 +680,7 @@ func _potions() -> void:
 			for k in r.use:
 				Game.give(k, int(r.use[k]))
 			Game.s.stations[r.get("needs", "")] = true
+			Game.take(r.make.keys()[0], 9)                 # some have two recipes, and the bag holds three
 			var n := Game.count(r.make.keys()[0])
 			check("brewed: " + r.make.keys()[0], Game.craft(r, 1) and Game.count(r.make.keys()[0]) == n + int(r.make.values()[0]), Game.count(r.make.keys()[0]))
 	Game.give("potion_heal", 9)

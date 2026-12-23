@@ -10,11 +10,13 @@ signal saved                        ## the state went to its file
 const SAVE := "user://save.json"
 const SAVE_LEO := "user://save_leo.json"      ## --hero=leo: his own walk through the game, hers stays untouched
 const SETTINGS := "user://settings.json"
-const AMMO := ["ammo_moon", "ammo_fire", "ammo_burst"]
-const TROPHIES := ["tuft", "fang", "acorn", "quill", "bristle", "claw", "crystal"]      # the order in which "any trophy" is taken
-const ESSENCES := ["essence_moon", "essence_fire", "essence_burst"]
+const AMMO := ["ammo_moon", "ammo_fire", "ammo_burst", "ammo_pierce"]
+const TROPHIES := ["tuft", "fang", "acorn", "quill", "bristle", "antler", "feather", "algae", "chitin", "claw", "dust", "crystal"]      # the order in which "any trophy" is taken
+const ESSENCES := ["essence_moon", "essence_fire", "essence_burst", "essence_pierce"]
 const PLANTS := ["flower_fire", "pod_burst"]
-const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside"]      # the place in this list is the number in the messages: only append
+const LEVELS := ["hall", "bedroom", "forge", "greenhouse", "library", "outside",      # the place in this list is the number in the messages: only append
+	"ring2", "ring3", "ring4", "observatory", "armory", "potions", "gallery", "mother"]
+const RINGS := {"outside": 1, "ring2": 2, "ring3": 3, "ring4": 4}      ## the levels under the open sky; "mother" is the finale and no ring
 const POTIONS := Potions.IDS
 
 var s := {}                         ## the saved state, see fresh()
@@ -58,8 +60,44 @@ func fresh() -> Dictionary:
 		"doors": {}, "lit": {}, "visited": {}, "stations": {}, "upgrades": {}, "harvest": {}, "dead": {},
 		"kills": 0, "zones_killed": {}, "ring1": false, "cache": {}, "time": 0.0, "recharge": 0.0,
 		"trips": 0, "deaths": 0, "shots": 0, "pages": [], "quests": {}, "said": {}, "level": "bedroom", "intro": false,
-		"potion": "potion_heal", "life": {}, "wid": "", "gifts": [],
+		"potion": "potion_heal", "life": {}, "wid": "", "gifts": [], "cleared": {}, "letters": {},
 	}
+
+
+## A game in which everything before this level is done, for tests and for looking at a place (--level=<id>, --rings=<id>).
+func test_state(level: String) -> Dictionary:
+	var before := {"ring2": 1, "ring3": 2, "ring4": 3, "mother": 4, "observatory": 1, "potions": 1, "gallery": 2, "armory": 1}
+	var d := fresh()
+	d.intro = true
+	d.kills = 12
+	d.trips = 5
+	for l in LEVELS:
+		d.visited[l] = ring_of(l) <= int(before.get(level, 0)) and l != level and l != "mother"
+		if not d.visited[l]:
+			d.visited.erase(l)
+	for x in loot.doors:
+		d.doors[x] = true
+	for l in RINGS:
+		if int(RINGS[l]) <= int(before.get(level, 0)):
+			if l == "outside":
+				d.ring1 = true
+				d.zones_killed.ZONE_bear_1 = 1
+			else:
+				d.cleared[l] = true
+	for x in ["INT_station_fireflower", "INT_station_burstpod", "INT_station_telescope"]:
+		d.stations[x] = true
+	d.pages = ["0", "1", "2", "3", "4"]
+	d.upgrades = {"moon_reservoir": 1}
+	for x in Quests.ORDER.slice(0, Quests.ORDER.find("bear") + 1):
+		d.quests[x] = true
+	for x in ["greenhouse", "library"]:
+		d.lit[x] = {}
+		for g in LevelBuilder.load_layout(x).lights:
+			d.lit[x][g.name] = true
+	for a in AMMO:
+		d.items[a] = int(loot.ammo[a].max)
+	d.items.merge({"potion_heal": 3, "potion_torch": 1, "essence_moon": 6, "tuft": 4, "fang": 4, "crystal": 2})
+	return d
 
 
 # ------------------------------------------------------------------ inventory
@@ -268,13 +306,67 @@ func killed(zone: Dictionary, who: String, life := -1) -> bool:
 	return true
 
 
-## Kills that free the first ring: more for two.
-func ring_need() -> int:
-	return int(Net.coop_data().pair.ring_kills) if paired else 12
+## 1 to 4 for the levels under the open sky, 0 for a room.
+func ring_of(level: String) -> int:
+	return RINGS.get(level, 0)
 
 
-func ring_ready(ring: Dictionary) -> bool:
-	if s.ring1 or int(s.kills) < maxi(int(ring.clear.kills), ring_need()):
+## The sun has risen there. `s.ring1` is older than the other rings and stays, for old saves.
+func cleared(level: String) -> bool:
+	return bool(s.ring1) if level == "outside" else s.cleared.has(level)
+
+
+func set_cleared(level: String) -> void:
+	if level == "outside":
+		s.ring1 = true
+	else:
+		s.cleared[level] = true
+	for who in s.dead.keys():                   # nobody comes back there
+		if ring_name(who) == level:
+			s.dead.erase(who)
+	changed.emit()
+
+
+## The level a zone or a beast belongs to: "ZONE_r2_stag_1" lives in ring2, names without a ring are older and mean the first one.
+static func ring_name(zone: String) -> String:
+	var a := zone.get_slice("_", 1)
+	return "ring" + a[1] if a.length() == 2 and a[0] == "r" and a[1].is_valid_int() else ("mother" if a == "mother" else "outside")
+
+
+func kills_in(level: String) -> int:
+	if level == "outside":
+		return int(s.kills)
+	var n := 0
+	for z in s.zones_killed:
+		if ring_name(z) == level:
+			n += int(s.zones_killed[z])
+	return n
+
+
+## Moon shards: one for each of the first three rings.
+func shards() -> int:
+	return int(s.ring1) + int(s.cleared.has("ring2")) + int(s.cleared.has("ring3"))
+
+
+## Is a way open? `needs` names a cleared ring, "shards" or a station somebody has used.
+func way_open(needs: String) -> bool:
+	match needs:
+		"":
+			return true
+		"shards":
+			return shards() >= 3
+	return cleared(needs) if RINGS.has(needs) or needs == "mother" else s.stations.has(needs)
+
+
+## Kills that free a ring: more for two.
+func ring_need(level := "outside") -> int:
+	if level == "outside":
+		return int(Net.coop_data().pair.ring_kills) if paired else 12
+	return 12 if paired else 8
+
+
+func ring_ready(level: String, ring: Dictionary) -> bool:
+	if cleared(level) or kills_in(level) < maxi(int(ring.clear.kills), ring_need(level)):
 		return false
 	for z in ring.clear.must:
 		if not s.zones_killed.has(z):
@@ -381,7 +473,7 @@ func _input_map() -> void:
 	var keys := {
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E, KEY_ENTER], "shove": [KEY_F], "ammo_next": [KEY_Q], "ammo_prev": [],
-		"journal": [KEY_J, KEY_TAB], "ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
+		"journal": [KEY_J, KEY_TAB], "ammo_1": [KEY_1], "ammo_2": [KEY_2], "ammo_3": [KEY_3], "ammo_4": [KEY_4], "pause": [KEY_ESCAPE, KEY_P], "aim": [], "fire": [],
 		"heavy": [KEY_F], "dodge": [KEY_Q, KEY_C],
 		"drink": [KEY_R], "throw": [KEY_G], "potion_next": [KEY_T], "potion_prev": [], "mark": [KEY_V],
 		"mark_1": [KEY_1], "mark_2": [KEY_2], "mark_3": [KEY_3], "mark_4": [KEY_4],

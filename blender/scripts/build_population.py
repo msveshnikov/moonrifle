@@ -20,7 +20,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 LEVELS = os.path.join(ROOT, "assets", "levels")
 DATA = os.path.join(ROOT, "assets", "data")
 CREATURES = json.load(open(os.path.join(ROOT, "assets", "characters", "creatures.json")))
-LAYOUT = {i: json.load(open(os.path.join(LEVELS, i + "_layout.json"))) for i in ("hall", "bedroom", "forge", "greenhouse", "library", "outside")}
+BOSSES = json.load(open(os.path.join(ROOT, "assets", "characters", "bosses.json")))
+IDS = [f[:-12] for f in sorted(os.listdir(LEVELS)) if f.endswith("_layout.json")]
+LAYOUT = {i: json.load(open(os.path.join(LEVELS, i + "_layout.json"))) for i in IDS}
 
 
 def write(path, d, rows=()):
@@ -179,7 +181,24 @@ BEHAVIOURS = {
                    stun_clip="hurt", rest=1.6, give_up=24, note="scrapes the ground, runs in a straight line and hardly turns; a trunk stuns it"),
     "heavy": dict(notice=1.0, wander_pause=[5, 12], roar=dict(on="notice", every=14, clip="roar"), chase_speed=.8, swipe_from=2.4, swipes=[1, 2], rest=1.8, weak_only_open=True,
                   give_up=30, note="the mini-boss of ring 1: slow, long pauses. One precise shot kills it too, but the chest is open only during weak_open of `roar` and `attack`"),
+    # beasts of the rings 2 to 4 (scripts/wild.gd)
+    "stag_charge": dict(notice=1.0, wander_pause=[4, 10], windup=1.0, windup_clip="roar", charge_from=[6, 18], charge_clip="charge", charge_speed=1.35, overrun=7.0, turn_deg_s=30, stun_on_tree=2.6,
+                        stun_clip="hurt", rest=1.5, give_up=30, note="like the boar, faster and from farther away; antlers down is the warning"),
+    "pounce": dict(notice=1.0, wander_pause=[3, 8], alert=.5, circle_radius=[5.0, 7.0], circle_speed=.7, circle_time=[1.2, 2.6], lunge_from=7.0, lunge_speed=1.1, retreat=5.0, max_attackers=1, give_up=26,
+                   leap=dict(clip="pounce", **{"from": [3.0, 9.0]}, up=1.5, reach=1.5), ambush=9.0, note="the lynx: waits on high places, leaps from above or out of the circle"),
+    "swoop": dict(notice=1.1, wander_pause=[3, 7], alert=.6, height=3.6, circle_radius=[6.0, 9.0], circle_time=[1.8, 3.4], dive=1.15, reach=1.7, down=1.5, screech=dict(every=11, radius=9.0, stun=1.1),
+                  max_attackers=1, give_up=34, note="the owl: circles above, dives; in the dive and on the ground its breast is open"),
+    "lurk": dict(notice=1.0, wander_pause=[4, 9], rise_at=7.5, chase_speed=.85, swipe_from=2.0, rest=1.3, give_up=20, sink_after=6.0, note="the drowned: lies under water, rises before the hero, wades after him"),
+    "tongue": dict(notice=1.0, wander_pause=[3, 8], alert=.7, keep=[3.2, 6.0], tongue=dict(reach=6.0, every=4.2, pull=6.5, width=.55), leap=dict(clip="leap", **{"from": [2.0, 6.5]}, up=1.6, ring=3.0, every=6.0), rest=1.2,
+                   give_up=22, note="the toad: pulls the hero with its tongue and falls on him"),
+    "burrow": dict(notice=1.1, wander_pause=[4, 9], alert=.3, dig_speed=1.25, dig_time=[1.4, 3.0], stay=4.5, swipe_from=1.7, give_up=24, note="the crawler: a mound runs under the ground, then it bursts out under his feet"),
+    "statue": dict(notice=.55, wake_at=6.5, chase_speed=.62, swipe_from=2.3, swipes=[1, 2], rest=1.5, sweep=.45, give_up=26, weak_only_open=True, wander_pause=[9, 9],
+                   note="the stone knight: a statue until someone comes near; only the visor, only after its blows"),
+    "blink": dict(notice=1.1, wander_pause=[3, 7], alert=.6, chase_speed=.7, swipe_from=1.9, gone=[1.0, 1.9], behind=2.4, stay=5.0, rest=.9, give_up=28,
+                  note="the shade: melts away, comes back behind the hero; it can be hit only while it is solid"),
+    "boss": dict(notice=1.0, wander_pause=[9, 9], give_up=60, chase_speed=1.0, weak_only_open=True, note="bosses.json says the rest, scripts/boss.gd plays it"),
     # beasts at dawn
+    "still": dict(clips=["idle"], notice=0, wander_pause=[9, 9], step_aside=0, note="at dawn: stone, asleep or gone (creatures.json, dawn)"),
     "peaceful": dict(clips=["idle", "eat", "walk"], notice=0, wander_pause=[4, 12], step_aside=1.5, note="clean animals: graze, walk between the points, look at her, never attack"),
 }
 
@@ -191,6 +210,11 @@ TROPHIES = {
     "acorn": dict(name=dict(ru="Светящийся жёлудь", en="Glowing acorn"), color=[1.0, .66, .20], rarity="common"),
     "quill": dict(name=dict(ru="Огненная игла", en="Burning quill"), color=[1.0, .32, .22], rarity="common"),
     "bristle": dict(name=dict(ru="Кабанья щетина", en="Boar bristle"), color=[.72, .45, .28], rarity="uncommon"),
+    "antler": dict(name=dict(ru="Осколок рога", en="Antler shard"), color=[.95, .80, .62], rarity="uncommon"),
+    "feather": dict(name=dict(ru="Ночное перо", en="Night feather"), color=[.62, .66, 1.0], rarity="uncommon"),
+    "algae": dict(name=dict(ru="Болотная тина", en="Bog weed"), color=[.35, .90, .55], rarity="uncommon"),
+    "chitin": dict(name=dict(ru="Пластина хитина", en="Chitin plate"), color=[.55, .78, .72], rarity="uncommon"),
+    "dust": dict(name=dict(ru="Каменная пыль", en="Stone dust"), color=[.80, .82, .92], rarity="rare"),
     "claw": dict(name=dict(ru="Медвежий коготь", en="Bear claw"), color=[.80, .78, .95], rarity="rare"),
     "crystal": dict(name=dict(ru="Багровый кристалл", en="Crimson crystal"), color=[1.0, .12, .18], rarity="rare"),
 }
@@ -202,6 +226,7 @@ ESSENCES = {
     "essence_moon": dict(name=dict(ru="Лунная эссенция", en="Moon essence"), color=[.55, .78, 1.0]),
     "essence_fire": dict(name=dict(ru="Огненная эссенция", en="Fire essence"), color=[1.0, .50, .16]),
     "essence_burst": dict(name=dict(ru="Разрывная эссенция", en="Burst essence"), color=[.76, .36, 1.0]),
+    "essence_pierce": dict(name=dict(ru="Звёздная эссенция", en="Star essence"), color=[.35, 1.0, .86]),
 }
 AMMO = {
     "ammo_moon": dict(name=dict(ru="Лунный заряд", en="Moon charge"), essence="essence_moon", start=6, max=12, recharge=dict(where="outside", seconds=25, up_to=3), damage_weak=1, damage_body=.15),
@@ -209,6 +234,8 @@ AMMO = {
                       burn=dict(per_second=.12, seconds=4)),
     "ammo_burst": dict(name=dict(ru="Разрывной заряд", en="Burst charge"), essence="essence_burst", start=0, max=6, unlocked_by="INT_station_burstpod", damage_weak=1, damage_body=.4,
                        area=dict(radius=3.0, damage=.6)),
+    # pierce = metres it flies on behind the first wall, trunk or stone
+    "ammo_pierce": dict(name=dict(ru="Пронзающий заряд", en="Piercing charge"), essence="essence_pierce", start=0, max=6, unlocked_by="INT_station_telescope", damage_weak=1, damage_body=.35, pierce=14.0),
 }
 # up to 3 of a kind in the bag; what they do is in assets/data/coop.json ("potions")
 POTIONS = {
@@ -226,6 +253,18 @@ DROPS = {
     "fox": [dict(item="tuft", count=[1, 1], chance=1.0), dict(item="fang", count=[1, 1], chance=.5), dict(item="crystal", count=[1, 1], chance=0, curse=.15)],
     "wolf": [dict(item="fang", count=[1, 2], chance=1.0), dict(item="tuft", count=[1, 1], chance=.5), dict(item="crystal", count=[1, 1], chance=0, curse=.15)],
     "boar": [dict(item="bristle", count=[2, 3], chance=1.0), dict(item="fang", count=[1, 1], chance=.5), dict(item="crystal", count=[1, 1], chance=.1, curse=.3)],
+    "stag": [dict(item="antler", count=[1, 2], chance=1.0), dict(item="tuft", count=[1, 1], chance=.6), dict(item="crystal", count=[1, 1], chance=.1, curse=.2)],
+    "lynx": [dict(item="fang", count=[1, 2], chance=1.0), dict(item="tuft", count=[1, 2], chance=.7), dict(item="crystal", count=[1, 1], chance=0, curse=.25)],
+    "owl": [dict(item="feather", count=[1, 2], chance=1.0), dict(item="crystal", count=[1, 1], chance=0, curse=.2)],
+    "drowned": [dict(item="algae", count=[1, 2], chance=1.0), dict(item="crystal", count=[1, 1], chance=0, curse=.25)],
+    "toad": [dict(item="algae", count=[1, 3], chance=1.0), dict(item="bristle", count=[1, 1], chance=.4), dict(item="crystal", count=[1, 1], chance=0, curse=.2)],
+    "crawler": [dict(item="chitin", count=[1, 2], chance=1.0), dict(item="crystal", count=[1, 1], chance=.1, curse=.2)],
+    "knight": [dict(item="dust", count=[1, 2], chance=1.0), dict(item="crystal", count=[1, 1], chance=.3, curse=.3)],
+    "shade": [dict(item="dust", count=[1, 1], chance=.8), dict(item="crystal", count=[1, 1], chance=.2, curse=.4)],
+    "leshy": [dict(item="antler", count=[3, 3], chance=1.0), dict(item="crystal", count=[4, 4], chance=1.0), dict(item="acorn", count=[4, 5], chance=1.0)],
+    "mire": [dict(item="algae", count=[4, 5], chance=1.0), dict(item="crystal", count=[5, 5], chance=1.0)],
+    "shooter": [dict(item="dust", count=[4, 4], chance=1.0), dict(item="crystal", count=[6, 6], chance=1.0)],
+    "darkness": [dict(item="crystal", count=[8, 8], chance=1.0)],
     "bear": [dict(item="claw", count=[3, 3], chance=1.0), dict(item="crystal", count=[2, 2], chance=1.0), dict(item="tuft", count=[1, 2], chance=1.0)],
 }
 RECIPES = [
@@ -233,11 +272,19 @@ RECIPES = [
     dict(id="moon_fang", station="cauldron", use=dict(fang=1), make=dict(essence_moon=1)),
     dict(id="moon_claw", station="cauldron", use=dict(claw=3), make=dict(essence_moon=4)),
     dict(id="moon_crystal", station="cauldron", use=dict(crystal=1), make=dict(essence_moon=2)),
+    dict(id="moon_antler", station="cauldron", use=dict(antler=1), make=dict(essence_moon=2)),
+    dict(id="moon_feather", station="cauldron", use=dict(feather=1), make=dict(essence_moon=2)),
+    dict(id="moon_dust", station="cauldron", use=dict(dust=1), make=dict(essence_moon=3)),
     dict(id="moon_any", station="cauldron", use=dict(trophy_any=4), make=dict(essence_moon=1), note="any four trophies; keeps the player from getting stuck"),
     dict(id="fire_acorn", station="cauldron", use=dict(flower_fire=1, acorn=1), make=dict(essence_fire=1), needs="INT_station_fireflower"),
     dict(id="fire_bristle", station="cauldron", use=dict(flower_fire=1, bristle=2), make=dict(essence_fire=2), needs="INT_station_fireflower"),
     dict(id="burst_quill", station="cauldron", use=dict(pod_burst=1, quill=1), make=dict(essence_burst=1), needs="INT_station_burstpod"),
     dict(id="burst_crystal", station="cauldron", use=dict(pod_burst=1, crystal=1), make=dict(essence_burst=3), needs="INT_station_burstpod"),
+    dict(id="fire_antler", station="cauldron", use=dict(flower_fire=1, antler=1), make=dict(essence_fire=3), needs="INT_station_fireflower"),
+    dict(id="burst_chitin", station="cauldron", use=dict(pod_burst=1, chitin=1), make=dict(essence_burst=2), needs="INT_station_burstpod"),
+    dict(id="pierce_feather", station="cauldron", use=dict(feather=1, quill=1), make=dict(essence_pierce=1), needs="INT_station_telescope"),
+    dict(id="pierce_antler", station="cauldron", use=dict(antler=1, crystal=1), make=dict(essence_pierce=3), needs="INT_station_telescope"),
+    dict(id="heal_algae", station="cauldron", use=dict(algae=1, tuft=1), make=dict(potion_heal=2)),
     dict(id="heal", station="cauldron", use=dict(essence_moon=1, tuft=1), make=dict(potion_heal=2)),
     dict(id="moon", station="cauldron", use=dict(essence_moon=1, acorn=1), make=dict(potion_moon=1)),
     dict(id="stone", station="cauldron", use=dict(essence_moon=1, bristle=1), make=dict(potion_stone=2)),
@@ -246,10 +293,11 @@ RECIPES = [
     dict(id="charge_moon", station="anvil", use=dict(essence_moon=1), make=dict(ammo_moon=3)),
     dict(id="charge_fire", station="anvil", use=dict(essence_fire=1), make=dict(ammo_fire=2), needs="INT_station_fireflower"),
     dict(id="charge_burst", station="anvil", use=dict(essence_burst=1), make=dict(ammo_burst=2), needs="INT_station_burstpod"),
+    dict(id="charge_pierce", station="anvil", use=dict(essence_pierce=1), make=dict(ammo_pierce=2), needs="INT_station_telescope"),
 ]
 HARVEST = {"INT_station_fireflower": dict(item="flower_fire", count=2, regrow_s=240), "INT_station_burstpod": dict(item="pod_burst", count=2, regrow_s=300)}
 # Leo's sword: the share of a life a cut takes, times what the body of a beast makes of it; `shell` for a light cut on a curled hedgehog
-SWORD = dict(damage=dict(light=.34, heavy=.7, lunge=.55), body=dict(hare=2.0, squirrel=2.0, hedgehog=1.6, fox=1.25, wolf=1.0, boar=.8, bear=.4), shell=.2)
+SWORD = dict(damage=dict(light=.34, heavy=.7, lunge=.55), body=dict(hare=2.0, squirrel=2.0, hedgehog=1.6, fox=1.25, wolf=1.0, boar=.8, bear=.4, stag=.8, lynx=1.1, owl=1.3, drowned=.9, toad=.8, crawler=.7, knight=.5, shade=1.1, leshy=1, mire=1, shooter=1, darkness=1), shell=.2)
 UPGRADES = [
     dict(id="moon_reservoir", station="runebench", levels=[dict(cost=dict(essence_moon=4, crystal=1), effect=dict(ammo_moon_max=15, ammo_moon_recharge_up_to=4)),
                                                            dict(cost=dict(essence_moon=6, crystal=2), effect=dict(ammo_moon_max=18, ammo_moon_recharge_up_to=5))],
@@ -266,7 +314,7 @@ def loot():
     known = {**TROPHIES, **PLANTS, **ESSENCES, **AMMO, **POTIONS, "trophy_any": 1}
     for k in [i["item"] for v in DROPS.values() for i in v] + [a for r in RECIPES for a in (*r["use"], *r["make"])] + [a for c in doors.values() for a in c]:
         assert k in known, k
-    assert set(DROPS) == set(CREATURES)
+    assert set(DROPS) == set(CREATURES) | set(BOSSES)
     for t in TROPHIES:
         assert any(i["item"] == t for v in DROPS.values() for i in v) and any(t in r["use"] for r in RECIPES), "useless trophy " + t
     write(os.path.join(DATA, "loot.json"), d, rows=("trophies", "plants", "essences", "ammo", "potions", "drops", "recipes", "harvest", "upgrades"))
@@ -600,4 +648,6 @@ if __name__ == "__main__":
                                                       behaviours=BEHAVIOURS), rows=("behaviours",))
     for f in (hall, bedroom, forge, greenhouse, library, outside):
         f()
+    import rings_population
+    rings_population.build(sys.modules[__name__])
     loot()

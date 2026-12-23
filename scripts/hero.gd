@@ -13,6 +13,7 @@ signal died(hero: Hero)
 signal hurt_by(amount: float)
 signal acted(action: String, data: Dictionary)
 signal bitten(amount: float, from: Vector3, by: Beast)
+signal sunk                                ## swallowed by the mire: the world carries the hero to the last firm ground
 signal struck(beast: Beast, hit: Dictionary)      ## a blade met a beast; the world applies it, see HeroLeo
 
 const WALK := 1.5
@@ -60,6 +61,15 @@ var _suffix := ""                          ## of the clips with the weapon in th
 var _pace := [1.15, 4.18]                  ## metres per second of the clips walk and run
 var _cam := {"dist": 3.3, "aim_dist": 1.6, "side": 0.32, "aim_side": 0.62, "fov": 68.0, "aim_fov": 46.0}
 
+var stun_t := 0.0                          ## a screech, a grip: no verbs and no steps
+var slow_t := 0.0                          ## puddles of slime
+var mire := {}                             ## {slow, deep}: heights of the ground of the swamp, see World
+var firm := Vector3.INF                    ## where the hero stood last on firm ground
+
+var _pull_to := Vector3.INF
+var _pull_t := 0.0
+var _firm_t := 0.0
+var _sink := 0.0
 var _hand: Node3D
 var _back: Node3D
 var _bend: AimBend
@@ -129,7 +139,7 @@ func _find_target() -> Beast:
 
 ## May the legs follow the stick?
 func _can_walk() -> bool:
-	return _hold <= 0.0
+	return _hold <= 0.0 and stun_t <= 0.0
 
 ## Velocity on the ground while an action moves the body, or null.
 func _drive(_dt: float) -> Variant:
@@ -248,6 +258,9 @@ func teleport(p: Vector3, yaw_deg: float) -> void:
 	aiming = false
 	aim_blend = 0.0
 	_fall_from = p.y
+	_pull_t = 0.0
+	_sink = 0.0
+	firm = p
 	_dist = 3.4
 	_pull = 1.0
 	reset_physics_interpolation()
@@ -278,7 +291,12 @@ func _process(dt: float) -> void:
 	var free := alive and not frozen
 	aiming = free and _wants_aim()
 	aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, rdt * 5.5)
-	if free:
+	if free and stun_t > 0.0:
+		_look(rdt)
+		aiming = false
+		for a in ["fire", "shove", "heavy", "dodge", "jump"]:
+			input.take(a)
+	elif free:
 		_look(rdt)
 		_actions(rdt)
 	else:
@@ -292,6 +310,8 @@ func _process(dt: float) -> void:
 func _count_down(rdt: float) -> void:
 	invulnerable = maxf(0.0, invulnerable - rdt)
 	_hold = maxf(0.0, _hold - rdt)
+	stun_t = maxf(0.0, stun_t - rdt)
+	slow_t = maxf(0.0, slow_t - rdt)
 	_kick = move_toward(_kick, 0.0, rdt * 0.35)
 	for k in buffs.keys():
 		buffs[k] -= rdt
@@ -456,6 +476,53 @@ func gesture(clip: String) -> float:
 	return _hold
 
 
+# ------------------------------------------------------------------ what beasts do to a hero besides biting
+func stun(seconds: float) -> void:
+	if puppet or not alive or frozen or invulnerable > 0.95:
+		return
+	stun_t = maxf(stun_t, seconds)
+	_play("hurt" + (_suffix if armed else ""), 0.06, 0.6, true)
+	_hold = maxf(_hold, minf(seconds, 0.7))
+	_hold_clip = "hurt"
+	_tell("hurt")
+
+
+## A tongue has caught the hero.
+func pull(to: Vector3, seconds: float) -> void:
+	if not puppet and alive and not frozen:
+		_pull_to = to
+		_pull_t = seconds
+
+
+func slow(seconds: float) -> void:
+	slow_t = maxf(slow_t, seconds)
+
+
+## 1 on firm ground, less in the mire or in slime.
+func footing() -> float:
+	var k := 0.55 if slow_t > 0.0 else 1.0
+	if not mire.is_empty() and global_position.y < float(mire.slow):
+		k *= float(mire.speed) if not buffed("potion_speed") else 0.8
+	return k
+
+
+## Remembers the firm ground; deep mire swallows whoever stands in it for a moment.
+func _mire(dt: float) -> void:
+	if mire.is_empty() or not alive or frozen:
+		return
+	if global_position.y < float(mire.deep):
+		_sink += dt
+		if _sink > float(mire.seconds):
+			_sink = 0.0
+			sunk.emit()
+		return
+	_sink = 0.0
+	_firm_t -= dt
+	if on_ground and _firm_t <= 0.0 and global_position.y > float(mire.slow):
+		_firm_t = 0.35
+		firm = global_position
+
+
 # ------------------------------------------------------------------ health
 ## True when the teeth got nothing: blocked, parried or dodged. `by` is the beast, if a beast did it.
 func hurt(amount: float, from: Vector3, by: Beast = null) -> bool:
@@ -524,6 +591,9 @@ func revive() -> void:
 	combat_t = 99.0
 	invulnerable = 1.0
 	_hold = 0.0
+	stun_t = 0.0
+	slow_t = 0.0
+	_pull_t = 0.0
 	_tell("revive")
 
 
@@ -539,14 +609,20 @@ func _move(dt: float, free: bool) -> void:
 		if top == WALK or top == RUN:
 			if m.length() > 0.05:
 				want = want.normalized()
-		want *= top * (float(potion("potion_speed").speed) if buffed("potion_speed") else 1.0)
+		want *= top * (float(potion("potion_speed").speed) if buffed("potion_speed") else 1.0) * footing()
 	var h := Vector3(velocity.x, 0, velocity.z) - _push
 	if not free:
 		h = Vector3.ZERO
 	h = h.move_toward(want, dt * (26.0 if is_on_floor() else 9.0))
 	var driven: Variant = _drive(dt) if free else null
 	if driven != null:
-		h = driven
+		h = driven * footing()
+	if _pull_t > 0.0:
+		_pull_t -= dt
+		var w := _pull_to - global_position
+		w.y = 0.0
+		h = w.normalized() * 11.0 if w.length() > 0.8 else Vector3.ZERO
+	_mire(dt)
 	_push = _push.move_toward(Vector3.ZERO, dt * 14.0)
 	if is_on_floor():
 		if _vy < -1.0:
