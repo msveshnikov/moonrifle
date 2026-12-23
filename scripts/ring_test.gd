@@ -670,6 +670,8 @@ func _boss() -> void:
 		check("it sleeps until he comes", not b.awake) if i == 0 else null
 		var phases := [0.0, 0.0, 0.0]
 		await walk_to(z, float(b.zone.radius), 12.0, true)
+		if i == 0:
+			_boss_music(b)                                # beside the fight
 		var st := await fight(b, 420.0 if _person else 240.0)
 		note("     try %d: %s in %.0f s, hurt %d, %d potions, %d hits, phase %d left %.2f" % [i + 1, "won" if st.won else ("fell" if st.falls else "time is over"), st.t, st.hurt, 3 - Game.count("potion_heal"), brain.shots,
 				b.phase + 1 if is_instance_valid(b) else 0, b.left() if is_instance_valid(b) else 0.0])
@@ -690,6 +692,7 @@ func _boss() -> void:
 			continue
 		if st.won:
 			check("%s beats the boss" % Game.hero_id, true, "try %d" % (i + 1))
+			await _calm_music()
 			return
 		if not st.falls:
 			note("     hero at %s, boss at %s in state %d, blocked %.1f" % [hero.global_position, b.global_position, b.state, b._blocked])
@@ -714,6 +717,28 @@ func _boss() -> void:
 		check("it goes back to sleep", not b.awake, b.state)
 		hero.invulnerable = 0.0
 	check("%s beats the boss" % Game.hero_id, false)
+
+
+## The boss has music of its own, the takes follow each other, and the piece of the place comes back when it is over.
+func _boss_music(b: Boss) -> void:
+	var want := "last" if world.level_id == "mother" else "boss"
+	var got: bool = await until(func(): return Sfx.theme == want, 20.0)
+	var first: String = Sfx.track.get_file()
+	check("the boss has its own music", got and first.begins_with("boss_") and Sfx._mus[Sfx._cur].playing and Sfx._mus[Sfx._cur].pitch_scale == 1.0, "%s %s" % [Sfx.theme, first])
+	if got and is_instance_valid(b) and b.awake:
+		Sfx.near_end()
+		var t := Time.get_ticks_msec()
+		await until(func(): return Sfx.track.get_file() != first or Time.get_ticks_msec() - t > 8000, 600.0)
+		check("then the other take", Sfx.track.get_file().begins_with("boss_") and Sfx.track.get_file() != first or Sfx.theme != want, Sfx.track.get_file())
+
+
+func _calm_music() -> void:
+	var n := Sfx.heard.size()
+	var calm: Array = ["thicket", "swamp", "heart", "mother", "dawn", "credits", "forest", "castle"]
+	check("the place has its music back", await until(func(): return Sfx.theme in calm, 12.0), "%s, %s" % [Sfx.theme, ", ".join(Sfx.heard.slice(maxi(0, n - 5)))])
+	for i in range(1, Sfx.heard.size()):
+		if Sfx.heard[i - 1].get_slice(" ", 0) in ["boss", "last"] and Sfx.heard[i].begins_with("fight "):
+			check("no common fight after the boss", false, Sfx.heard[i])
 
 
 func _dawn() -> void:

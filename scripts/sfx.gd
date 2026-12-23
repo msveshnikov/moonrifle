@@ -1,13 +1,13 @@
 extends Node
 ## Autoload "Sfx": sounds, Felix's voice, ambience and music. Files are found by name: assets/audio/sfx/<name>[_1.._9].(ogg|mp3|wav);
-## several takes are chosen at random. Music: assets/audio/music/<theme>[_n].(mp3|ogg), themes menu, castle, forest, fight, dawn.
+## several takes are chosen at random. Music: assets/audio/music/<theme>[_n].(mp3|ogg), themes menu, castle, forest, fight, boss, dawn.
 
 const DIR := "res://assets/audio/"
 const EXT := ["mp3", "ogg", "wav"]
 const RESUME_MS := 60000
 ## Places without a piece of their own (files <theme>_1.ogg come first as soon as they exist): [the theme whose pieces are played, how fast
 ## and low, muffled above this many Hz (0 = not), room]. Slower is lower too, so a wood becomes a swamp and a waltz a graveyard.
-const MOODS := {"thicket": ["forest", 0.93, 0.0, 0.2], "swamp": ["forest", 0.8, 2600.0, 0.4], "heart": ["menu", 0.78, 4200.0, 0.55], "boss": ["fight", 0.9, 0.0, 0.25], "last": ["fight", 0.84, 0.0, 0.45],
+const MOODS := {"thicket": ["forest", 0.93, 0.0, 0.2], "swamp": ["forest", 0.8, 2600.0, 0.4], "heart": ["menu", 0.78, 4200.0, 0.55], "last": ["boss", 1.0, 0.0, 0.0],
 	"mother": ["castle", 0.86, 3600.0, 0.5], "credits": ["dawn", 0.92, 0.0, 0.2]}
 
 var streams := {}                          ## name -> [AudioStream]
@@ -19,6 +19,8 @@ var _pool: Array[AudioStreamPlayer] = []
 var _pool3: Array[AudioStreamPlayer3D] = []
 var _mus: Array[AudioStreamPlayer] = []
 var _cur := 0
+var _fades := [null, null]                 ## the running fade of each of the two players
+var heard: Array[String] = []              ## the last pieces, "theme path", for the tests
 var _amb: AudioStreamPlayer
 var _amb_name := ""
 var _voice: AudioStreamPlayer
@@ -195,7 +197,7 @@ func set_theme(t: String) -> void:
 	if _mus[_cur].playing:
 		_left[theme] = [track, _mus[_cur].get_playback_position(), Time.get_ticks_msec()]
 	theme = t
-	_next_track(1.6 if t == "fight" else 3.0)
+	_next_track(1.6 if t in ["fight", "boss", "last"] else 3.0)
 
 
 func _next_track(fade: float) -> void:
@@ -203,7 +205,7 @@ func _next_track(fade: float) -> void:
 	var list: Array = music.get(theme, music.get(mood[0] if mood else "castle", []))
 	_colour(mood)
 	var old := _mus[_cur]
-	create_tween().tween_property(old, "volume_db", -60.0, fade)
+	_fade(_cur, -60.0, fade)
 	get_tree().create_timer(fade, true, false, true).timeout.connect(func():
 		if old != _mus[_cur]:
 			old.stop())
@@ -226,7 +228,23 @@ func _next_track(fade: float) -> void:
 	p.volume_db = -40.0
 	p.pitch_scale = float(mood[1]) if mood else 1.0
 	p.play(from)
-	create_tween().tween_property(p, "volume_db", -4.0, fade * 0.6)
+	_fade(_cur, -4.0, fade * 0.6)
+	heard.append(theme + " " + track.get_file())
+	if heard.size() > 40:
+		heard.pop_front()
+
+
+## One fade at a time: an old one that still runs would silence a player that is needed again.
+func _fade(i: int, db: float, sec: float) -> void:
+	if _fades[i]:
+		_fades[i].kill()
+	_fades[i] = create_tween()
+	_fades[i].tween_property(_mus[i], "volume_db", db, sec)
+
+
+## For the tests: the piece is nearly over.
+func near_end() -> void:
+	_mus[_cur].seek(_mus[_cur].stream.get_length() - 0.4)
 
 
 ## The room the music sounds in. In a browser the pieces are only slower: there the bus has no effects.

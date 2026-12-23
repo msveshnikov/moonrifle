@@ -43,6 +43,7 @@ var _respawn_t := 0.0
 var _save_t := 0.0
 var _hit_stop := 0.0
 var _hint_t := 0.0
+var _quiet_t := 0.0
 var _loaded := {}
 var _boss_phase := 99
 var _dawn_running := false
@@ -1597,11 +1598,16 @@ func _music() -> void:
 		if is_instance_valid(b) and b.fighting() and b.global_position.distance_to(hero.global_position) < 26.0:
 			fight = true
 			break
-	if fight:
+	var great := _boss_near() and boss().global_position.distance_to(hero.global_position) < 45.0      # also while it hides
+	_quiet_t = maxf(0.0, _quiet_t - get_process_delta_time())
+	if Sfx.theme in ["boss", "last"] and not great:                                     # it is dead or asleep again: the last straggler gets no fight music
+		_quiet_t = 15.0
+		_hint_t = 0.0
+	if great or fight and _quiet_t <= 0.0:
 		_hint_t = 6.0
 	_hint_t = maxf(0.0, _hint_t - get_process_delta_time())
 	var calm: String = "dawn" if Game.cleared(level_id) else {"ring2": "thicket", "ring3": "swamp", "ring4": "heart", "mother": "mother"}.get(level_id, "forest")
-	var war: String = "fight" if not _boss_near() else ("last" if level_id == "mother" else "boss")
+	var war: String = "fight" if not great else ("last" if level_id == "mother" else "boss")
 	Sfx.set_theme(war if _hint_t > 0.0 else calm)
 
 

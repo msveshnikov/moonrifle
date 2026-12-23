@@ -354,7 +354,7 @@ cellar vaults along the walls of the forge (2.3 m).
 ## Task 10: sound
 - **Voices:** all lines of Felix, Mother, the Shooter and the Darkness in the short scenes are spoken, and 26 of Felix's 107 silent lines (first steps into a ring, dawns, bosses, new rooms, the pair). Selena and Leo stay text.
 - Takes were cut by the word times of ElevenLabs. The two long takes came without word times: `tools/align_voice.py` finds the lines from pauses and lengths; on a take with known times it was right to about 0.4 s.
-- **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). A file `<theme>_1.ogg` takes over by itself.
+- **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). The bosses have two recordings of their own, played as they are, also for the darkness: nobody could listen to a changed version. A file `<theme>_1.ogg` takes over by itself.
 
 ## Task 10: looks
 - **The first castle of ring 4 is a ruin**: broken wall tops, a round tower with battlements, empty Gothic windows, an uneven outline, after `concept/locations/heart_night.png`.

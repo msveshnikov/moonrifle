@@ -126,7 +126,7 @@
 - `coop_test.sh bad_mother` asked for the boss before the news of it had crossed the slow line (0.1 s). Solved in the test.
 
 ## Task 10: sound
-- Suno's free plan has no download credits left (0). Two songs "Moonrifle - Boss" were made on 2026-12-23 and lie in the Suno library, but they could not be downloaded. Nothing was bought.
+- Suno's free plan had no download credits left for the game's session. The user downloaded the two songs "Moonrifle - Boss" by hand on 2026-12-23; they are `boss_1.ogg` and `boss_2.ogg`. Five places (thicket, swamp, heart, the mother's room, credits) still play old tracks, changed. Nothing was bought.
 - ElevenLabs: about 160 of the 10 000 characters of this month are left. 81 lines of Felix have text only.
 - Nobody has listened to the new voices, their Russian stress or the changed music. In a browser the music is only slower: effects on the bus are not expected to work there (not checked).
 
