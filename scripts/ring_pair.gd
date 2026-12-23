@@ -49,6 +49,9 @@ func run() -> void:
 	await _hunt_two()
 	hero.invulnerable = 999.0                        # who is ready first waits here among the beasts
 	await meet("hunted", 90.0)
+	await _beacon_two()
+	hero.invulnerable = 999.0
+	await meet("lit", 60.0)
 	await _boss_two()
 	await meet("done", 60.0)
 	await wait(2.0)
@@ -83,6 +86,43 @@ func _hunt_two() -> void:
 		check("%s beats a %s" % [who, k], st.won, "%.0f s, hurt %d, falls %d%s" % [st.t, st.hurt, st.falls, "" if st.won else ", nid %d state %s hp %s" % [nid, b.state if is_instance_valid(b) else "-", b.hp if is_instance_valid(b) else "-"]])
 		if st.won:
 			check("and it counts", await until(func(): return _all_kills() > kills, 6.0), [kills, _all_kills()])
+
+
+## He kindles a beacon that lives on her side, both hold it, it burns in both worlds.
+func _beacon_two() -> void:
+	if not world.beacons:
+		return
+	await until(func(): return world.beacons.ready_now, 10.0)
+	var o: Dictionary = world.beacons.list[0]
+	Game.s.items["potion_heal"] = 3
+	hero.teleport(o.pos + Vector3(1.4 if who == "host" else -1.4, 0.4, 0), 0)
+	await meet("beacon", 60.0)
+	if world.wisps:
+		for w in world.wisps.list:
+			if not w.out:
+				world.wisps.put_out(w)
+	if who == "guest":
+		await wait(0.5)
+		check("he can kindle it", world.use.get("kind", "") == "beacon", world.use.get("text", "-"))
+		bot.press("interact")
+	check("it catches for both", await until(func(): return world.beacons.active == 0, 10.0))
+	hero.invulnerable = 0.0
+	var t0 := Time.get_ticks_msec()
+	while not Game.is_lit(world.level_id, o.name) and Time.get_ticks_msec() - t0 < 150000:
+		if not hero.alive or hero.down:
+			await wait(0.2)
+			if hero.alive and not hero.down and world.level_id == str(Game.flags.ring).get_slice(":", 0):
+				_attach_bot()
+			continue
+		var near: Beast = null
+		for b: Beast in world.beasts:
+			if is_instance_valid(b) and b.zone.has("nid") and b.state != Beast.DEAD and (near == null or b.global_position.distance_to(hero.global_position) < near.global_position.distance_to(hero.global_position)):
+				near = b
+		if near == null:
+			await get_tree().process_frame
+			continue
+		await _battle(func(): return near if is_instance_valid(near) else null, 20.0)
+	check("the beacon burns for both", Game.is_lit(world.level_id, o.name) and world.beacons.active < 0, "%d s, wave %d" % [(Time.get_ticks_msec() - t0) / 1000, world.beacons.wave])
 
 
 func _all_kills() -> int:
