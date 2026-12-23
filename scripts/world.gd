@@ -1090,7 +1090,7 @@ func _find_use() -> Dictionary:
 				best = {"kind": "felix", "data": {"name": "felix"}}
 	if beacons:
 		var n := beacons.here(p)
-		if n >= 0:
+		if n >= 0 and (best.get("kind", "") != "station" or p.distance_to(beacons.list[n].pos) < p.distance_to(best.pos)):      # a letter beside it can be read too
 			best = {"kind": "beacon", "data": {"name": beacons.list[n].name, "n": n}}
 	if cache_node and p.distance_to(LevelBuilder.v3(Game.s.cache.pos)) < 2.0:
 		best = {"kind": "cache", "data": {"name": "cache"}}

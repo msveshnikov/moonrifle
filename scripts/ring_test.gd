@@ -767,7 +767,15 @@ func _dawn() -> void:
 	Game.s.zones_killed["ZONE_%s_wolf_1" % ("r" + id.right(1))] = 20
 	for z in world.pop.data.ring.clear.must:
 		Game.s.zones_killed[z] = 1
+	await until(func(): return not world._dawn_running and not world.busy, 20.0)
 	if world.beacons:
+		if Game.cleared(id):                           # the parts before have already brought it about
+			Game.s.cleared.erase(id)
+			Game.s.lit.erase(id)
+			await world.go("hall", "MARK_spawn")
+			await world.go(id, "MARK_spawn")
+			hero.invulnerable = 999.0
+			await wait(0.5)
 		Game.s.lit.erase(id)
 		world.check_ring()
 		check("no dawn before the beacons burn", not Game.cleared(id))
