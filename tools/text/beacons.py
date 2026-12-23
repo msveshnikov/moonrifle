@@ -10,6 +10,7 @@ T = {
     "q_beacons2": ("Зажги маяки чащи", "Light the beacons of the Thicket"),
     "q_beacons2_how": ("Три старые чаши стоят в стороне от тропы. Подойди и нажми {use}. На свет придут звери: держись у огня, пока не кончатся волны. Уйдёшь далеко — маяк погаснет.",
                        "Three old bowls stand off the path. Come close and press {use}. The light draws beasts: stay by the fire until the waves are over. Go far away, and the beacon dies."),
+    "loading_web": ("Первый запуск в браузере долгий: до двух минут картинка может стоять", "The first start in a browser is slow: the picture may stand still for up to two minutes"),
     "q_beacons3": ("Зажги маяки болота", "Light the beacons of the Swamp"),
     "q_beacons3_how": ("По этим огням когда-то ходили через топь. Подойди и нажми {use}, потом держись рядом: жабы бьют языком издали, ползуны выходят из-под ног.",
                        "People once crossed the mire by these fires. Come close and press {use}, then stay near: toads strike from afar with the tongue, crawlers rise from under your feet."),

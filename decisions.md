@@ -354,7 +354,7 @@ cellar vaults along the walls of the forge (2.3 m).
 ## Task 10: sound
 - **Voices:** all lines of Felix, Mother, the Shooter and the Darkness in the short scenes are spoken, and 26 of Felix's 107 silent lines (first steps into a ring, dawns, bosses, new rooms, the pair). Selena and Leo stay text.
 - Takes were cut by the word times of ElevenLabs. The two long takes came without word times: `tools/align_voice.py` finds the lines from pauses and lengths; on a take with known times it was right to about 0.4 s.
-- **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). The bosses have two recordings of their own, played as they are, also for the darkness: nobody could listen to a changed version. A file `<theme>_1.ogg` takes over by itself.
+- **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). The bosses have two recordings of their own, played as they are, also for the darkness: nobody could listen to a changed version. The boss theme plays while the boss is awake and near; after it 15 s without fight music, so that the dawn is heard. A file `<theme>_1.ogg` takes over by itself.
 
 ## Task 10: looks
 - **The first castle of ring 4 is a ruin**: broken wall tops, a round tower with battlements, empty Gothic windows, an uneven outline, after `concept/locations/heart_night.png`.
@@ -371,14 +371,20 @@ cellar vaults along the walls of the forge (2.3 m).
 ## Task 10: length and balance
 - **A bot with the hands of a person plays the whole game** (`human_brain.gd`, `whole_test.gd`): it reacts late, overlooks strikes, misses, reads, goes home for potions. All numbers of this task come from it. For people the time is only estimated.
 - **Nine old beacons, three in each of rings 2 to 4.** Without them these rings were "kill eight, then the boss". A hero kindles a bowl and holds the place against three waves. They lie at the ends of the side paths, so the player sees the whole map. They must burn before the dawn. Beasts they call do not count for the ring and carry 40 % of the usual loot.
+- **The way of the beacons:** at a burning beacon one steps to any other that burns, or to the gate. It saves the third walk through the same ring.
+- **The bowls stand beside the paths**, not on them: beasts and knights ran into them.
 - **Going far away or falling puts a beacon out**, but nothing else is lost.
 - **The task marker sends home only when the bag holds enough** for the price. Before, two tufts were enough for the marker to turn, and one door meant four walks.
 - **Bosses take 4 hits per phase** (before 3, the last one 5). The sword does a third less to them, or Leo would have won in under a minute.
-- **Leo bears 25 % more from bosses**: he has to stand close.
+- **Leo takes 35 % less from bosses**: he has to stand close.
+- **Mercy:** every fall before a boss makes its blows 10 % weaker there, down to 60 %. Nobody is told. A person who learns the fight never meets it.
+- **A wrong charge takes half a plate of a boss** (two shots), so nobody is stuck for want of the right one.
 - **The bear needs three shots** into his star. One was over in three seconds.
-- **The moon loads the rifle every 12 s** (before 25), up to 4 charges, 6 and 8 with the reservoir; 2.2 times faster while a boss is awake or a beacon burns up. Selena gets 3 charges when a boss changes. She never has to walk away from a fight for want of charges.
+- **The moon loads the rifle every 12 s** (before 25), up to 4 charges, 6 and 8 with the reservoir; 2.2 times faster while a boss is awake or a beacon burns up. Selena gets 3 charges when a boss changes. She never has to walk away from a fight for want of charges. The time is real time: aiming slows the world, not the moon.
 - **Upgrades are cheaper**, so that a first game buys more than half of them without hunting for it (`tools/economy.py`).
 
 ## Task 10: phones
 - Things disappear nearer on low and medium quality (72 % and 86 % of the distance). Every new place now draws no more than the hall of 0.3 did.
+- **Web:** colours 512, normal maps of walls and props 256, the big flat pictures lossy. The pack is 132 MB (0.3: 91).
+- **The browser says that the first start is slow.** It builds its shaders at the first picture; on the PC of the build (Intel UHD 620) this took about two minutes, in 0.3 just as in 1.0. Later starts were not measured.
 - On phones and in the browser only one forest stays in memory.

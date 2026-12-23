@@ -135,3 +135,7 @@
 - `_set` is a method of every Godot object: a function of that name in a script does not compile, and the headless tests then hang instead of failing.
 - A new `class_name` is unknown to headless runs until `--import` has run once.
 - The bot gets stuck on roots and between rocks and is then lifted a few metres (counted in its report). A person jumps or walks round.
+- **Found by the whole-game bots and solved in the game:** loot of owls hung in the air; aiming slowed the recharge of the rifle to one charge in 15 s, so Selena could stand before the Leshy with nothing to shoot; the great circle of ring 4 had no marker; a beacon hid the letter beside it.
+- **Found in the tests, not in the game:** the old saves are not in the packed game (`--saves=` now), the scene test did not light the beacons, the guest's bot could loop without end.
+- `coop_test.sh bad` and `ring2` failed once each while a build ran on the same 8 cores; three repeats of both without the build passed, and so did both on the packed game. These tests run in real time and want a quiet computer.
+- **The browser stands still at the first 3D picture** (about two minutes on Intel UHD 620, Chrome, Direct3D), the same in 0.3. It is the compiling of shaders. A real cure would be fewer kinds of materials or a warm-up behind the title.

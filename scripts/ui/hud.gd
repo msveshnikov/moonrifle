@@ -265,6 +265,10 @@ func _loading_screen() -> void:
 	_load_bar.add_theme_stylebox_override("background", UiKit.box(Color(0.1, 0.1, 0.18), UiKit.BRASS, 1, 0))
 	_load_bar.add_theme_stylebox_override("fill", UiKit.box(UiKit.MOON, UiKit.MOON, 0, 0))
 	v.add_child(_load_bar)
+	if OS.has_feature("web"):      # the browser builds its shaders at the first picture: the page stands still meanwhile
+		var slow := UiKit.label(Tx.t("loading_web"), 20, UiKit.DIM)
+		slow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(slow)
 	_load.visible = false
 
 

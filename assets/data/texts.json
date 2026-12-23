@@ -1913,5 +1913,9 @@
  "on_foot": {
   "ru": "Пешком, через лес",
   "en": "On foot, through the forest"
+ },
+ "loading_web": {
+  "ru": "Первый запуск в браузере долгий: до двух минут картинка может стоять",
+  "en": "The first start in a browser is slow: the picture may stand still for up to two minutes"
  }
 }
