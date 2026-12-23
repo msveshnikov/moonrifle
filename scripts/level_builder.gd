@@ -17,6 +17,7 @@ const FAR_RINGS := {"fern": 29.0, "fern_red": 29.0, "bush": 38.0, "reeds": 44.0,
 const MOON := preload("res://assets/textures/moon.png")
 
 static var _scenes := {}
+static var reach := 1.0                     ## phones see small things not so far, see Game.apply_settings; counts from the next level on
 
 
 static func load_layout(id: String) -> Dictionary:
@@ -139,7 +140,7 @@ static func _instance(parent: Node3D, i: Dictionary, d: Dictionary) -> void:
 				l.light_cull_mask &= ~2
 	if d.has("terrain") and FAR_RINGS.has(i.asset):
 		for m: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
-			m.visibility_range_end = FAR_RINGS[i.asset]
+			m.visibility_range_end = FAR_RINGS[i.asset] * reach
 			m.visibility_range_end_margin = 6.0
 	if i.asset == "chandelier":          # its own light sits inside the ring and would burn it white
 		for m in n.find_children("*", "GeometryInstance3D", true, false):
@@ -212,7 +213,7 @@ static func _multimesh(parent: Node3D, asset: String, list: Array, key: String, 
 			if asset in NO_SHADOW or far == FAR_RINGS and asset.begins_with("wall_"):      # the ruined castle stands before the moon
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if far.has(asset):
-				mi.visibility_range_end = far[asset]
+				mi.visibility_range_end = far[asset] * (1.0 if asset.begins_with("wall_") else reach)
 				mi.visibility_range_end_margin = 6.0
 			parent.add_child(mi, true)
 		elif n is CollisionShape3D and n.shape is ConcavePolygonShape3D:

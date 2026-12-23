@@ -122,6 +122,18 @@ func _boss_two() -> void:
 			break
 	check("the two beat the boss", await until(func(): return not is_instance_valid(b) or b.state == Beast.DEAD, 5.0))
 	check("both know it", await until(func(): return Game.s.zones_killed.has(zone), 5.0), Game.s.zones_killed)
+	if world.sleeper and Game.flags.has("scenes"):                 # --scenes: both see the last scene, pictures when there is a window
+		check("the last scene plays", await until(func(): return world.story.playing, 12.0))
+		var n := 0
+		var t := 0.0
+		while world.story.playing and t < 120.0:
+			await wait(1.8)
+			t += 1.8
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				n += 1
+				get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://renders/shots/pair_%s_%02d.png" % [who, n]))
+		check("and ends", not world.story.playing, " ".join(world.story.lines))
 	if world.sleeper:
 		check("the sun is up and Mother is awake", await until(func(): return Game.cleared(world.level_id) and world.preset == "dawn" and world.sleeper.awake, 25.0), world.preset)
 

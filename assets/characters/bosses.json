@@ -103,7 +103,7 @@
   "phases": [
    {
     "name": "bark",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0
     ],
@@ -141,7 +141,7 @@
    },
    {
     "name": "roots",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      1,
      0
@@ -189,7 +189,7 @@
    },
    {
     "name": "heart",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0,
      2
@@ -418,7 +418,7 @@
   "phases": [
    {
     "name": "face",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0
     ],
@@ -454,7 +454,7 @@
    },
    {
     "name": "belly",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      1
     ],
@@ -505,7 +505,7 @@
    },
    {
     "name": "flood",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      2,
      0
@@ -745,7 +745,7 @@
   "phases": [
    {
     "name": "duel",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0
     ],
@@ -779,7 +779,7 @@
    },
    {
     "name": "shadows",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0,
      1
@@ -833,7 +833,7 @@
    },
    {
     "name": "moonfall",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      2
     ],
@@ -1080,7 +1080,7 @@
   "phases": [
    {
     "name": "arms",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      0
     ],
@@ -1114,7 +1114,7 @@
    },
    {
     "name": "face",
-    "hits": 3,
+    "hits": 4,
     "weak": [
      1,
      0
@@ -1161,7 +1161,7 @@
    },
    {
     "name": "heart",
-    "hits": 4,
+    "hits": 5,
     "weak": [
      2,
      0,

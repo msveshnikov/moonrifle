@@ -453,6 +453,7 @@ func apply_settings() -> void:
 	apply_msaa(vp)
 	vp.scaling_3d_scale = [0.65, 0.85, 1.0][quality()]
 	Effects.quality = [0.35, 0.65, 1.0][quality()]
+	LevelBuilder.reach = [0.72, 0.86, 1.0][quality()]
 	var k := 1.0
 	if settings.big_ui:
 		k = 1.35

@@ -8,7 +8,7 @@ extends Beast
 ## a little, so nobody can get stuck without charges. `needs` says what breaks the plates at once; anything else needs patience.
 
 const SAFE := 0.75                         ## the part of the `enter` clip in which nothing hurts
-const CUT := {"slash_1": 0.5, "slash_2": 0.5, "slash_3": 0.7, "lunge": 0.8, "heavy": 1.0}
+const CUT := {"slash_1": 0.34, "slash_2": 0.34, "slash_3": 0.45, "lunge": 0.55, "heavy": 0.7}
 
 var awake := false
 var phase := 0
@@ -168,7 +168,7 @@ func slash(h: Dictionary, from: Vector3) -> String:
 	if not plates.is_empty():
 		_chip("lunge" if h.act == "lunge" else ("heavy" if h.heavy else ("glow" if h.get("glow", false) else "cut")), 0.5 if h.strong else 0.2)
 		return "shell"
-	var w := float(h.damage) * 0.22
+	var w := float(h.damage) * 0.15
 	if h.weak and _is_open(int(h.get("spot", 0))):
 		w = float(CUT[h.act]) * (1.3 if h.get("glow", false) else 1.0)
 		if ph().needs == "light" and not h.get("glow", false):

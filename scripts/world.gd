@@ -4,6 +4,8 @@ extends Node3D
 
 signal level_ready(id: String)
 
+const BOSS_MOON := 2.2                       ## so much faster the moon loads the rifle while a boss is awake: a fight never ends for want of charges
+const PHASE_CHARGES := 3                    ## that Selena gets when a boss goes into the next phase
 const PICK_RADIUS := 1.7
 const HELPERS := ["lynx", "drowned", "shade"]      ## whom a boss calls; the place in this list is a part of the number: only append
 const HELPER_NID := 90000
@@ -40,6 +42,7 @@ var _save_t := 0.0
 var _hit_stop := 0.0
 var _hint_t := 0.0
 var _loaded := {}
+var _boss_phase := 99
 var _dawn_running := false
 var step := {}                             ## the task of the moment, see Quests.step()
 var _quest_t := 0.0
@@ -79,6 +82,14 @@ func _ready() -> void:
 	elif Game.flags.has("rings"):
 		var g: GDScript = load("res://scripts/ring_test.gd")
 		if g == null or not g.can_instantiate():      # a mistake in the test: say so and leave
+			get_tree().quit(2)
+			return
+		var t: Node = g.new()
+		t.world = self
+		add_child(t)
+	elif Game.flags.has("whole"):
+		var g: GDScript = load("res://scripts/whole_test.gd")
+		if g == null or not g.can_instantiate():
 			get_tree().quit(2)
 			return
 		var t: Node = g.new()
@@ -329,6 +340,9 @@ func go(id: String, spawn: String, why := "enter") -> void:
 func _load_assets(id: String) -> void:
 	if _loaded.has(id):
 		return
+	if Game.ring_of(id) > 0 and (OS.has_feature("mobile") or OS.has_feature("web")):      # little memory: one forest at a time
+		LevelBuilder.clear_cache()
+		_loaded.clear()
 	_loaded[id] = true
 	var d := LevelBuilder.load_layout(id)
 	var list := {}
@@ -1493,13 +1507,19 @@ func _process(dt: float) -> void:
 			hero.input.take("interact")
 	else:
 		use = {}
+	var foe := boss()
+	var duel: bool = foe != null and foe.awake and foe.state != Beast.DEAD
 	if level_id == "mother" and hero.alive and not busy and not Game.cleared("mother"):
-		Game.recharge(dt)                          # the great window lets the moon in
+		Game.recharge(dt * (BOSS_MOON if duel else 1.0))      # the great window lets the moon in
+	if duel and foe.phase > _boss_phase and hero is HeroSelena and hero.alive:      # what breaks out of him is moonlight
+		Game.give("ammo_moon", PHASE_CHARGES)
+		ui.item_toast("ammo_moon", PHASE_CHARGES)
+	_boss_phase = foe.phase if duel else 99
 	if not portraits.is_empty():
 		_portraits()
 	if wild() and hero.alive and not busy:
 		_pick_up()
-		Game.recharge(dt)
+		Game.recharge(dt * (BOSS_MOON if duel else 1.0))
 		_respawn_t += dt
 		if _respawn_t > 3.0:
 			_respawn_t = 0.0

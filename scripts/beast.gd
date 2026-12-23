@@ -229,7 +229,7 @@ func set_mood(dawn: bool) -> void:
 
 
 # ------------------------------------------------------------------ hits
-## One shot. A weak-spot hit kills at once, the body takes little.
+## One shot. A weak-spot hit kills at once (the bear: the third one), the body takes little.
 func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 	if state == DEAD:
 		return
@@ -244,6 +244,8 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 		if ammo.has("burn") or ammo.has("area") or ammo.has("pierce") or _cracks >= 4:      # plain charges need patience
 			break_armor()
 	hp -= (float(ammo.damage_weak) if weak else float(ammo.damage_body) * Game.effect("body_damage", 1.0)) * (_crust_factor() if crust else 1.0)
+	if weak and _star_holds():
+		return
 	if weak or hp <= 0.0:
 		die(weak)
 		return
@@ -252,6 +254,26 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 	_voice("hurt")
 	if state != STAGGER:                       # a crust that has just burst makes it reel
 		_provoke(from)
+
+
+## The star of a strong one (creatures.json: stars) cracks and shuts, only the last hit lifts the curse.
+func _star_holds() -> bool:
+	var n := int(info.get("stars", 1))
+	if n < 2 or hp <= 0.0:
+		return false
+	var left := ceili(hp / hp_max * n - 0.01) - 1
+	if left < 1:
+		return false
+	hp = hp_max * left / n
+	Sfx.play_at("crust", look.weak_position(), 0.0)
+	Effects.burst(get_parent(), "curse_lift", look.weak_position(), {})
+	open_t = 0.0
+	look.weak_glow = 0.0
+	_voice("hurt")
+	_clip("hurt", 0.05, 0.7, true)
+	_go(STAGGER, 1.1)
+	_roar_t = 0.0
+	return true
 
 
 ## Everything near a burst charge.
@@ -376,6 +398,9 @@ func slash(h: Dictionary, from: Vector3) -> String:
 			_provoke(from)
 		_hang(h.stop)
 		return "shell"
+	if h.weak and _star_holds():
+		_hang(h.stop)
+		return "weak"
 	if h.weak:
 		hp = 0.0
 		die(true)

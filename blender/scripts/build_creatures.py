@@ -277,7 +277,7 @@ def build(name):
             "size_m": [round(float(x), 2) for x in (size[0], size[2], size[1])],
             "walk_speed": info["walk"]["speed"], "run_speed": info["run"]["speed"],
             "weak_spot": {"socket": "WEAK_spot", "bone": bone, "rest_position": g(hit), "normal": g(nrm), "radius": r},
-            "hp": 1, "damage": S["damage"], "sight_m": S["sight"], "clips": info}
+            "hp": 1, "stars": 3 if name == "bear" else 1, "damage": S["damage"], "sight_m": S["sight"], "clips": info}
     print("CREATURE", name, {k: data[k] for k in ("tris", "scale_from_source", "size_m", "shoulder_m")}, "walk", info["walk"], "run", info["run"],
           "weak", bone, g(hit), "eye px", int((R > .5).sum()), "spot px", int((G > .3).sum()))
     return data

@@ -205,7 +205,7 @@ static func _charge() -> Dictionary:
 		s.how = Tx.t("q_charge_anvil")
 		return s
 	for r in Game.loot.recipes:
-		if r.station == "cauldron" and r.has("needs") and Game.can_pay(r.use):
+		if r.station == "cauldron" and (r.make.has("essence_fire") or r.make.has("essence_burst")) and Game.recipe_open(r) and Game.can_pay(r.use):
 			s.target = _station("cauldron")
 			return s
 	if Game.count("flower_fire") + Game.count("pod_burst") > 0:

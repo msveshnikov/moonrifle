@@ -38,17 +38,27 @@ func step(b: Beast, dt: float) -> void:
 
 
 # ------------------------------------------------------------------ signs
+## This one misses no sign and knows the moment. human_brain.gd does not.
+func _sees(_s: Strike) -> bool:
+	return true
+
+
+func _lead(_s: Object) -> float:
+	return 0.0
+
+
 func _dangers(b: Beast) -> Vector3:
 	var flee := Vector3.ZERO
 	var p := hero.global_position
 	for s: Strike in hero.get_tree().get_nodes_in_group("strikes"):
-		if s.done:
+		if s.done or not _sees(s):
 			continue
+		var soon := _lead(s)
 		var d := Beast._flat(p - s.from)
 		match str(s.a.kind):
 			"melee", "grab":
 				if s.t < s.wind + 0.14 and d.length() < float(s.a.reach_m) + 0.7:
-					if hero is HeroLeo and s.t > s.wind - 0.13 and s.t < s.wind + 0.1 and s.a.kind == "melee":
+					if hero is HeroLeo and s.t + soon > s.wind - 0.13 and s.t + soon < s.wind + 0.1 and s.a.kind == "melee":
 						_block = 0.3
 					flee += d.normalized() * 2.0
 			"ring":
@@ -59,7 +69,7 @@ func _dangers(b: Beast) -> Vector3:
 					var v := float(s.a.get("ring_speed", 7.0))
 					var r := float(s.a.reach_m) * 0.5 + (s.t - s.wind) * v
 					if r < float(s.a.ring_m):
-						var left := (d.length() - r) / v
+						var left := (d.length() - r) / v - soon
 						if left < 0.17 and left > -0.05 and _jump <= 0.0:
 							_jump = 0.6
 							bot.press("jump")
@@ -82,13 +92,13 @@ func _dangers(b: Beast) -> Vector3:
 					flee += _shelter(s, p) if s.t < s.wind + 1.2 else Vector3.ZERO
 				elif s.t < s.wind + 0.05:
 					flee += d.normalized().cross(Vector3.UP) * side * 1.5
-					if s.t > s.wind - 0.26 and _roll <= 0.0 and hero is HeroLeo:
+					if s.t + soon > s.wind - 0.26 and _roll <= 0.0 and hero is HeroLeo:
 						_roll = 0.8
 						bot.press("dodge")
 			"screech":
 				if s.t < s.wind + 0.05:
 					flee += d.normalized() * 1.5
-					if s.t > s.wind - 0.25:
+					if s.t + soon > s.wind - 0.25:
 						_block = 0.5
 			"tongue":
 				if s.t < s.wind:
@@ -198,7 +208,7 @@ func _sword(b: Beast, flee: Vector3) -> void:
 	var gap := d.length() - b.reach()
 	_look(b.global_position + Vector3.UP * 0.8, 0.35)
 	if boss == null and b.state == Beast.ATTACK and not b._hit_done:
-		var left := float(b.info.clips[b._atk_clip].hit_window[0]) - b._t
+		var left := float(b.info.clips[b._atk_clip].hit_window[0]) - b._t - _lead(b)
 		if left < 0.13 and left > -0.1 and _block <= 0.0:
 			_block = 0.26
 	elif boss == null and b.state == Beast.CHARGE and not b._hit_done and d.length() < 0.9 + b.reach() + b._vel.length() * 0.12 and _block <= 0.0:

@@ -551,16 +551,17 @@ func _finale() -> void:
 	var fr := m.global_basis.z
 	var near := c + fr * 0.42
 	near.y = c.y
-	var side := c - fr * 0.3 + m.global_basis.x * 0.66
+	var side := c + fr * 0.34 + m.global_basis.x * 0.74
+	var turned := rad_to_deg(m.rotation.y) + 245.0
 	if w == "selena" or not two:
 		stand(near, rad_to_deg(m.rotation.y) + 180.0)
 	else:
-		stand(side, rad_to_deg(m.rotation.y) + 300.0)
+		stand(side, turned)
 	if not two:
-		_put(body(o), side, rad_to_deg(m.rotation.y) + 300.0)
+		_put(body(o), side, turned)
 	m.look.player.play("hug", 0.3)
-	var mid := c + fr * 0.3 + Vector3.UP * 1.3
-	var left := (m.global_basis.x * -1.0 + fr * 0.55).normalized()
+	var mid := c + fr * 0.25 + m.global_basis.x * 0.2 + Vector3.UP * 1.3
+	var left := (m.global_basis.x * -0.75 + fr * 0.8).normalized()
 	shot(mid + left * 2.5 + Vector3.UP * 0.15, mid, 42.0, mid + left * 1.9 + Vector3.UP * 0.12, mid + Vector3.UP * 0.05, 6.0, 0.7)
 	await black(false, 0.3)
 	await say("s_fin_8")

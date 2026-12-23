@@ -229,7 +229,7 @@ ESSENCES = {
     "essence_pierce": dict(name=dict(ru="Звёздная эссенция", en="Star essence"), color=[.35, 1.0, .86]),
 }
 AMMO = {
-    "ammo_moon": dict(name=dict(ru="Лунный заряд", en="Moon charge"), essence="essence_moon", start=6, max=12, recharge=dict(where="outside", seconds=25, up_to=3), damage_weak=1, damage_body=.15),
+    "ammo_moon": dict(name=dict(ru="Лунный заряд", en="Moon charge"), essence="essence_moon", start=6, max=12, recharge=dict(where="outside", seconds=16, up_to=4), damage_weak=1, damage_body=.15),
     "ammo_fire": dict(name=dict(ru="Огненный заряд", en="Fire charge"), essence="essence_fire", start=0, max=8, unlocked_by="INT_station_fireflower", damage_weak=1, damage_body=.25,
                       burn=dict(per_second=.12, seconds=4)),
     "ammo_burst": dict(name=dict(ru="Разрывной заряд", en="Burst charge"), essence="essence_burst", start=0, max=6, unlocked_by="INT_station_burstpod", damage_weak=1, damage_body=.4,
@@ -299,21 +299,21 @@ RECIPES = [
 HARVEST = {"INT_station_fireflower": dict(item="flower_fire", count=2, regrow_s=240), "INT_station_burstpod": dict(item="pod_burst", count=2, regrow_s=300)}
 STARLIGHT = dict(item="essence_pierce", count=2, regrow_s=300)       # the telescope: gathered in its panel, not at the prompt
 # Leo's sword: the share of a life a cut takes, times what the body of a beast makes of it; `shell` for a light cut on a curled hedgehog
-SWORD = dict(damage=dict(light=.34, heavy=.7, lunge=.55), body=dict(hare=2.0, squirrel=2.0, hedgehog=1.6, fox=1.25, wolf=1.0, boar=.8, bear=.4, stag=.8, lynx=1.1, owl=1.3, drowned=.9, toad=.8, crawler=.7, knight=.5, shade=1.1, leshy=1, mire=1, shooter=1, darkness=1), shell=.2)
+SWORD = dict(damage=dict(light=.34, heavy=.7, lunge=.55), body=dict(hare=2.0, squirrel=2.0, hedgehog=1.6, fox=1.25, wolf=1.0, boar=.8, bear=.25, stag=.8, lynx=1.1, owl=1.3, drowned=.9, toad=.8, crawler=.7, knight=.5, shade=1.1, leshy=1, mire=1, shooter=1, darkness=1), shell=.2)
 UPGRADES = [
-    dict(id="moon_reservoir", station="runebench", levels=[dict(cost=dict(essence_moon=4, crystal=1), effect=dict(ammo_moon_max=15, ammo_moon_recharge_up_to=4)),
-                                                           dict(cost=dict(essence_moon=6, crystal=2), effect=dict(ammo_moon_max=18, ammo_moon_recharge_up_to=5))],
+    dict(id="moon_reservoir", station="runebench", levels=[dict(cost=dict(essence_moon=4, crystal=1), effect=dict(ammo_moon_max=15, ammo_moon_recharge_up_to=6)),
+                                                           dict(cost=dict(essence_moon=5, crystal=1), effect=dict(ammo_moon_max=18, ammo_moon_recharge_up_to=8))],
          name=dict(ru="Лунный резервуар", en="Moon reservoir")),
     dict(id="steady_rune", station="runebench", levels=[dict(cost=dict(essence_moon=3, claw=3), effect=dict(aim_time_scale=.25))], name=dict(ru="Руна твёрдой руки", en="Steady hand rune")),
-    dict(id="moon_blade", station="swordbench", levels=[dict(cost=dict(essence_moon=3, claw=2), effect=dict(sword_damage=1.2)), dict(cost=dict(antler=3, crystal=3), effect=dict(sword_damage=1.4)),
-                                                        dict(cost=dict(dust=4, crystal=4), effect=dict(sword_damage=1.6))], name=dict(ru="Лунный клинок", en="Moon blade")),
-    dict(id="light_grip", station="swordbench", levels=[dict(cost=dict(essence_moon=2, fang=4), effect=dict(stamina_cost=.85)), dict(cost=dict(feather=3, crystal=2), effect=dict(stamina_cost=.7))],
+    dict(id="moon_blade", station="swordbench", levels=[dict(cost=dict(essence_moon=2, crystal=1), effect=dict(sword_damage=1.2)), dict(cost=dict(antler=2, crystal=2), effect=dict(sword_damage=1.4)),
+                                                        dict(cost=dict(dust=4, crystal=3), effect=dict(sword_damage=1.6))], name=dict(ru="Лунный клинок", en="Moon blade")),
+    dict(id="light_grip", station="swordbench", levels=[dict(cost=dict(essence_moon=2, fang=2), effect=dict(stamina_cost=.85)), dict(cost=dict(feather=2, crystal=2), effect=dict(stamina_cost=.7))],
          name=dict(ru="Лёгкая рукоять", en="Light grip")),
-    dict(id="runed_barrel", station="swordbench", levels=[dict(cost=dict(essence_moon=4, bristle=3), effect=dict(body_damage=1.3)), dict(cost=dict(chitin=3, crystal=3), effect=dict(body_damage=1.6))],
+    dict(id="runed_barrel", station="swordbench", levels=[dict(cost=dict(essence_moon=3, bristle=2), effect=dict(body_damage=1.3)), dict(cost=dict(chitin=3, crystal=2), effect=dict(body_damage=1.6))],
          name=dict(ru="Рунный ствол", en="Runed barrel")),
-    dict(id="sturdy_jacket", station="jackets", levels=[dict(cost=dict(tuft=6, bristle=3), effect=dict(health_max=120)), dict(cost=dict(antler=2, tuft=6), effect=dict(health_max=140)),
-                                                        dict(cost=dict(chitin=4, crystal=3), effect=dict(health_max=160))], name=dict(ru="Крепкая куртка", en="Sturdy jacket")),
-    dict(id="potion_belt", station="potiontable", levels=[dict(cost=dict(essence_moon=3, tuft=4), effect=dict(potion_more=1)), dict(cost=dict(algae=4, crystal=2), effect=dict(potion_more=2))],
+    dict(id="sturdy_jacket", station="jackets", levels=[dict(cost=dict(tuft=2, bristle=2), effect=dict(health_max=120)), dict(cost=dict(antler=2, crystal=2), effect=dict(health_max=140)),
+                                                        dict(cost=dict(chitin=3, crystal=3), effect=dict(health_max=160))], name=dict(ru="Крепкая куртка", en="Sturdy jacket")),
+    dict(id="potion_belt", station="potiontable", levels=[dict(cost=dict(essence_moon=2, tuft=2), effect=dict(potion_more=1)), dict(cost=dict(algae=4, crystal=2), effect=dict(potion_more=2))],
          name=dict(ru="Пояс зельевара", en="Potion belt")),
 ]
 
@@ -330,57 +330,6 @@ def loot():
     for t in TROPHIES:
         assert any(i["item"] == t for v in DROPS.values() for i in v) and any(t in r["use"] for r in RECIPES), "useless trophy " + t
     write(os.path.join(DATA, "loot.json"), d, rows=("trophies", "plants", "essences", "ammo", "potions", "drops", "recipes", "harvest", "upgrades"))
-    economy({k: v for k, v in doors.items() if k in ("INT_door_greenhouse", "INT_door_library")})
-
-
-def economy(doors, runs=2000):
-    """How many trips until the rooms open. A trip: 60 % of the shots kill, small beasts first, the player keeps six charges back for the next trip."""
-    rng = random.Random(1)
-    order = [(z["who"], z["curse"]) for z in OUTSIDE_ZONES for _ in range(z["count"])]
-    got = {"INT_door_greenhouse": [], "INT_door_library": [], "bear": []}
-    for _ in range(runs):
-        inv, ammo, open_, bear = {}, AMMO["ammo_moon"]["start"], set(), None
-        for trip in range(1, 40):
-            shots = ammo + rng.randint(3, 6)                  # plus what the moon gives back on the way
-            alive = list(order)
-            depth = min(len(alive), 6 + 3 * trip)             # the first trips stay near the gate
-            while shots > 0 and depth > 0:
-                shots -= 1
-                if rng.random() < .6:
-                    k, c = alive.pop(rng.randrange(depth))
-                    depth -= 1
-                    if k == "bear":
-                        bear = bear or trip
-                    for i in DROPS[k]:
-                        if rng.random() < i["chance"] + i.get("curse", 0) * c:
-                            inv[i["item"]] = inv.get(i["item"], 0) + rng.randint(*i["count"])
-            ammo = min(shots, 12)
-            moon = inv.pop("essence_moon", 0) + inv.pop("fang", 0) + inv.get("tuft", 0) // 2 + inv.pop("crystal", 0) * 2 + inv.get("claw", 0) // 3 * 4
-            inv["tuft"], inv["claw"] = inv.get("tuft", 0) % 2, inv.get("claw", 0) % 3
-            while ammo < 6 and moon > 0:
-                ammo, moon = ammo + 3, moon - 1
-            for n, c in doors.items():
-                rest = sum(inv.get(t, 0) for t in TROPHIES)
-                if n not in open_ and moon >= c["essence_moon"] and rest >= c.get("trophy_any", 0):
-                    moon -= c["essence_moon"]
-                    need = c.get("trophy_any", 0)
-                    for t in TROPHIES:
-                        k = min(need, inv.get(t, 0))
-                        inv[t], need = inv.get(t, 0) - k, need - k
-                    open_.add(n)
-                    got[n].append(trip)
-                elif n not in open_:
-                    break
-            while ammo < 12 and moon > 0 and len(open_) == len(doors):
-                ammo, moon = ammo + 3, moon - 1
-            inv["essence_moon"] = moon
-            if len(open_) == len(doors) and bear:
-                break
-        if bear:
-            got["bear"].append(bear)
-    for k, v in got.items():
-        v.sort()
-        print("ECONOMY %-20s trip %d (10 %% by %d, 90 %% by %d), reached in %.0f %% of the runs" % (k, v[len(v) // 2], v[len(v) // 10], v[len(v) * 9 // 10], 100 * len(v) / runs))
 
 
 # ================================================================ population
@@ -716,6 +665,9 @@ def mother():
 if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
     only = sys.argv[1:]                          # `build_population.py ring3`: this level alone, the rest stays as it is
+    if only == ["loot"]:                         # prices, drops, recipes: a second instead of minutes. The budget of the whole game: tools/economy.py
+        loot()
+        sys.exit()
     if only:
         import rings_population
         rings_population.build(sys.modules[__name__], only)

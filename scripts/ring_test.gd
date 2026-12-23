@@ -18,9 +18,11 @@ func run() -> void:
 	Game.s = Game.test_state(id)
 	await world.start(id, "MARK_spawn")
 	_attach_bot()
-	brain = Brain.new()
-	brain.hero = hero
-	brain.bot = bot
+	_person = Game.flags.has("human")                    # --human=0.5: the hands of a person (human_brain.gd), charges and potions as he has them there
+	brain = (load("res://scripts/human_brain.gd") if _person else Brain).new()
+	if _person:
+		brain.skill = float(Game.flags.human)
+	_think()
 	for p in parts:
 		await call("_" + p)
 	check("no missing sounds", Sfx.missing.is_empty(), ", ".join(Sfx.missing.keys()))
@@ -29,7 +31,21 @@ func run() -> void:
 	get_tree().quit(0 if fails == 0 else 1)
 
 
+var _person := false
+
+
+func _think() -> void:
+	if _person:
+		brain.setup(hero, bot)
+	else:
+		brain.hero = hero
+		brain.bot = bot
+
+
 func _fill() -> void:
+	if _person:
+		Game.s.items.merge({"ammo_moon": 12, "ammo_fire": 4, "ammo_burst": 2, "ammo_pierce": 2 if Game.ammo_known("ammo_pierce") else 0}, true)
+		return
 	for a in Game.AMMO:
 		Game.s.items[a] = int(Game.loot.ammo[a].max)
 
@@ -444,7 +460,7 @@ func fight(b: Beast, secs: float) -> Dictionary:
 		if not hero.alive:
 			st.falls += 1
 			break
-		if Game.count("ammo_moon") == 0 and Game.count("ammo_fire") == 0:
+		if Game.count("ammo_moon") == 0 and Game.count("ammo_fire") == 0 and not _person:
 			_fill()
 			note("     out of charges, filled again")
 	bot.clear()
@@ -584,9 +600,22 @@ func _boss() -> void:
 		check("it sleeps until he comes", not b.awake) if i == 0 else null
 		var phases := [0.0, 0.0, 0.0]
 		await walk_to(z, float(b.zone.radius), 12.0, true)
-		var st := await fight(b, 240.0)
+		var st := await fight(b, 420.0 if _person else 240.0)
 		note("     try %d: %s in %.0f s, hurt %d, %d potions, %d hits, phase %d left %.2f" % [i + 1, "won" if st.won else ("fell" if st.falls else "time is over"), st.t, st.hurt, 3 - Game.count("potion_heal"), brain.shots,
 				b.phase + 1 if is_instance_valid(b) else 0, b.left() if is_instance_valid(b) else 0.0])
+		if _person and i < tries - 1 and st.won:              # a person: every try counts, for the balance
+			await world.go("hall", "MARK_spawn")
+			Game.s.zones_killed.clear()
+			Game.s.cleared.erase(id)
+			Game.s.dead.clear()
+			await world.go(id, "MARK_spawn")
+			_think()
+			b = world.boss()
+			_calm(true)
+			b.process_mode = Node.PROCESS_MODE_PAUSABLE
+			b.visible = true
+			b.add_to_group("beasts")
+			continue
 		if st.won:
 			check("%s beats the boss" % Game.hero_id, true, "try %d" % (i + 1))
 			return
@@ -600,8 +629,7 @@ func _boss() -> void:
 			Game.s.cache = {}
 			await world.go(id, "MARK_spawn")
 			_attach_bot()
-			brain.hero = hero
-			brain.bot = bot
+			_think()
 			b = world.boss()
 			_calm(true)
 			b.process_mode = Node.PROCESS_MODE_PAUSABLE

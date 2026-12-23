@@ -575,7 +575,7 @@ func _rooms() -> void:
 	var ok: bool = world.spend_upgrade(Game.loot.upgrades[0])
 	world.menus._fill(world.menus.stack.back(), "runebench", st.INT_station_runebench)
 	await wait(0.3)
-	check("a rune raises the cap", ok and Game.ammo_max("ammo_moon") == 15 and Game.recharge_cap() == 4, Game.ammo_max("ammo_moon"))
+	check("a rune raises the cap", ok and Game.ammo_max("ammo_moon") == 15 and Game.recharge_cap() == 6, Game.ammo_max("ammo_moon"))
 	await shot("runebench")
 	world.menus.back()
 	await task("ring", false)
@@ -659,18 +659,23 @@ func _ring() -> void:
 	check("the bear roars and opens it", ok and b.look.weak_glow > 0.5, b.look.weak_glow)
 	await shot("bear_roars")
 	# keep a distance and wait for the next opening
+	var stars := 0
 	ok = false
-	for i in 10:
+	for i in 14:
 		hero.health = 100.0
+		Game.s.items.ammo_moon = 12
 		if not is_instance_valid(b) or b.state == Beast.DEAD:
 			ok = true
 			break
 		hero.teleport(b.global_position + b.global_basis.z * 7.0 + Vector3.UP * 0.8, 0)
 		b._roar_t = 99.0
+		var hp0 := b.hp
 		ok = await hunt(b, 5.0)
+		if not ok and is_instance_valid(b) and b.hp < hp0:
+			stars += 1
 		if ok:
 			break
-	check("one shot into the open chest kills the bear", ok and Game.s.zones_killed.has("ZONE_bear_1"), Game.s.zones_killed)
+	check("three shots into the open chest kill the bear", ok and stars < 6 and Game.s.zones_killed.has("ZONE_bear_1"), Game.s.zones_killed)
 	hero.health = 100.0
 	var n := 0
 	while int(Game.s.kills) < 12 and n < 20:      # simulated: the hunt itself was tested above
