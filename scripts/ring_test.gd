@@ -741,6 +741,22 @@ func _calm_music() -> void:
 			check("no common fight after the boss", false, Sfx.heard[i])
 
 
+func _way_of_the_beacons(id: String) -> void:
+	await world.go("hall", "MARK_spawn")
+	var d: Dictionary = world.layout.doors.filter(func(x): return x.target == "outside")[0]
+	hero.teleport(LevelBuilder.v3(d.use) + Vector3.UP * 0.1, 0)
+	await wait(0.4)
+	world.interact()
+	await wait(0.3)
+	check("the gate offers the way of the beacons", world.menus.is_open() and world.beacon_way() == id, world.beacon_way())
+	world.leave_castle(d, true)
+	check("it leads into the ring", await until(func(): return world.level_id == id and not world.busy, 15.0), world.level_id)
+	await wait(1.0)
+	var b: Boss = world.boss()
+	check("before the boss, on firm ground, not among its claws", hero.is_on_floor() and (b == null or not b.awake) and hero.global_position.distance_to(world._arena()) < 60.0, [hero.global_position.round(), world._arena().round()])
+	_calm(true)
+
+
 func _dawn() -> void:
 	_calm(false)
 	hero.revive()
@@ -753,6 +769,8 @@ func _dawn() -> void:
 		check("no dawn before the beacons burn", not Game.cleared(id))
 		for o in world.beacons.list:
 			Game.set_lit(id, o.name)
+	if world.beacons:
+		await _way_of_the_beacons(id)
 	world.check_ring()
 	check("dawn comes", await until(func(): return Game.cleared(id) and world.preset == "dawn", 18.0 if world.sleeper else 8.0))
 	await wait(3.0)

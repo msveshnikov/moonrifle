@@ -1901,5 +1901,17 @@
  "q_beacons4_how": {
   "ru": "Три последних огня. Подойди и нажми {use}. Тени здесь приходят по две, рыцари — не спеша. Пусть приходят на твой свет.",
   "en": "The last three fires. Come close and press {use}. Here the shades come in twos, the knights take their time. Let them come to your light."
+ },
+ "beacon_way": {
+  "ru": "Дорога маяков",
+  "en": "The way of the beacons"
+ },
+ "beacon_way_long": {
+  "ru": "Маяки горят и видны от самых ворот. По ним дойдёшь быстро.",
+  "en": "The beacons burn and can be seen from the gate. They lead you there quickly."
+ },
+ "on_foot": {
+  "ru": "Пешком, через лес",
+  "en": "On foot, through the forest"
  }
 }

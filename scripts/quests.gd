@@ -280,7 +280,7 @@ static func point(target: Dictionary, world: Node3D) -> Variant:
 	elif target.has("station"):
 		for x in world.layout.stations:
 			if x.name == target.station:
-				to = LevelBuilder.v3(x.fx) + Vector3.UP * 0.35
+				to = LevelBuilder.v3(x.fx) + Vector3.UP * 0.35 if x.has("fx") else LevelBuilder.v3(x.stand) + Vector3.UP * 1.4
 				level_y = float(x.stand[1])
 	elif target.has("light"):
 		var near := INF

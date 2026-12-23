@@ -683,6 +683,20 @@ func circle(ways: Array) -> void:
 	_open(c)
 
 
+## At the castle gate, when the beacons of a dark ring burn.
+func beacon_way(id: String, d: Dictionary) -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(40)
+	_center(c, fr)
+	var v := _column(fr, 14)
+	_title(v, Tx.t("beacon_way"), 32)
+	v.add_child(UiKit.label(Tx.t("beacon_way_long"), 20, UiKit.DIM))
+	v.add_child(UiKit.button(Tx.t(id), world.leave_castle.bind(d, true)))
+	v.add_child(UiKit.button(Tx.t("on_foot"), world.leave_castle.bind(d, false)))
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+
+
 func station(k: String, d: Dictionary) -> void:
 	if k == "lectern":
 		var i := 0                              # the first page she has not read

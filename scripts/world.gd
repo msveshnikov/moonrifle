@@ -305,6 +305,9 @@ func go(id: String, spawn: String, why := "enter") -> void:
 		m = level.find_child("MARK_spawn", true, false) as Node3D
 	var data: Dictionary = m.get_meta("data")
 	hero.teleport(LevelBuilder.v3(data.pos) + Vector3.UP * 0.05, data.yaw)
+	if spawn == "MARK_beacon":
+		var b := _before_the_boss()
+		hero.teleport(b.pos + Vector3.UP * 0.3, b.yaw)
 	coop.flasks.level_built()
 	if spawn == "MARK_respawn":                    # seen from the room: she by the window, the cat on the bed
 		hero.cam_yaw = deg_to_rad(240.0) + PI
@@ -1165,6 +1168,48 @@ func circle_to(id: String) -> void:
 	await go(id, "MARK_circle" if Game.ring_of(id) > 0 else "MARK_spawn")
 
 
+## The ring whose beacons burn while the night still holds: they lead from the castle gate to the place before the great fight,
+## so nobody walks through half the forest again after every fall.
+func beacon_way() -> String:
+	for l in Game.RINGS:
+		if not Beacons.of(l).is_empty() and Beacons.left(l) == 0 and not Game.cleared(l):
+			return l
+	return ""
+
+
+## `far` false: on foot, as always.
+func leave_castle(d: Dictionary, far: bool) -> void:
+	if busy or not hero.alive or level_id != "hall":
+		return
+	menus.close_all()
+	var id := beacon_way()
+	if not far or id == "":
+		await _step_through(d)
+		return
+	busy = true
+	hero.frozen = true
+	Sfx.play("circle", -2.0)
+	_swing(d)
+	await get_tree().create_timer(0.35).timeout
+	await go(id, "MARK_beacon")
+
+
+## On the path, outside the reach of the boss and before a gate that is still shut.
+func _before_the_boss() -> Dictionary:
+	var z := _arena()
+	var r := 12.0
+	for x in pop.data.get("zones", []):
+		if x.get("boss", false) and x.who != "bear":
+			r = float(x.radius)
+	var best := LevelBuilder.v3(layout.path[1])
+	for p in layout.path:
+		var q := LevelBuilder.v3(p)
+		if q.distance_to(z) < r + 7.0 or layout.get("gates", []).any(func(g): return not Game.door_open(g.name) and not g.name.ends_with("_short") and float(g.pos[2]) > z.z * 0.5 and q.z > float(g.pos[2]) - 4.0):
+			break
+		best = q
+	return {"pos": best, "yaw": rad_to_deg(atan2(z.x - best.x, z.z - best.z))}
+
+
 ## The new rooms start dark, their stations work once the lamp beside them burns.
 static func _light_needed(station: String) -> String:
 	return {"INT_station_fireflower": "INT_light_greenhouse_1", "INT_station_burstpod": "INT_light_greenhouse_2",
@@ -1223,6 +1268,13 @@ func _use_door(d: Dictionary) -> void:
 			return
 		await unseal(d)
 		return
+	if d.target == "outside" and level_id == "hall" and beacon_way() != "":
+		menus.beacon_way(beacon_way(), d)
+		return
+	await _step_through(d)
+
+
+func _step_through(d: Dictionary) -> void:
 	busy = true
 	hero.frozen = true
 	_swing(d)

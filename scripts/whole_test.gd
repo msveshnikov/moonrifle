@@ -242,6 +242,14 @@ func _through(n: String) -> bool:
 			if shut:
 				note("     %s opens %s" % [_stamp(), n])
 				return true
+			if world.menus.is_open() and world.level_id == "hall":       # the beacons show the way
+				await wait(2.0)
+				var far: String = world.beacon_way()
+				var want: bool = far == _goal
+				world.leave_castle(d, want)
+				await until(func(): return world.level_id == (far if want else d.target) and not world.busy, 15.0)
+				await _arrived()
+				return true
 			var ok := await until(func(): return world.level_id == d.target and not world.busy, 15.0)
 			if ok:
 				await _arrived()
@@ -255,7 +263,10 @@ func _arrived() -> void:
 	await wait(7.0 if _sightseen[world.level_id] == 1 else 1.0)       # looks around
 
 
+var _goal := ""
+
 func _travel(to: String) -> void:
+	_goal = to
 	var here: String = world.level_id
 	if world.wild() and Game.cleared(here) and here != to:             # the moon stone
 		var r := Game.ring_of(to)
