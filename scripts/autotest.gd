@@ -259,6 +259,9 @@ func _chain() -> void:
 	g.ring1 = true
 	look.call("thicket", "ring2")
 	g.visited.ring2 = true
+	look.call("beacons2", "ring2")
+	for b in Beacons.of("ring2"):
+		Game.set_lit("ring2", b.name)
 	look.call("roots", "ring2")
 	g.zones_killed.ZONE_r2_wolf_1 = 99
 	look.call("leshy", "ring2")
@@ -274,12 +277,18 @@ func _chain() -> void:
 	g.stations.INT_station_telescope = true
 	look.call("swamp", "ring3")
 	g.visited.ring3 = true
+	look.call("beacons3", "ring3")
+	for b in Beacons.of("ring3"):
+		Game.set_lit("ring3", b.name)
 	look.call("bog", "ring3")
 	g.zones_killed.ZONE_r3_toad_1 = 99
 	look.call("mire", "ring3")
 	g.zones_killed.ZONE_r3_mire_1 = 1
 	look.call("heart", "ring4")
 	g.visited.ring4 = true
+	look.call("beacons4", "ring4")
+	for b in Beacons.of("ring4"):
+		Game.set_lit("ring4", b.name)
 	look.call("graves", "ring4")
 	g.zones_killed.ZONE_r4_shade_1 = 99
 	look.call("shards", "ring4")

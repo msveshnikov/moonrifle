@@ -18,7 +18,7 @@ var mine := false                          ## the waves are run here
 var called := []                           ## Beast of the wave that is out
 var _t := 0.0
 var _far := 0.0
-var _beam_mat: StandardMaterial3D
+var _beam_mat: ShaderMaterial
 
 
 static func data() -> Dictionary:
@@ -59,6 +59,7 @@ func _ready() -> void:
 		add_child(n)
 		n.global_position = o.pos
 		var bowl: Node3D = LevelBuilder._scene("architecture", "brazier").instantiate()
+		bowl.set_meta("asset", "brazier")
 		KitMaterials.apply(bowl)
 		n.add_child(bowl)
 		for c in bowl.find_children("*", "GeometryInstance3D", true, false):
@@ -74,6 +75,10 @@ func _ready() -> void:
 		cs.position.y = 0.6
 		b.add_child(cs)
 		n.add_child(b)
+		for l in bowl.find_children("*", "Light3D", true, false):
+			l.free()
+		LevelBuilder.set_node_lit(bowl, false)
+		o["bowl"] = bowl
 		o["node"] = n
 		if Game.is_lit(world.level_id, o.name):
 			_show(o, 1.0)
@@ -105,10 +110,10 @@ func _show(o: Dictionary, k: float) -> void:
 		l.position.y = 2.2
 		var m := MeshInstance3D.new()
 		var c := CylinderMesh.new()
-		c.top_radius = 0.75
-		c.bottom_radius = 0.22
+		c.top_radius = 1.5
+		c.bottom_radius = 0.45
 		c.height = 34.0
-		c.radial_segments = 12
+		c.radial_segments = 20
 		c.rings = 1
 		c.cap_top = false
 		c.cap_bottom = false
@@ -120,6 +125,7 @@ func _show(o: Dictionary, k: float) -> void:
 		o["fire"] = f
 		o["lamp"] = l
 		o["beam"] = m
+	LevelBuilder.set_node_lit(o.bowl, k > 0.0)
 	o.fire.visible = k > 0.0
 	o.lamp.visible = k > 0.0
 	o.fire.scale = Vector3.ONE * (1.4 + 2.0 * k)
@@ -127,24 +133,11 @@ func _show(o: Dictionary, k: float) -> void:
 	o.beam.visible = k >= 1.0
 
 
-func _beam() -> StandardMaterial3D:
+func _beam() -> ShaderMaterial:
 	if _beam_mat == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(COLD.r, COLD.g, COLD.b, 0.0))
-		g.set_color(1, Color(COLD.r, COLD.g, COLD.b, 0.34))
-		var t := GradientTexture2D.new()
-		t.gradient = g
-		t.width = 4
-		t.height = 128
-		t.fill_from = Vector2(0, 0)
-		t.fill_to = Vector2(0, 0.5)              # the side of a cylinder is the upper half of its map
-		_beam_mat = StandardMaterial3D.new()
-		_beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		_beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_beam_mat.disable_fog = true
-		_beam_mat.albedo_texture = t
+		_beam_mat = ShaderMaterial.new()
+		_beam_mat.shader = load("res://assets/materials/beacon.gdshader")
+		_beam_mat.set_shader_parameter("color", COLD)
 	return _beam_mat
 
 

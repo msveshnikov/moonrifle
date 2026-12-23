@@ -32,6 +32,10 @@ func run() -> void:
 		for l in Game.LEVELS:
 			for g in LevelBuilder.load_layout(l).lights:
 				Game.set_lit(l, g.name)
+	if Game.flags.has("beacons"):                    # --beacons: the old fires burn (one of three stays cold)
+		for l in ["ring2", "ring3", "ring4"]:
+			for b in Beacons.of(l).slice(1):
+				Game.set_lit(l, b.name)
 	var n := 0
 	for stop in str(Game.flags.tour).split(";"):
 		var id := stop.get_slice(":", 0)

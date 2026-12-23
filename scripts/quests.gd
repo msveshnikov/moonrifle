@@ -184,17 +184,38 @@ static func _need(cost: Dictionary, s: Dictionary) -> Dictionary:
 	if have < moon:
 		s.n = have
 		s.of = moon
-		for r in Game.loot.recipes:
-			if (r.id in BREW or Game.s.ring1 and r.make.has("essence_moon")) and Game.can_pay(r.use):
-				if s.id != "brew":
-					s.how = Tx.t("q_need_brew", [have, moon])
-				s.target = _station("cauldron")
-				s.felix = "hint_cauldron"
-				return s
+		if have + _yield(int(cost.get("trophy_any", 0))) >= moon:      # one way home, not one for every tuft
+			if s.id != "brew":
+				s.how = Tx.t("q_need_brew", [have, moon])
+			s.target = _station("cauldron")
+			s.felix = "hint_cauldron"
+			return s
 		return _hunt(s, Tx.t("q_need_hunt", [have, moon]), GAME)
 	if not Game.can_pay(cost) and cost.has("trophy_any"):
 		return _hunt(s, Tx.t("q_need_trophy", [Game.trophies(), int(cost.trophy_any)]), GAME)
 	return s
+
+
+## How many moon essences the cauldron gives for what is in the bag, when `keep` trophies must stay.
+static func _yield(keep: int) -> int:
+	var bag := {}
+	var all := 0
+	for t in Game.TROPHIES:
+		bag[t] = Game.count(t)
+		all += bag[t]
+	var n := 0
+	for pass_dear in [false, true]:                    # claws and crystals only once the first ring is over
+		for r in Game.loot.recipes:
+			if not r.make.has("essence_moon") or not Game.recipe_open(r) or r.use.keys().any(func(k): return not bag.has(k)):
+				continue
+			if (r.id in BREW) == pass_dear or pass_dear and not Game.s.ring1:
+				continue
+			var k: String = r.use.keys()[0]
+			while bag[k] >= int(r.use[k]) and all - int(r.use[k]) >= keep:
+				bag[k] -= int(r.use[k])
+				all -= int(r.use[k])
+				n += int(r.make.essence_moon)
+	return n + maxi(0, all - keep) / 4
 
 
 ## After the dawn nobody is hunted any more: the beasts shed, and that is enough.
