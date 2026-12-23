@@ -12,8 +12,8 @@
   {"on": "station:INT_station_swordbench", "kind": "anvil_strike", "pos": [-2.0, 1.2, -2.7], "times": 3, "every": 0.55, "clip": "cast"},
   {"on": "station:INT_station_swordbench", "kind": "anvil_runes", "pos": [-2.0, 1.2, -2.7]},
   {"on": "station:INT_station_jackets", "kind": "anvil_runes", "pos": [-7.2, 1.3, -0.8], "clip": "cast"},
-  {"on": "light:INT_light_armory_1", "kind": "room_lights_up", "pos": [-0.2, 1.0, -1.9], "group": "INT_light_armory_1"},
-  {"on": "light:INT_light_armory_2", "kind": "room_lights_up", "pos": [4.2, 1.0, 1.9], "group": "INT_light_armory_2"}
+  {"on": "light:INT_light_armory_1", "kind": "room_lights_up", "pos": [-4.7, 1.0, 1.9], "group": "INT_light_armory_1"},
+  {"on": "light:INT_light_armory_2", "kind": "room_lights_up", "pos": [3.0, 1.0, 0.9], "group": "INT_light_armory_2"}
  ],
  "cameras": [],
  "felix": {"first": "FELIX_armory"}

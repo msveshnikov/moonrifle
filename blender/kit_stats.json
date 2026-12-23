@@ -973,5 +973,15 @@
   "nodes": [
    "ANIM_veil"
   ]
+ },
+ "first_castle": {
+  "group": "heart",
+  "tris": 13373,
+  "size": [
+   65.86,
+   11.2,
+   21.15
+  ],
+  "nodes": []
  }
 }

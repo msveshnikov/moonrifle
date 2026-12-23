@@ -10,8 +10,8 @@
   {"name": "FX_dust_1", "kind": "moon_motes", "pos": [0.0, 2.0, -2.5], "amount": 0.7}
  ],
  "triggers": [
-  {"on": "light:INT_light_gallery_1", "kind": "room_lights_up", "pos": [-3.1, 1.4, 6.7], "group": "INT_light_gallery_1"},
-  {"on": "light:INT_light_gallery_2", "kind": "room_lights_up", "pos": [3.1, 1.4, -0.4], "group": "INT_light_gallery_2"},
+  {"on": "light:INT_light_gallery_1", "kind": "room_lights_up", "pos": [3.0, 1.4, 7.5], "group": "INT_light_gallery_1"},
+  {"on": "light:INT_light_gallery_2", "kind": "room_lights_up", "pos": [-3.0, 1.4, 2.5], "group": "INT_light_gallery_2"},
   {"on": "light:INT_light_gallery_3", "kind": "room_lights_up", "pos": [-3.1, 1.4, -8.3], "group": "INT_light_gallery_3"}
  ],
  "cameras": [],

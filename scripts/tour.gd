@@ -54,6 +54,6 @@ func run() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		n += 1
-		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://renders/game/tour_%02d_%s.png" % [n, id]))
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://%s_%02d_%s.png" % [Game.flags.get("out", "renders/game/tour"), n, id]))
 		print("TOUR %d %s draw calls %d primitives %d" % [n, stop, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_tree().quit()

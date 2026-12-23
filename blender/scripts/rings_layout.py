@@ -393,10 +393,10 @@ def ring3(Level):
     L.cam("arena", None, [0, 2.4, 98.0], [0, 2.4, 112], 74)
     L.cam("back", None, [0, 2.0, 25], [2, 2.5, 0], 70)
     moon = [.10, .36, .92]
-    water = dict(moon_strength=1.5, glow_strength=0.0, shallow=[.03, .06, .07], deep=[.012, .030, .040], sky=[.07, .12, .20])
+    water = dict(moon_strength=1.5, glow_strength=0.0, shallow=[.03, .06, .07], deep=[.010, .026, .036], sky=[.15, .23, .42], sky_low=[.060, .100, .200], trees=[.006, .013, .024])
     night = moonlit(moon, [.004, .012, .050], [.030, .052, .125], [.030, .070, .110], [.28, .42, .74], .50, [.024, .044, .078], .0085, [.55, .74, 1.0], 1.05, [.36, .52, .80], 2.6, moat=water, size=.115)
     night["fog"]["height"], night["fog"]["height_density"] = .9, .10
-    dawn = sunrise(night, [.16, .28, .44], [.74, .52, .34], [1.0, .70, .40], [.74, .76, .66], [.60, .56, .38], [1.0, .84, .58], .006, moat=dict(water, moon_strength=.25, shallow=[.16, .17, .10], deep=[.06, .09, .06], sky=[.55, .48, .40]))
+    dawn = sunrise(night, [.16, .28, .44], [.74, .52, .34], [1.0, .70, .40], [.74, .76, .66], [.60, .56, .38], [1.0, .84, .58], .006, moat=dict(water, moon_strength=.8, shallow=[.05, .09, .09], deep=[.02, .055, .07], sky=[.34, .52, .70], sky_low=[.36, .36, .34], trees=[.035, .060, .055]))
     L.save(dict(night=night, dawn=dawn), "night")
     return s
 
@@ -407,8 +407,6 @@ def ring4(Level):
     put, L, rng = s.put, s.L, s.rng
     AX, AZ = 0, 98                                  # the great circle
 
-    def wall(asset, x, z, y, yaw, k=1.0):
-        L.put(asset, x, y, z, yaw, k, "ruins")
     # ---- the great circle: a stepped platform with four sockets, seven standing stones, each of them a shelter
     base = s.gz(AX, AZ)
     L.K("dais_round", AX, base - .02, AZ, 0)
@@ -424,28 +422,12 @@ def ring4(Level):
     for x, z in ((-6.6, 88.6), (6.6, 88.6), (-13.4, 103.0), (13.4, 103.0)):
         put("brazier", x, z, 0, .85, light="base", gain=1.1)
     put("grave_angel", 14.6, 95.0, -100, 1.25, dy=-.05)
-    # ---- the first castle: storeys of the same castle kit, broken off at different heights, fires still burn in the windows
-    s.taken += [(x, z, 3.2) for x in range(-30, 34, 4) for z in (113, 117, 121)]
-    g = 1.4                                       # the walls stand on the rise behind the circle
-    K = 1.25
-    U = 4 * K
-    for i, (n, lit) in enumerate(((1, "0"), (3, "12"), (2, "0"), (2, "1"), (1, ""), (2, "01"), (3, "02"))):          # storeys from the right hand to the left
-        x = -14.0 + i * U
-        for f in range(n):
-            a = "wall_window_lit_4x4" if str(f) in lit else "wall_arch_4x4" if (i + f) % 3 == 1 else "wall_window_4x4"
-            wall(a, x, 116.5 + .5 * (i % 2), g + f * U - .6, 180, K)
-        if n > 1:
-            wall("wall_2x4", x + (1.2 if i % 2 else -1.2), 116.7, g + n * U - .6 - 2.2, 180, K)
-    for cx, cz, k, floors in ((21.5, 117.5, 1.0, 4), (-19.5, 118.0, .8, 3)):                                        # two round towers
-        for f in range(floors):
-            for j in range(12):
-                if f == floors - 1 and j in (1, 2, 5, 9, 10) or not 90 <= (j * 30 + 15) % 360 <= 285 and f < floors - 1:
-                    continue                      # the back is never seen; the top storey has fallen in
-                a = math.radians(j * 30)
-                wall("wall_r9_plain", cx - 4.5 * k * math.sin(a + math.pi), cz - 4.5 * k * math.cos(a + math.pi), g - 1 + f * 4 * k, j * 30, k)
-        for f in range(1, floors):
-            wall("wall_window_lit_4x4", cx - 1.2 * k * (1 if cx > 0 else -1), cz - 4.55 * k, g - .4 + f * 4 * k, 180 + (14 if cx > 0 else -14), .55 * k)
-            L.put("brazier", cx, g - .9 + f * 4 * k, cz - 2.2 * k, 0, 1.0, "ruins", light="base", gain=1.6, no_light=None if f == 2 else True)
+    # ---- the first castle: one ruin on the rise behind the circle (build_ruins.py); fires still burn in its windows and on the tower
+    s.taken += [(x, z, 3.2) for x in range(-38, 34, 4) for z in (113, 117, 121)]
+    g = 3.0
+    L.put("first_castle", 0, g, 119.0, 180, 1.12, "structure")
+    for x, y, z, k in ((-20.6, 19.5, 116.1, 1.7), (27.4, 5.8, 116.8, 1.2), (-8.8, .4, 116.3, 1.1)):
+        L.put("brazier", x, g + y - 1.0, z, 0, k, "ruins", light="base", gain=1.8, no_light=True if k > 1.5 else None)
     put("ruin_arch", -3.4, 113.2, 182, 1.45, y=s.gz(-3.4, 113.2) - .8, dy=0, block=False)
     for i in range(16):
         x = -30 + i * 4.0 + rng.uniform(-1, 1)

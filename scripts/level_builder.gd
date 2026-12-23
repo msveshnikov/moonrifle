@@ -14,6 +14,8 @@ const FAR_RINGS := {"fern": 29.0, "fern_red": 29.0, "bush": 38.0, "reeds": 44.0,
 	"brazier": 64.0, "candles_melted": 44.0, "tomb": 60.0, "skull_lantern": 64.0, "lantern_hanging": 60.0, "boat_wreck": 64.0, "mushroom_giant": 74.0, "ruin_wall": 76.0, "grave_angel": 80.0, "standing_stone": 84.0, "book_pile": 40.0, "chest": 40.0, "barrel": 44.0,
 	"wall_4x4": 92.0, "wall_2x4": 92.0, "wall_arch_4x4": 92.0, "wall_window_4x4": 92.0, "wall_window_lit_4x4": 92.0, "wall_r9_plain": 92.0, "wall_r9_window": 92.0}
 
+const MOON := preload("res://assets/textures/moon.png")
+
 static var _scenes := {}
 
 
@@ -283,6 +285,7 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 			if s.has(k[1]):       # the JSON holds linear values, source_color uniforms expect sRGB
 				m.set_shader_parameter(k[0], col(s[k[1]]).linear_to_srgb())
 		m.set_shader_parameter("moon_dir", v3(s.moon_dir))
+		m.set_shader_parameter("moon_face", MOON)
 		for k in ["moon_size", "clouds", "stars"]:
 			m.set_shader_parameter(k, s[k])
 		var sky := Sky.new()
@@ -334,6 +337,11 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 		w.set_shader_parameter("moon_dir", v3(p.sky.moon_dir))
 		w.set_shader_parameter("sky", col(p.moat.sky) if p.moat.has("sky") else Color(0.13, 0.17, 0.38))
 		var swamp: bool = p.moat.has("deep")             # the same water without the castle behind it
+		w.set_shader_parameter("bog", 1.0 if swamp else 0.0)
+		w.set_shader_parameter("ripple", 0.085 if swamp else 0.055)
+		for k in ["sky_low", "trees"]:
+			if p.moat.has(k):
+				w.set_shader_parameter(k, col(p.moat[k]).linear_to_srgb())
 		w.set_shader_parameter("facade_z", 1000.0 if swamp else -3.0)
 		w.set_shader_parameter("deep", Color(p.moat.deep[0], p.moat.deep[1], p.moat.deep[2], 0.98) if swamp else Color(0.012, 0.024, 0.055, 0.98))
 		w.set_shader_parameter("shallow", Color(p.moat.shallow[0], p.moat.shallow[1], p.moat.shallow[2], 0.93) if swamp else Color(0.09, 0.14, 0.15, 0.80))

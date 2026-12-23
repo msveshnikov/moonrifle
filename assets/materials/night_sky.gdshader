@@ -9,6 +9,8 @@ uniform vec3 haze_color : source_color = vec3(0.45, 0.20, 0.40);
 uniform vec3 moon_color : source_color = vec3(0.86, 0.91, 1.0);
 uniform vec3 moon_dir = vec3(-0.2, 0.44, -0.875);
 uniform float moon_size = 0.14;      // angular radius, radians
+uniform sampler2D moon_face : source_color, filter_linear_mipmap, repeat_disable, hint_default_white;      // tools/make_moon.py; A = the part that has not broken out
+uniform float moon_light = 0.62;     // brighter than about 0.7 burns the seas and craters out
 uniform float clouds : hint_range(0.0, 1.0) = 0.8;
 uniform float stars : hint_range(0.0, 1.0) = 0.8;
 
@@ -48,24 +50,24 @@ void sky() {
 	float star = step(0.94, r) * smoothstep(0.20, 0.0, length(fract(sp) - 0.5 - 0.3 * (vec2(hash(si + 1.3), hash(si + 8.1)) - 0.5)));
 	c += star * stars * (0.35 + 0.65 * fract(r * 77.0)) * smoothstep(0.06, 0.35, d.y);
 
-	// the disc: seas from low noise, a few craters, darker rim
+	// the disc: a painted face; the sun of the morning is small and has none
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), m));
 	vec3 up = cross(m, right);
 	vec2 q = vec2(dot(d, right), dot(d, up)) / sin(moon_size);
 	float disc = smoothstep(1.0, 0.975, length(q)) * step(0.0, dot(d, m));
 	float big = step(0.05, moon_size);
-	float sea = smoothstep(0.42, 0.62, fbm(q * 1.6 + 4.0));
-	float spots = smoothstep(0.55, 0.75, vnoise(q * 7.0 + 11.0)) * 0.12;
-	vec3 face = moon_color * mix(1.0, (1.0 - 0.34 * sea - spots) * (1.05 - 0.28 * dot(q, q)), big);
+	vec4 tex = texture(moon_face, vec2(0.5 - q.x * 0.496, 0.5 - q.y * 0.496));
+	vec3 face = mix(moon_color, tex.rgb * moon_color, big);
+	float there = disc * mix(1.0, tex.a, big);
 
 	// clouds, flattened towards the horizon
 	vec2 cp = d.xz / (h + 0.22);
 	float f = fbm(cp * 1.7 + 2.0);
 	float cl = smoothstep(0.46, 0.74, f) * clouds * smoothstep(0.0, 0.12, d.y);
 	float edge = smoothstep(0.46, 0.58, f) * (1.0 - smoothstep(0.58, 0.80, f));
-	c = mix(c, face * mix(1.25, 0.62, big), disc);
+	c = mix(c, face * mix(1.25, moon_light, big), there);
 	c += moon_color * glow * (1.0 - disc) * 0.55;
 	vec3 cloud = mix(horizon_color * 0.75, top_color, 0.35) + moon_color * (edge * 0.42 + 0.05) * (glow * 1.5 + 0.015);
-	c = mix(c, cloud, cl * mix(0.85, 0.45, disc));
+	c = mix(c, cloud, cl * mix(0.85, 0.30, disc));
 	COLOR = c;
 }

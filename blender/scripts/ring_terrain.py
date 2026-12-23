@@ -43,10 +43,10 @@ def build(r):
         walls += [q, q[::-1]]
     G.col_faces("border", walls, parent=root)
     if r.water is not None:
-        wx, wy = np.arange(r.X[0], r.X[1] + .1, 2.5), np.arange(-r.Z[1], -r.Z[0] + .1, 2.5)
+        wx, wy = np.arange(r.X[0], r.X[1] + .1, 2.0), np.arange(-r.Z[1], -r.Z[0] + .1, 2.0)
         A, B = np.meshgrid(wx, wy)
         g = f(A, B)
-        depth = S.smooth(.05, 1.5, r.water - g)
+        depth = np.clip((r.water - g + .03) / 1.2, 0, 1) ** .6      # 8 bits in the game: ankle-deep water must not round to nothing
         low = g < .35
         mask = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
         w = T.grid_mesh("swamp_water", wx, wy, np.full_like(A, r.water), np.stack([depth] * 3, -1), mask, G.tex_material("M_moat", color=(.012, .022, .045), rough=.08), 4.0)
