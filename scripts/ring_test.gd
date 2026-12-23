@@ -89,7 +89,7 @@ func _saves() -> void:
 		await wait(0.3)
 		Game.slot = "user://old_save.json"
 		var out := FileAccess.open(Game.slot, FileAccess.WRITE)
-		out.store_string(FileAccess.get_file_as_string("res://tools/saves/%s.json" % f))
+		out.store_string(FileAccess.get_file_as_string("%s/%s.json" % [Game.flags.get("saves", "res://tools/saves"), f])      # --saves=<folder>: the packed game has none)
 		out.close()
 		await world.continue_game()
 		_attach_bot()

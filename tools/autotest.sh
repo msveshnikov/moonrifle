@@ -13,5 +13,6 @@ if [ "$1" = shots ]; then
   X=""; [ "$(uname)" = Linux ] && [ -z "$DISPLAY" ] && X="xvfb-run -a -s '-screen 0 1280x720x24'"
   eval timeout "${LIMIT:-7000}" $X '"$GD"' --fixed-fps "${FPS:-15}" --path . --resolution "${RES:-1280x720}" --rendering-method "${RENDERER:-mobile}" -- --autotest $HERO --quality="${QUALITY:-2}" --lang="${GAMELANG:-ru}" 2>&1 | grep -E "$F" | awk "$CHECK"
 else
-  timeout -k 5 "${LIMIT:-1200}" "$GD" --headless --fixed-fps "${FPS:-60}" --path . -- --autotest $HERO --lang=ru 2>&1 | grep -E "$F" | awk "$CHECK"
+  if [ -n "$EXE" ]; then RUN=("$EXE" --headless); else RUN=("$GD" --headless --path .); fi      # EXE=build/windows/Moonrifle.exe: the packed game
+  timeout -k 5 "${LIMIT:-1200}" "${RUN[@]}" --fixed-fps "${FPS:-60}" -- --autotest $HERO --lang=ru 2>&1 | grep -E "$F" | awk "$CHECK"
 fi

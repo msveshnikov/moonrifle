@@ -4,7 +4,7 @@ python tools/textures.py desktop|android|web [project folder]      then: godot -
 Everything that lies on a 3D surface gets mipmaps and GPU compression; interface pictures and data maps stay lossless.
 desktop  as authored, orm maps up to 512            (the state that is committed)
 android  colour 1024, normal and orm 512
-web      512 for everything except Selena, Basis Universal: one file for desktop (S3TC) and phone (ETC2) browsers"""
+web      512 for everything except Selena, 256 for the normal maps of props and walls, large pictures lossy, Basis Universal: one file for desktop (S3TC) and phone (ETC2) browsers"""
 import os, re, sys
 from glob import glob
 P = sys.argv[1]
@@ -22,11 +22,18 @@ def setting(s, key, v):
 n = 0
 for f in sorted(glob(os.path.join(ROOT, "assets/**/*.import"), recursive=True)):
     s = open(f).read()
+    if P == "web" and 'importer="texture"' in s and os.path.basename(f) in ("title.jpg.import", "splash.png.import", "outside_map.png.import"):      # big flat pictures
+        s = setting(setting(s, "compress/mode", 1), "compress/lossy_quality", 0.85)
+        s = re.sub(r'(?m)^path(\.\w+)?=.*\n', "", s)
+        open(f, "w").write(s); n += 1
+        continue
     if 'importer="texture"' not in s or any(r in f.replace("\\", "/") for r in RAW):
         continue
     name = os.path.basename(f)[:-7].rsplit(".", 1)[0]
     kind = 1 if re.search(r"(_n|_normal)$", name) else 2 if re.search(r"(_orm|_rm|_fx|_e|_emissive)$", name) else 0
     lim = LIMIT[kind]
+    if P == "web" and kind == 1 and ("/props/" in f.replace("\\", "/") or "/architecture/" in f.replace("\\", "/")):
+        lim = 256
     if "selena" in name and P != "desktop":
         lim = 1024 if kind != 2 else 512
     if name.startswith(("fx_", "flame", "moonbeam")):
