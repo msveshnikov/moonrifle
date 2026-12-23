@@ -46,6 +46,8 @@ func run() -> void:
 			Game.s.zones_killed["ZONE_%s_wolf_1" % ("r" + lv.right(1))] = 20
 			for z in world.pop.data.ring.clear.must:
 				Game.s.zones_killed[z] = 1
+			for o in Beacons.of(lv):                        # the night only ends when they burn
+				Game.set_lit(lv, o.name)
 			world.check_ring()
 		await _until(func(): return world.story.playing, 40.0)
 		check(id + " begins", world.story.playing and world.hero.frozen)
