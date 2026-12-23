@@ -1,5 +1,6 @@
 #!/bin/bash
 # Exports the game: bash tools/build.sh [windows] [android] [web]     (all three without arguments)
+# bash tools/build.sh play: the AAB for Google Play (Gradle, upload key ~/.android/moonrifle-upload.jks); needs android/build, see README
 # Android and web are built from a copy in build/stage with lighter textures, see tools/textures.py.
 set -e
 cd "$(dirname "$0")/.."; ROOT="$PWD"; GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
@@ -22,7 +23,11 @@ for t in ${@:-windows android web}; do
   case $t in
     windows) mkdir -p build/windows; "$GD" --headless --export-release "Windows Desktop" "$ROOT/build/windows/Moonrifle.exe" ;;
     android) stage android; mkdir -p build/android; "$GD" --headless --path build/stage/android --export-release "Android" "$ROOT/build/android/Moonrifle.apk" ;;
+    play) stage android; mkdir -p build/play
+      K="$HOME/.android/moonrifle-upload"; PW="$(sed -n 's/^store password: //p' "$K.txt" | tr -d '\r')"
+      GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$(cygpath -m "$K.jks" 2>/dev/null || echo "$K.jks")" GODOT_ANDROID_KEYSTORE_RELEASE_USER=moonrifle GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$PW" \
+        "$GD" --headless --path build/stage/android --export-release "Android Play" "$ROOT/build/play/Moonrifle.aab" ;;
     web) stage web; mkdir -p build/web; "$GD" --headless --path build/stage/web --export-release "Web" "$ROOT/build/web/index.html" ;;
   esac
 done
-ls -la build/windows build/android build/web 2>/dev/null | grep -E "Moonrifle|index"
+ls -la build/windows build/android build/web build/play 2>/dev/null | grep -E "Moonrifle|index"

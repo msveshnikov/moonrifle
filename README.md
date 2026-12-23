@@ -11,7 +11,7 @@ A third-person dark-fantasy action game, a compact metroidvania made with Godot 
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
 
-### [▶ Play in the browser](https://maxims.top/moonrifle/) &nbsp;·&nbsp; [⬇ Windows and Android](https://github.com/msveshnikov/moonrifle/releases/latest) &nbsp;·&nbsp; [🎬 Trailer](https://youtu.be/KUqiTLMTb-g)
+### [▶ Play in the browser](https://maxims.top/moonrifle/) &nbsp;·&nbsp; [⬇ Windows and Android](https://github.com/msveshnikov/moonrifle/releases/latest) &nbsp;·&nbsp; [itch.io](https://extender777.itch.io/moonrifle) &nbsp;·&nbsp; [🎬 Trailer](https://youtu.be/KUqiTLMTb-g)
 
 ![The great hall with its braziers lit](renders/previews/game/hall_lit.jpg)
 
@@ -284,6 +284,20 @@ bash tools/whole_test.sh [seed] [leo] [--from=<save>] [--stop=<step>]      # the
 bash tools/coop_test.sh whole                                             # the same for two, in real time (about an hour and more)
 ```
 Pictures: `--tour="mother:0,0,6,180;…" --lit --nohud`, plus `--dawn`, `--sun` (Mother is awake), `--open` (gates open), `--do="<expression on World>"` and `--frames=n`.
+
+### Stores
+Texts, settings and answers of the forms: [store/listing.md](store/listing.md) (Google Play, `com.maxsoft.moonrifle`), [store/itch/page.md](store/itch/page.md)
+([itch.io](https://extender777.itch.io/moonrifle), with the `butler` commands). Privacy policy: `store/privacy.html`, served as https://maxims.top/moonrifle/privacy.html.
+The sound comes from free plans of Suno and ElevenLabs, so no price, ads, purchases or donations in any store.
+```
+mkdir -p android/build && unzip -q "$APPDATA/Godot/export_templates/4.8.stable/android_source.zip" -d android/build   # once
+touch android/build/.gdignore; printf 4.8.stable > android/.build_version
+bash tools/build.sh play                                                  # build/play/Moonrifle.aab, signed with ~/.android/moonrifle-upload.jks; raise version/code in both Android presets first
+for L in en ru; do RES=1920x1080 GAMELANG=$L bash tools/autotest.sh shots; mkdir -p build/shots/$L; cp renders/game/*.png build/shots/$L/; done
+godot --path . --resolution 1920x1080 -- --tour="hall;greenhouse;library;ring3;ring4" --lit --open --beacons --nohud --quality=2 --lang=en --frames=60
+mkdir -p build/shots/tour; cp renders/game/tour_*.png build/shots/tour/
+python tools/store_art.py                                                 # store/play and store/itch
+```
 
 Flags after `--`: `--hero=leo` (Leo, with a save of his own), `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.
 Music: `assets/audio/music/<theme>_<n>.ogg` (themes `menu`, `castle`, `forest`, `fight`, `dawn`), the takes of a theme play at random. Licences: `assets/audio/CREDITS.md`.
