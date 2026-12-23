@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Moonrifle"
 config/description="A witch, a long magic rifle, a very sarcastic cat, and a castle that is bigger on the inside."
-config/version="0.3"
+config/version="1.0"
 run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/auto_accept_quit=false

@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Status: playable](https://img.shields.io/badge/status-0.3%20playable-2ecc71?style=for-the-badge)
+![Version 1.0](https://img.shields.io/badge/version-1.0-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -23,6 +23,7 @@ The night over the forest never ends. **Selena**, a red-haired witch, lives alon
 **Felix**, a black cat who has an opinion about everything. Every trip starts the same way: through the gate, over
 the moat, and into the trees, where the beasts have gone wrong.
 
+There are four rings, and behind the last one lies the first castle, and the answer to why the night began.
 Clear a ring of the forest, and it sees its first dawn. Die, and you wake up in your own bed, with the cat next to
 you: *"Again?"*
 
@@ -31,10 +32,12 @@ you: *"Again?"*
 | | |
 |---|---|
 | 🎯 **One precise shot** | Every cursed beast has a glowing weak spot. Hit it and the beast falls at once. Time slows while you aim. |
-| 🔮 **Scarce charges** | Moon, fire and burst. Moon charges return slowly in the moonlight, the others you have to craft. |
+| 🔮 **Four charges** | Moon, fire, burst and pierce. Moon charges return in the moonlight, the others you have to craft. |
 | ⚗️ **Cauldron and anvil** | Bring trophies home, brew them into essence, and forge new charges in the cellar. |
-| 🏰 **A castle to wake up** | Open and light its rooms one by one: great hall, bedroom, forge, greenhouse, library. |
-| 🐺 **Cursed forest** | Hares, squirrels, hedgehogs, foxes, wolves and boars, and a bear at the far end. |
+| 🏰 **A castle to wake up** | Open and light its rooms one by one: great hall, bedroom, forge, greenhouse, library, observatory, armory, potion room, gallery, and one locked door on the top floor. |
+| 🐺 **Cursed forest** | Four rings with fifteen kinds of beasts, from hares and wolves to lynxes, owls and the things in the swamp. |
+| 👑 **Four bosses** | Each one with three phases and its own way to be beaten. |
+| 🔥 **Old beacons** | Nine cold bowls in the forest. Light one and hold the place against three waves. |
 | 🧭 **A clear next step** | One task at a time with an explanation, a marker that shows the way, and Felix, who tells you what to do if you ask him. |
 | 🌅 **Dawn** | A cleared ring of the forest comes back to life. |
 | 🧪 **Potions** | Healing, moon, stone skin, speed and torch: brew them in the cauldron, drink them or throw them to your partner. |
@@ -98,6 +101,9 @@ Both need the same version of the game. The browser, Windows and Android can pla
 
 | | |
 |---|---|
+| ![The heart of the forest and the first castle](renders/previews/game/heart_night.jpg) | ![The swamp at night](renders/previews/game/swamp_night.jpg) |
+| ![The thicket](renders/previews/game/thicket.jpg) | ![An old beacon](renders/previews/game/beacon.jpg) |
+| ![Dawn over the swamp](renders/previews/game/swamp_dawn.jpg) | ![The observatory](renders/previews/game/observatory.jpg) |
 | ![In the bedroom](renders/previews/game/bedroom.jpg) | ![In the cursed forest](renders/previews/game/forest.jpg) |
 | ![The greenhouse](renders/previews/game/greenhouse.jpg) | ![The library](renders/previews/game/library.jpg) |
 | ![The castle from the forest](renders/previews/game/castle.jpg) | ![Dawn over ring 1](renders/previews/game/dawn.jpg) |
@@ -114,13 +120,19 @@ Both need the same version of the game. The browser, Windows and Android can pla
 
 </details>
 
-## Coming next
+## New in 1.0
 
-- 🌲 **Three more rings:** the Thicket, the Swamp and the Heart of the forest, each with new beasts and a boss.
-- 🗝️ **More castle:** observatory, armory, potion room, family gallery, and one locked door on the top floor.
+- 🌲 **Three more rings:** the Thicket, the Swamp and the Heart of the forest, with eight new kinds of beasts.
+- 👑 **Four bosses,** and an end to the story: short scenes in the game, letters, credits, and free play afterwards.
+- 🗝️ **Five more rooms:** observatory, armory, potion room, family gallery and the room behind the locked door.
+- 🔥 **Nine beacons** to light and to defend.
+- ⚔️ **A new game as Leo,** with letters and lines of his own.
+- 🔮 **The pierce charge, moon shards,** new recipes and upgrades for the rifle, the sword and the jacket.
+- 🌕 A moon with a face, and new water in the swamp.
 
-The goal is a complete game of two to three hours that can still be finished alone. The full plan is
-[in Russian](Moonrifle%20—%20stage%202.md) and contains spoilers.
+Games saved by 0.2 and 0.3 go on in 1.0. **Players of 0.3 and 1.0 do not meet online:** both need the same version.
+
+The full plan of the game is [in Russian](Moonrifle%20—%20stage%202.md) and contains spoilers.
 
 ## Progress
 
@@ -139,7 +151,7 @@ The goal is a complete game of two to three hours that can still be finished alo
 - [x] [Task 7](task7.md): playing together, potions, release 0.3 ([report](report_task7.md))
 - [x] [Task 8](task8.md): new beasts, bosses, the mother, props for rings 2 to 4 and the new rooms ([report](report_task8.md))
 - [x] [Task 9](task9.md): rings 2 to 4, five new rooms, four bosses ([report](report_task9.md))
-- [ ] [Task 10](task10.md): story, balance, release 1.0
+- [x] [Task 10](task10.md): story, balance, release 1.0 ([report](report_task10.md))
 
 ## How it is made
 
@@ -259,6 +271,17 @@ bash tools/ring_test.sh ring3 [gates+walk+fights+boss+dawn] [leo]         # a bo
 bash tools/ring_test.sh armory room [leo] · bash tools/ring_test.sh mother room+boss+dawn+castle   # rooms: every lamp, station and door on foot; castle = seals and doors
 bash tools/coop_test.sh ring2|ring3|ring4|mother (bad_ring2 …)            # a pair with the boss, SEED=n; several at once with PORT=n B=<folder>
 python tools/stage2_sheet.py out.jpg 3 960 picture=caption …              # contact sheets, renders/previews/stage2
+```
+
+### Task 10: story, beacons, balance, 1.0
+```
+python tools/make_moon.py                                                 # the broken moon
+python tools/economy.py                                                   # what a first game finds and what the upgrades cost
+bash tools/ring_test.sh ring2 beacons+boss [leo] [--human=0.5 --tries=3]   # --human: the hands of a middling player
+bash tools/ring_test.sh ring2 title+saves                                 # the title, and the games of 0.2 and 0.3 in tools/saves
+bash tools/story.sh <scene> [picture name] [--hero=leo]                    # one short scene; with pictures if a name is given
+bash tools/whole_test.sh [seed] [leo] [--from=<save>] [--stop=<step>]      # the whole game at human speed; build/whole/<hero>_<seed>/play.txt
+bash tools/coop_test.sh whole                                             # the same for two, in real time (about an hour and more)
 ```
 Pictures: `--tour="mother:0,0,6,180;…" --lit --nohud`, plus `--dawn`, `--sun` (Mother is awake), `--open` (gates open), `--do="<expression on World>"` and `--frames=n`.
 
