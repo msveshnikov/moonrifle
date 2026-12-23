@@ -129,3 +129,9 @@
 - Suno's free plan has no download credits left (0). Two songs "Moonrifle - Boss" were made on 2026-12-23 and lie in the Suno library, but they could not be downloaded. Nothing was bought.
 - ElevenLabs: about 160 of the 10 000 characters of this month are left. 81 lines of Felix have text only.
 - Nobody has listened to the new voices, their Russian stress or the changed music. In a browser the music is only slower: effects on the bus are not expected to work there (not checked).
+
+## Task 10: play
+- The task "make a charge" could send the player to the cauldron for a recipe that gives none. Solved in `quests.gd`.
+- `_set` is a method of every Godot object: a function of that name in a script does not compile, and the headless tests then hang instead of failing.
+- A new `class_name` is unknown to headless runs until `--import` has run once.
+- The bot gets stuck on roots and between rocks and is then lifted a few metres (counted in its report). A person jumps or walks round.

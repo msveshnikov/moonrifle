@@ -355,3 +355,30 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Voices:** all lines of Felix, Mother, the Shooter and the Darkness in the short scenes are spoken, and 26 of Felix's 107 silent lines (first steps into a ring, dawns, bosses, new rooms, the pair). Selena and Leo stay text.
 - Takes were cut by the word times of ElevenLabs. The two long takes came without word times: `tools/align_voice.py` finds the lines from pauses and lengths; on a take with known times it was right to about 0.4 s.
 - **Music of the new places** is made from the existing tracks while the game runs (`Sfx.MOODS`). A file `<theme>_1.ogg` takes over by itself.
+
+## Task 10: looks
+- **The first castle of ring 4 is a ruin**: broken wall tops, a round tower with battlements, empty Gothic windows, an uneven outline, after `concept/locations/heart_night.png`.
+- **The swamp water has a material of its own**: dark and mirroring at night, light and clear at dawn, with moving ripples.
+- **The moon is a picture with seas and craters** (`assets/textures/moon.png`), dimmed so that it no longer burns out.
+- **Beacons:** a cold bowl, a burning bowl, a soft blue column of light 34 m high (`beacon.gdshader`). The column also shows from afar what is already done.
+
+## Task 10: story
+- **Short scenes in the engine** (`story.gd`): bars, camera, words, skipped with one key. In a pair each side sees its own copy; the game does not wait for the other one.
+- **The finale is at the bed**: she wakes close and lit, both heroes speak when there are two, then names, then free play.
+- **A new game as Leo** is offered from the title. He has letters by Selena in place of those by himself, and Felix lines of his own.
+- Name tags and the partner's box are hidden while a scene plays.
+
+## Task 10: length and balance
+- **A bot with the hands of a person plays the whole game** (`human_brain.gd`, `whole_test.gd`): it reacts late, overlooks strikes, misses, reads, goes home for potions. All numbers of this task come from it. For people the time is only estimated.
+- **Nine old beacons, three in each of rings 2 to 4.** Without them these rings were "kill eight, then the boss". A hero kindles a bowl and holds the place against three waves. They lie at the ends of the side paths, so the player sees the whole map. They must burn before the dawn. Beasts they call do not count for the ring and carry 40 % of the usual loot.
+- **Going far away or falling puts a beacon out**, but nothing else is lost.
+- **The task marker sends home only when the bag holds enough** for the price. Before, two tufts were enough for the marker to turn, and one door meant four walks.
+- **Bosses take 4 hits per phase** (before 3, the last one 5). The sword does a third less to them, or Leo would have won in under a minute.
+- **Leo bears 25 % more from bosses**: he has to stand close.
+- **The bear needs three shots** into his star. One was over in three seconds.
+- **The moon loads the rifle every 12 s** (before 25), up to 4 charges, 6 and 8 with the reservoir; 2.2 times faster while a boss is awake or a beacon burns up. Selena gets 3 charges when a boss changes. She never has to walk away from a fight for want of charges.
+- **Upgrades are cheaper**, so that a first game buys more than half of them without hunting for it (`tools/economy.py`).
+
+## Task 10: phones
+- Things disappear nearer on low and medium quality (72 % and 86 % of the distance). Every new place now draws no more than the hall of 0.3 did.
+- On phones and in the browser only one forest stays in memory.

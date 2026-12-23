@@ -74,7 +74,7 @@ same room; then the pair ends. A partner whose game was restarted is let back th
 
 `enter {l, own, fx}` level, −1 = in a door · `do {a, …}` a move of the hero to be repeated (act, hit, gesture, enchant, shove, fire, hurt) · `blow {u, i, k, …}` ·
 `bite {u}` · `kill {u, i, l, w}` · `cut {p, w, s, h}` sparks of a hit · `set {doors, stations, quests, lit, pages, upgrades, ring1, cleared, letters}` · `buy {o, w, id, lv}` · `sold {o, ok}` ·
-`cache {p, me, i, l}` · `cast {…}` · `gone {p}` · `fetched {i}` the red beam · `felix {id, x}` · `raise` · `glow` moonlight for the sword · `mark {m, p}` · `flask {i, o, a, b}` · `caught {i}` ·
+`cache {p, me, i, l}` · `cast {…}` · `gone {p}` · `beacon {b, ask}` / `beacon {b, w}` · `fetched {i}` the red beam · `felix {id, x}` · `raise` · `glow` moonlight for the sword · `mark {m, p}` · `flask {i, o, a, b}` · `caught {i}` ·
 `lies {i, o, p, l}` · `take {i}` · `taken {i, g}` · `bye {ban}`
 
 ## A new level or a boss
@@ -91,6 +91,7 @@ same room; then the pair ends. A partner whose game was restarted is let back th
   middle of a fight sees the right state, and no event for a phase is needed.
 - **`blow` carries `s`,** the number of the weak spot. The owner checks that this spot is open now, with half a second of grace (`Boss._is_open`).
 - **`cast {u, g, a, p, y, q, s}`:** beast, phase or group, number of the attack, place, direction, target, seed. Each side builds the ring, wall, bolts, rain, beam or tongue itself (`Strike`) and judges only its own hero.
+- **`beacon`:** the waves of a beacon run on the side that runs the beasts. The other side asks (`{b, ask: true}`) and is told the wave (`{b, w}`; 0 = it has gone out). That it burns for good comes with `set.lit`, as for a lamp.
 - **`gone {p}`:** a root, cover or field at this place was burnt or cut.
 - **Summoned beasts** have numbers from 90000, so they never meet those of zones.
 - **`h` in `s` is a share** of the hero's own greatest health in per cent, because the jackets of the armoury raise it for both.
