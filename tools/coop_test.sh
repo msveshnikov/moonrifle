@@ -21,6 +21,8 @@ relay() {
   PORT=$PORT HOST=127.0.0.1 LOG_DIR="$(WIN "$B/relay/logs")" node "$(WIN "$B/relay/relay.js")" > "$B/relay.log" 2>&1 & PIDS+=($!)
   TO=ws://127.0.0.1:$PORT PORT=$BAD DELAY=75 LATE=5 node tools/coop_proxy.js > "$B/proxy.log" 2>&1 & PIDS+=($!)
   sleep 1.5
+  # another run on the same port would answer in its place, and die in the middle of this one (a run takes PORT and PORT + 1)
+  grep -q EADDRINUSE "$B/relay.log" "$B/proxy.log" && { echo "CO-OP TEST FAILED: port $PORT or $BAD is in use, choose another PORT"; exit 1; }
 }
 
 # game <who> <server port or ""> <flags…>

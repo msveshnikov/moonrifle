@@ -555,5 +555,102 @@
    "ru": "Видишь красный луч — ты уже должна быть за камнем.",
    "en": "If you can see the red ray, you should be behind a stone already."
   }
+ ],
+ "observatory": [
+  {
+   "id": "observatory_1",
+   "ru": "Телескоп смотрит на луну. Луна смотрит на телескоп. Неловко.",
+   "en": "The telescope looks at the moon. The moon looks at the telescope. Awkward."
+  },
+  {
+   "id": "observatory_2",
+   "ru": "Не дыши на линзу. Я однажды лизнул — три дня видел звёзды.",
+   "en": "Do not breathe on the lens. I licked it once and saw stars for three days."
+  }
+ ],
+ "armory": [
+  {
+   "id": "armory_1",
+   "ru": "Манекены не дают сдачи. Мой любимый вид врагов.",
+   "en": "The dummies do not hit back. My favourite kind of enemy."
+  },
+  {
+   "id": "armory_2",
+   "ru": "Куртки крепкие. Одну я проверял когтями целую зиму.",
+   "en": "The jackets are sturdy. I tested one with my claws all winter."
+  }
+ ],
+ "potions": [
+  {
+   "id": "potions_1",
+   "ru": "Если зелье мурлычет, не пей его. Это я.",
+   "en": "If a potion purrs, do not drink it. That is me."
+  },
+  {
+   "id": "potions_2",
+   "ru": "Красное лечит, зелёное бодрит, а серое на вкус как стена.",
+   "en": "The red one heals, the green one wakes you up, and the grey one tastes like a wall."
+  }
+ ],
+ "gallery": [
+  {
+   "id": "gallery_1",
+   "ru": "Вся семья в сборе. Кота, как обычно, забыли нарисовать.",
+   "en": "The whole family is here. As usual, they forgot to paint the cat."
+  },
+  {
+   "id": "gallery_2",
+   "ru": "Портреты просыпаются с каждым рассветом. Не спрашивай, храпят ли они.",
+   "en": "The portraits wake with every dawn. Do not ask whether they snore."
+  }
+ ],
+ "mother": [
+  {
+   "id": "mother_1",
+   "ru": "Она там, под окном. А то, что стоит над ней, — не она.",
+   "en": "She is there, under the window. The thing that stands over her is not her."
+  }
+ ],
+ "mother_awake": [
+  {
+   "id": "mother_awake_1",
+   "ru": "Я говорил, что она проснётся. Я всегда это говорил.",
+   "en": "I said she would wake up. I have always said so."
+  }
+ ],
+ "mother_dawn": [
+  {
+   "id": "mother_dawn_1",
+   "ru": "Доброе утро, хозяйка. Мы тут немного прибрались в лесу.",
+   "en": "Good morning, my lady. We have tidied up the forest a little."
+  }
+ ],
+ "q_observatory": [
+  {
+   "id": "q_observatory_1",
+   "ru": "На балконе есть печать со звёздами. За ней труба, в которую видно всё.",
+   "en": "There is a seal with stars on the gallery. Behind it is a tube that sees everything."
+  }
+ ],
+ "q_telescope": [
+  {
+   "id": "q_telescope_1",
+   "ru": "Загляни в телескоп. Только, чур, не с того конца.",
+   "en": "Look through the telescope. From the right end, please."
+  }
+ ],
+ "q_gallery": [
+  {
+   "id": "q_gallery_1",
+   "ru": "Ключ старый, пахнет её духами. Я знаю эту дверь.",
+   "en": "The key is old and smells of her perfume. I know that door."
+  }
+ ],
+ "q_mother": [
+  {
+   "id": "q_mother_1",
+   "ru": "Готова? Я буду у двери. Морально я рядом.",
+   "en": "Ready? I will be by the door. Morally I am beside you."
+  }
  ]
 }

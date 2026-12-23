@@ -1246,5 +1246,217 @@
  "q_shooter_how": {
   "ru": "Красный луч — это прицел. Прячься за камни, а когда он перезаряжает, бей в свет.",
   "en": "The red ray is his aim. Hide behind the stones, and hit the light while he reloads."
+ },
+ "observatory": {
+  "ru": "Обсерватория",
+  "en": "Observatory"
+ },
+ "go_observatory": {
+  "ru": "В обсерваторию",
+  "en": "To the observatory"
+ },
+ "armory": {
+  "ru": "Оружейная",
+  "en": "Armoury"
+ },
+ "go_armory": {
+  "ru": "В оружейную",
+  "en": "To the armoury"
+ },
+ "potions": {
+  "ru": "Зельеварня",
+  "en": "Potion room"
+ },
+ "go_potions": {
+  "ru": "В зельеварню",
+  "en": "To the potion room"
+ },
+ "gallery": {
+  "ru": "Семейная галерея",
+  "en": "Family gallery"
+ },
+ "go_gallery": {
+  "ru": "В семейную галерею",
+  "en": "To the family gallery"
+ },
+ "mother": {
+  "ru": "Мамина комната",
+  "en": "Mother's room"
+ },
+ "go_mother": {
+  "ru": "В мамину комнату",
+  "en": "To Mother's room"
+ },
+ "gallery_sleeps": {
+  "ru": "За дверью спят портреты",
+  "en": "The portraits sleep behind this door"
+ },
+ "gallery_sleeps_long": {
+  "ru": "Галерея откроется после первого рассвета",
+  "en": "The gallery opens after the first dawn"
+ },
+ "mother_locked": {
+  "ru": "Дверь заперта на ключ",
+  "en": "The door is locked with a key"
+ },
+ "mother_locked_long": {
+  "ru": "Ключ от этой двери у Первого Стрелка, в Сердце леса",
+  "en": "The First Shooter has the key, in the Heart of the forest"
+ },
+ "use_telescope": {
+  "ru": "Посмотреть в телескоп",
+  "en": "Look through the telescope"
+ },
+ "telescope_title": {
+  "ru": "Телескоп",
+  "en": "Telescope"
+ },
+ "telescope_long": {
+  "ru": "Отсюда видно весь лес: где уже рассвело, а где ещё ночь.",
+  "en": "The whole forest can be seen from here: where the sun is up and where it is still night."
+ },
+ "sky_dawn": {
+  "ru": "Рассвело",
+  "en": "The sun is up"
+ },
+ "sky_night": {
+  "ru": "Ночь. Там %s",
+  "en": "Night. %s waits there"
+ },
+ "sky_far": {
+  "ru": "Не разглядеть",
+  "en": "Too dark to see"
+ },
+ "star_light": {
+  "ru": "Собрать звёздный свет",
+  "en": "Gather starlight"
+ },
+ "star_wait": {
+  "ru": "Линза набирает свет: %s",
+  "en": "The lens gathers light: %s"
+ },
+ "use_swordbench": {
+  "ru": "Подойти к верстаку",
+  "en": "Use the armourer's bench"
+ },
+ "swordbench_title": {
+  "ru": "Верстак оружейника",
+  "en": "Armourer's bench"
+ },
+ "use_jackets": {
+  "ru": "Примерить куртки",
+  "en": "Try on the jackets"
+ },
+ "jackets_title": {
+  "ru": "Крепкие куртки",
+  "en": "Sturdy jackets"
+ },
+ "use_potiontable": {
+  "ru": "Варить зелья",
+  "en": "Brew potions"
+ },
+ "potiontable_title": {
+  "ru": "Стол зельевара",
+  "en": "Potion table"
+ },
+ "use_portrait": {
+  "ru": "Посмотреть на портрет",
+  "en": "Look at the portrait"
+ },
+ "portrait_sleeps": {
+  "ru": "Портрет спит",
+  "en": "The portrait is asleep"
+ },
+ "portrait_wakes": {
+  "ru": "Портрет просыпается",
+  "en": "A portrait wakes"
+ },
+ "use_mother": {
+  "ru": "Поговорить с мамой",
+  "en": "Talk to Mother"
+ },
+ "mother_sleeps": {
+  "ru": "Она спит",
+  "en": "She is asleep"
+ },
+ "desc_moon_blade": {
+  "ru": "Меч Лео рубит сильнее на 20 % за каждый уровень",
+  "en": "Leo's sword cuts 20% deeper at each level"
+ },
+ "desc_light_grip": {
+  "ru": "Удары и перекаты Лео тратят меньше сил",
+  "en": "Leo's swings and rolls cost less stamina"
+ },
+ "desc_runed_barrel": {
+  "ru": "Выстрелы Селены в тело ранят сильнее на 30 %",
+  "en": "Selena's body shots do 30% more damage"
+ },
+ "desc_sturdy_jacket": {
+  "ru": "Больше здоровья: +20 за каждый уровень",
+  "en": "More health: +20 at each level"
+ },
+ "desc_potion_belt": {
+  "ru": "Каждого зелья помещается на одно больше",
+  "en": "One more of every potion fits on the belt"
+ },
+ "q_observatory": {
+  "ru": "Открой обсерваторию",
+  "en": "Open the observatory"
+ },
+ "q_observatory_how": {
+  "ru": "Печать на балконе большого зала, слева от лестницы. Цена — 6 лунных эссенций.",
+  "en": "The sealed door on the gallery of the great hall, on the left. The seal costs 6 moon essences."
+ },
+ "q_telescope": {
+  "ru": "Посмотри в телескоп",
+  "en": "Look through the telescope"
+ },
+ "q_telescope_how": {
+  "ru": "Звёздный свет пробивает камень. Из него получаются пронзающие заряды.",
+  "en": "Starlight goes through stone. It makes piercing charges."
+ },
+ "q_gallery": {
+  "ru": "Найди дверь за портретами",
+  "en": "Find the door behind the portraits"
+ },
+ "q_gallery_how": {
+  "ru": "Ключ подходит к двери в конце семейной галереи. Вход с балкона большого зала.",
+  "en": "The key fits the door at the end of the family gallery. The way in is from the gallery of the great hall."
+ },
+ "q_mother": {
+  "ru": "Прогони тьму от мамы",
+  "en": "Drive the darkness from Mother"
+ },
+ "q_mother_how": {
+  "ru": "Тьма приняла её облик, но это не она. Прячься за колоннами от луча, бей в свет в груди.",
+  "en": "The darkness has taken her shape, but it is not her. Hide from the ray behind the pillars, strike the light in its chest."
+ },
+ "boss_down_darkness": {
+  "ru": "Ночь отпустила её.",
+  "en": "The night has let her go."
+ },
+ "dawn_title_mother": {
+  "ru": "Солнце",
+  "en": "The sun"
+ },
+ "dawn_text_mother": {
+  "ru": "Мама открыла глаза.",
+  "en": "Mother has opened her eyes."
+ },
+ "dawn_after_mother": {
+  "ru": "Над замком и лесом светло.",
+  "en": "It is light over the castle and the forest."
+ },
+ "needs_telescope": {
+  "ru": "Сначала загляни в телескоп",
+  "en": "Look through the telescope first"
+ },
+ "sky_bear": {
+  "ru": "Медведь",
+  "en": "The Bear"
+ },
+ "improve": {
+  "ru": "Улучшить",
+  "en": "Improve"
  }
 }

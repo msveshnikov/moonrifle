@@ -263,6 +263,15 @@ func _chain() -> void:
 	g.zones_killed.ZONE_r2_wolf_1 = 99
 	look.call("leshy", "ring2")
 	g.zones_killed.ZONE_r2_leshy_1 = 1
+	g.items = {}
+	look.call("observatory", "outside")
+	g.items.crystal = 3
+	look.call("observatory", "forge")
+	g.items.essence_moon = 6
+	look.call("observatory", "hall")
+	g.doors.INT_door_observatory = true
+	look.call("telescope", "observatory")
+	g.stations.INT_station_telescope = true
 	look.call("swamp", "ring3")
 	g.visited.ring3 = true
 	look.call("bog", "ring3")
@@ -277,6 +286,10 @@ func _chain() -> void:
 	g.doors.GATE_r4_arena = true
 	look.call("shooter", "ring4")
 	g.zones_killed.ZONE_r4_shooter_1 = 1
+	look.call("gallery", "mother")
+	g.visited.mother = true
+	look.call("mother", "mother")
+	g.cleared.mother = true
 	look.call("free", "")
 	check("the chain of tasks holds together", bad.is_empty(), " > ".join(seen) if bad.is_empty() else bad)
 	Game.s = Game.fresh()

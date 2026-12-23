@@ -723,13 +723,15 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
-	if k == "runebench":
-		for u in Game.loot.upgrades:
+	if k == "telescope":
+		_sky(list, c, d)
+	for u in Game.loot.upgrades:
+		if u.station == k:
 			list.add_child(_upgrade_row(c, k, d, u))
-	else:
-		for r in Game.loot.recipes:
-			if r.station == k and (k != "cauldron" or (r.make.keys()[0] in Game.POTIONS) == _potions):
-				list.add_child(_recipe_row(c, k, d, r))
+	for r in Game.loot.recipes:
+		var flask: bool = r.make.keys()[0] in Game.POTIONS
+		if r.station == k and (k != "cauldron" or flask == _potions) or k == "potiontable" and flask:
+			list.add_child(_recipe_row(c, k, d, r))
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.follow_focus = true
@@ -738,6 +740,41 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - (308 if k == "cauldron" else 250)))
 	v.add_child(UiKit.button(Tx.t("back"), back, 20))
 	fr.reset_size()
+	_fit(sc, list, fr, root.size.y - (308 if k == "cauldron" else 250))
+
+
+## The forest from above: every ring with its sun or its night, and the starlight of the lens.
+## Wrapped lines know their height only a frame later.
+func _fit(sc: ScrollContainer, list: Control, fr: Control, most: float) -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if not is_instance_valid(sc) or not is_instance_valid(list) or not is_instance_valid(fr):
+			return
+		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, most)
+		fr.reset_size()
+
+
+func _sky(list: Control, c: Control, d: Dictionary) -> void:
+	var t := UiKit.label(Tx.t("telescope_long"), 16, UiKit.DIM)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 590
+	list.add_child(t)
+	var near := true                               # the first dark ring can be seen, those behind it cannot
+	for l: String in Game.RINGS:
+		var up := Game.cleared(l)
+		var name := UiKit.label(Tx.t(l), 21, UiKit.GOLD if up else UiKit.TEXT, "bold")
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var who: String = {"outside": "bear", "ring2": "leshy", "ring3": "mire", "ring4": "shooter"}[l]
+		var what: String = Tx.t("sky_dawn") if up else (Tx.t("sky_night", [Tx.t("sky_bear") if who == "bear" else str(CreatureVisuals.data(who)["name_" + Game.lang()])]) if near else Tx.t("sky_far"))
+		list.add_child(_row([name, UiKit.label(what, 18, UiKit.GOLD if up else (UiKit.MOON if near else UiKit.DIM))]))
+		near = near and up
+	var left: float = world.harvest_left(d.name)
+	var b := UiKit.button(Tx.t("star_light") if left <= 0.0 else Tx.t("star_wait", ["%d:%02d" % [int(left) / 60, int(left) % 60]]), func():
+		world.take_starlight(d)
+		_fill(c, "telescope", d)
+		_focus(c), 19)
+	b.disabled = left > 0.0
+	list.add_child(b)
 
 
 ## What she has, above the recipes.
@@ -745,7 +782,8 @@ func _stock(k: String) -> Control:
 	var h := HFlowContainer.new()
 	h.custom_minimum_size.x = 610
 	h.add_theme_constant_override("h_separation", 14)
-	var items: Array = {"cauldron": Game.TROPHIES + Game.PLANTS + Game.ESSENCES + Game.POTIONS, "anvil": Game.ESSENCES + Game.AMMO, "runebench": Game.ESSENCES + ["claw", "crystal"]}[k]
+	var items: Array = {"cauldron": Game.TROPHIES + Game.PLANTS + Game.ESSENCES + Game.POTIONS, "anvil": Game.ESSENCES + Game.AMMO, "runebench": Game.ESSENCES + ["claw", "crystal"], "telescope": ["essence_pierce", "ammo_pierce"],
+		"potiontable": Game.TROPHIES + Game.PLANTS + Game.ESSENCES + Game.POTIONS}.get(k, ["essence_moon"] + Game.TROPHIES)
 	for i in items:
 		var n := Game.count(i)
 		if n == 0 and i not in ["essence_moon", "ammo_moon"]:
@@ -792,7 +830,7 @@ func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var parts := [UiKit.cost_row(r.use), arrow, made, gap]
 	if not open:
-		parts.append(UiKit.label(Tx.t("needs_plant"), 16, UiKit.DIM))
+		parts.append(UiKit.label(Tx.t("needs_telescope" if r.needs == "INT_station_telescope" else "needs_plant"), 16, UiKit.DIM))
 	else:
 		var most := 0
 		while most < 99 and Game.can_pay(r.use, most + 1):
@@ -842,7 +880,7 @@ func _upgrade_row(c: Control, k: String, d: Dictionary, u: Dictionary) -> Contro
 		parts.append(UiKit.label(Tx.t("bought"), 18, UiKit.MOON))
 	else:
 		parts.append(UiKit.cost_row(u.levels[lv].cost))
-		var b := UiKit.button(Tx.t("buy"), func():
+		var b := UiKit.button(Tx.t("buy" if k == "runebench" else "improve"), func():
 			if world.spend_upgrade(u):
 				world.crafted(k, d, {}, true)
 				_fill(c, k, d)

@@ -56,6 +56,8 @@ static func data(kind: String) -> Dictionary:
 		for k in _db:                              # where the back is: known for the first animals, two thirds up for the others
 			if _db[k] is Dictionary and _db[k].has("size_m") and not _db[k].has("shoulder_m"):
 				_db[k]["shoulder_m"] = float(_db[k].size_m[1]) * 0.66
+			if _db[k] is Dictionary and _db[k].has("walk_speed") and not _db[k].has("run_speed"):      # the darkness has one pace; going home it hurries
+				_db[k]["run_speed"] = float(_db[k].walk_speed) * 1.8
 	if not _db.has(kind):
 		_db[kind] = JSON.parse_string(FileAccess.get_file_as_string(DIR + kind + ".json"))
 	return _db[kind]

@@ -1,0 +1,233 @@
+{
+ "id": "gallery",
+ "title": "Family gallery",
+ "format": 1,
+ "note": "Godot coordinates, metres. yaw = degrees around +Y, front = +Z at yaw 0.",
+ "rect": {"x": [-4, 4], "z": [-10, 10]},
+ "size": [8, 20, 7],
+ "kill_y": -4.0,
+ "music": "castle",
+ "light_range": 0.9,
+ "portraits": [{"who": "heirs", "pos": [-3.97, 2.15, 5.0], "yaw": 90, "scale": 1.42}, {"who": "mother", "pos": [3.97, 2.15, 1.0], "yaw": 270, "scale": 1.42}, {"who": "leshy", "pos": [-3.97, 2.15, 0.0], "yaw": 90, "scale": 1.42}, {"who": "mire", "pos": [3.97, 2.15, -3.6], "yaw": 270, "scale": 1.42}, {"who": "shooter", "pos": [-3.97, 2.15, -5.0], "yaw": 90, "scale": 1.42}, {"who": "darkness", "pos": [3.97, 2.15, -8.2], "yaw": 270, "scale": 1.42}],
+ "markers": [
+  {"name": "MARK_spawn_from_hall", "pos": [2.4, 0, 4.0], "yaw": 270},
+  {"name": "MARK_spawn_from_mother", "pos": [0.0, 0, -8.2], "yaw": 0},
+  {"name": "MARK_spawn", "pos": [2.4, 0, 4], "yaw": 270},
+  {"name": "MARK_felix_gallery", "pos": [1.3, 0, 6.3], "yaw": 215, "note": "on the rug, turned to the heirs"}
+ ],
+ "doors": [
+  {"name": "INT_door_hall", "target": "hall", "kind": "door", "instance": "INT_door_hall", "pos": [4, 0, 4], "yaw": 270, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [2.9, 0, 4.0], "use_radius": 1.6},
+  {"name": "INT_door_mother", "target": "mother", "kind": "door", "instance": "INT_door_mother", "pos": [0, 0, -10], "yaw": 0, "locked": false, "spawn": "MARK_spawn_from_mother", "use": [0.0, 0, -8.9], "use_radius": 1.6, "needs": "ring4", "closed": "mother_locked"}
+ ],
+ "stations": [
+  {"name": "INT_station_p_heirs", "instance": "", "portrait": "heirs", "pos": [-3.6, 0, 5.0], "yaw": 90, "radius": 1.5, "stand": [-2.3, 0, 5.0], "stand_yaw": 270, "fx": [-3.7, 2.2, 5.0]},
+  {"name": "INT_station_p_mother", "instance": "", "portrait": "mother", "pos": [3.6, 0, 1.0], "yaw": 270, "radius": 1.5, "stand": [2.3, 0, 1.0], "stand_yaw": 90, "fx": [3.7, 2.2, 1.0]},
+  {"name": "INT_station_p_leshy", "instance": "", "portrait": "leshy", "pos": [-3.6, 0, 0.0], "yaw": 90, "radius": 1.5, "stand": [-2.3, 0, 0.0], "stand_yaw": 270, "fx": [-3.7, 2.2, 0.0]},
+  {"name": "INT_station_p_mire", "instance": "", "portrait": "mire", "pos": [3.6, 0, -3.6], "yaw": 270, "radius": 1.5, "stand": [2.3, 0, -3.6], "stand_yaw": 90, "fx": [3.7, 2.2, -3.6]},
+  {"name": "INT_station_p_shooter", "instance": "", "portrait": "shooter", "pos": [-3.6, 0, -5.0], "yaw": 90, "radius": 1.5, "stand": [-2.3, 0, -5.0], "stand_yaw": 270, "fx": [-3.7, 2.2, -5.0]},
+  {"name": "INT_station_p_darkness", "instance": "", "portrait": "darkness", "pos": [3.6, 0, -8.2], "yaw": 270, "radius": 1.5, "stand": [2.3, 0, -8.2], "stand_yaw": 90, "fx": [3.7, 2.2, -8.2]}
+ ],
+ "lights": [
+  {"name": "INT_light_gallery_1", "pos": [3.0, 1.4, 7.5], "yaw": 270, "title": "candelabra by the window", "instances": 3},
+  {"name": "INT_light_gallery_2", "pos": [-3.0, 1.4, 2.5], "yaw": 90, "title": "candelabra in the middle", "instances": 2},
+  {"name": "INT_light_gallery_3", "pos": [-3.1, 1.4, -8.3], "yaw": 90, "title": "candelabra by the locked door", "instances": 3}
+ ],
+ "areas": [],
+ "colliders": [
+  {"name": "ceiling", "min": [-4, 5.9, -10], "max": [4, 6.4, 10]}
+ ],
+ "fx": [],
+ "cameras": [
+  {"name": "concept", "concept": null, "pos": [0.9, 1.8, 8.6], "target": [-0.5, 1.8, -6], "fov": 72},
+  {"name": "door", "concept": null, "pos": [0, 1.8, -2.4], "target": [0, 1.9, -10], "fov": 74}
+ ],
+ "lighting": {
+  "default": "dark_room",
+  "presets": {
+   "night": {
+    "lit": "base",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.42,
+     0.42,
+     0.62
+    ],
+    "ambient_energy": 0.42,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "beams": 0.18,
+    "gain": {
+     "fire": 1.5,
+     "candle": 1.8,
+     "moon": 1.5,
+     "magic": 1.8
+    }
+   },
+   "dark_room": {
+    "lit": "none",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.26,
+     0.36,
+     0.74
+    ],
+    "ambient_energy": 0.66,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 0.92,
+    "contrast": 1.06,
+    "beams": 0.2,
+    "gain": {
+     "fire": 1.5,
+     "candle": 1.8,
+     "moon": 1.875,
+     "magic": 1.8
+    }
+   },
+   "lit_room": {
+    "lit": "all",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.62,
+     0.5,
+     0.46
+    ],
+    "ambient_energy": 0.5670000000000001,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.12,
+    "contrast": 1.06,
+    "beams": 0.24,
+    "gain": {
+     "fire": 1.5,
+     "candle": 1.8,
+     "moon": 1.5,
+     "magic": 1.8
+    }
+   }
+  }
+ },
+ "instances": [
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [-2, 0, -8], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [-2, 4, -8], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [-2, 0, -4], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [-2, 4, -4], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [-2, 0, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [-2, 4, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [-2, 0, 4], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [-2, 4, 4], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [-2, 0, 8], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [-2, 4, 8], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [2, 0, -8], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [2, 4, -8], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [2, 0, -4], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [2, 4, -4], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [2, 0, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [2, 4, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [2, 0, 4], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [2, 4, 4], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_checker_4x4", "lib": "architecture", "pos": [2, 0, 8], "yaw": 0.0, "group": "structure"},
+  {"asset": "vault_4x4", "lib": "architecture", "pos": [2, 4, 8], "yaw": 0.0, "group": "structure"},
+  {"asset": "wall_window_4x4", "lib": "architecture", "pos": [-2, 0, 10], "yaw": 180, "group": "structure", "light": "always"},
+  {"asset": "wall_window_4x4", "lib": "architecture", "pos": [2, 0, 10], "yaw": 180, "group": "structure", "light": "always"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 0, -8], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 0, -4], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 0, 0], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 0, 4], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 0, 8], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 0, -8], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 0, -4], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 0, 0], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 0, 8], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-2, 4, -10], "yaw": 0, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [2, 4, -10], "yaw": 0, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-2, 4, 10], "yaw": 180, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [2, 4, 10], "yaw": 180, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 4, -8], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 4, -4], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 4, 0], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 4, 4], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [-4, 4, 8], "yaw": 90, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 4, -8], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 4, -4], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 4, 0], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 4, 4], "yaw": 270, "group": "structure"},
+  {"asset": "wall_4x4", "lib": "architecture", "pos": [4, 4, 8], "yaw": 270, "group": "structure"},
+  {"asset": "wall_2x4", "lib": "architecture", "pos": [-3, 0, -10], "yaw": 0.0, "group": "structure"},
+  {"asset": "wall_2x4", "lib": "architecture", "pos": [3, 0, -10], "yaw": 0.0, "group": "structure"},
+  {"asset": "wall_door_4x4", "lib": "architecture", "pos": [4, 0, 4], "yaw": 270, "group": "structure", "id": "INT_door_hall"},
+  {"asset": "door_passage", "lib": "architecture", "pos": [4.5, 0, 4.0], "yaw": 270, "group": "structure", "no_light": true},
+  {"asset": "wall_door_4x4", "lib": "architecture", "pos": [0, 0, -10], "yaw": 0, "group": "structure", "id": "INT_door_mother"},
+  {"asset": "door_passage", "lib": "architecture", "pos": [0.0, 0, -10.5], "yaw": 0, "group": "structure", "no_light": true},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [-4, 0, -6], "yaw": 90, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [-4, 0, -2], "yaw": 90, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [-4, 0, 2], "yaw": 90, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [-4, 0, 6], "yaw": 90, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [4, 0, -6], "yaw": 270, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [4, 0, -2], "yaw": 270, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [4, 0, 2], "yaw": 270, "group": "structure"},
+  {"asset": "pilaster_4", "lib": "architecture", "pos": [4, 0, 6], "yaw": 270, "group": "structure"},
+  {"asset": "rug_runner_8", "lib": "architecture", "pos": [0, 0.002, 4.6], "yaw": 0.0, "group": "structure"},
+  {"asset": "rug_runner_8", "lib": "architecture", "pos": [0, 0.002, -4.6], "yaw": 0.0, "group": "structure"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [3.35, 0, -1.3], "yaw": 270, "scale": 0.66, "group": "structure"},
+  {"asset": "bust", "lib": "props", "pos": [3.35, 0.72, -1.3], "yaw": 270, "scale": 0.72, "group": "dressing"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [-3.35, 0, -2.55], "yaw": 90, "scale": 0.66, "group": "structure"},
+  {"asset": "armor_stand", "lib": "props", "pos": [-3.35, 0.72, -2.55], "yaw": 90, "scale": 0.72, "group": "dressing"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [3.35, 0, -5.9], "yaw": 270, "scale": 0.66, "group": "structure"},
+  {"asset": "bust", "lib": "props", "pos": [3.35, 0.72, -5.9], "yaw": 270, "scale": 0.72, "group": "dressing"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [-3.35, 0, 7.9], "yaw": 90, "scale": 0.66, "group": "structure"},
+  {"asset": "armor_stand", "lib": "props", "pos": [-3.35, 0.72, 7.9], "yaw": 90, "scale": 0.72, "group": "dressing"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [3.35, 0, 9.1], "yaw": 270, "scale": 0.66, "group": "structure"},
+  {"asset": "bust", "lib": "props", "pos": [3.35, 0.72, 9.1], "yaw": 270, "scale": 0.72, "group": "dressing"},
+  {"asset": "candelabrum", "lib": "props", "pos": [3.3, 0, 7.5], "yaw": 270, "group": "dressing", "light": "INT_light_gallery_1"},
+  {"asset": "candelabrum", "lib": "props", "pos": [-3.3, 0, 6.75], "yaw": 90, "group": "dressing", "light": "INT_light_gallery_1", "no_light": true},
+  {"asset": "candelabrum", "lib": "props", "pos": [-3.3, 0, 2.5], "yaw": 90, "group": "dressing", "light": "INT_light_gallery_2"},
+  {"asset": "candelabrum", "lib": "props", "pos": [3.3, 0, -0.35], "yaw": 270, "group": "dressing", "light": "INT_light_gallery_2", "no_light": true},
+  {"asset": "candelabrum", "lib": "props", "pos": [-2.95, 0, -8.6], "yaw": 90, "group": "dressing", "light": "INT_light_gallery_3"},
+  {"asset": "candelabrum", "lib": "props", "pos": [2.6, 0, -9.3], "yaw": 270, "group": "dressing", "light": "INT_light_gallery_3", "no_light": true},
+  {"asset": "wall_sconce", "lib": "props", "pos": [3.62, 2.2, 6], "yaw": 270, "group": "dressing", "light": "base", "range": 3.4},
+  {"asset": "wall_sconce", "lib": "props", "pos": [-3.62, 2.2, 6], "yaw": 90, "group": "dressing", "light": "base", "range": 3.4, "no_light": true},
+  {"asset": "wall_sconce", "lib": "props", "pos": [3.62, 2.2, 2], "yaw": 270, "group": "dressing", "light": "base", "range": 3.4, "no_light": true},
+  {"asset": "wall_sconce", "lib": "props", "pos": [-3.62, 2.2, 2], "yaw": 90, "group": "dressing", "light": "base", "range": 3.4},
+  {"asset": "wall_sconce", "lib": "props", "pos": [3.62, 2.2, -2], "yaw": 270, "group": "dressing", "light": "base", "range": 3.4},
+  {"asset": "wall_sconce", "lib": "props", "pos": [-3.62, 2.2, -2], "yaw": 90, "group": "dressing", "light": "base", "range": 3.4, "no_light": true},
+  {"asset": "wall_sconce", "lib": "props", "pos": [3.62, 2.2, -6], "yaw": 270, "group": "dressing", "light": "base", "range": 3.4, "no_light": true},
+  {"asset": "wall_sconce", "lib": "props", "pos": [-3.62, 2.2, -6], "yaw": 90, "group": "dressing", "light": "base", "range": 3.4},
+  {"asset": "banner", "lib": "props", "pos": [-2.9, 3.7, -9.84], "yaw": 0, "scale": 0.72, "group": "dressing"},
+  {"asset": "banner", "lib": "props", "pos": [2.9, 3.7, -9.84], "yaw": 0, "scale": 0.72, "group": "dressing"},
+  {"asset": "chandelier", "lib": "props", "pos": [0, 5.7, 3.0], "yaw": 20, "scale": 1.05, "group": "dressing", "light": "INT_light_gallery_1", "no_light": true},
+  {"asset": "chandelier", "lib": "props", "pos": [0, 5.7, -4.6], "yaw": 50, "scale": 1.05, "group": "dressing", "light": "INT_light_gallery_3"},
+  {"asset": "armchair", "lib": "props", "pos": [-1.7, 0, 8.6], "yaw": 160, "group": "dressing"},
+  {"asset": "table", "lib": "props", "pos": [0, 0, 9.05], "yaw": 180, "scale": 0.8, "group": "dressing"},
+  {"asset": "book_pile", "lib": "props", "pos": [0.2, 0.66, 9.0], "yaw": 30, "scale": 0.6, "group": "dressing"}
+ ]
+}

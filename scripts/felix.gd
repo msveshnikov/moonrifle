@@ -50,6 +50,8 @@ func _choose(why: String) -> Dictionary:
 		if a.trigger.on == why:
 			list.append(a)
 			sum += float(a.trigger.get("weight", 1))
+	if why == "enter" and level == "mother" and Game.cleared(level):
+		return pop.post("FELIX_mother_bed")
 	if list.is_empty():
 		return pop.data.actors[0] if pop.data.actors.size() > 0 else {}
 	if why == "enter" and not Game.s.visited.has(level) and pop.data.felix.has("first"):

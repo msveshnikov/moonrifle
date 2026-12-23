@@ -11,6 +11,9 @@ const HELPER_NID := 90000
 var level: Node3D
 var level_id := ""
 var wisps: WispField                      ## the lights of the swamp
+var portraits := {}                         ## who -> Portrait, in the family gallery
+var sleeper: Mother                         ## only in her own room
+var dummies: TrainingDummies                ## only in the armoury
 var layout := {}
 var pop: Population
 var felix: Felix
@@ -218,7 +221,15 @@ func _make_hero() -> void:
 		hero.lit_sword.connect(func(_leo): coop.charge_sword())
 	hero.died.connect(_on_died)
 	hero.hurt_by.connect(func(a: float): ui.hurt(a))
+	_jacket()
 	hero.sunk.connect(_swallowed)
+
+
+## The jackets of the armoury: more health for whoever wears one.
+func _jacket() -> void:
+	var m := Game.effect("health_max", 100.0)
+	hero.health += maxf(0.0, m - hero.max_health)
+	hero.max_health = m
 
 
 ## What any hero does to the world, the puppet of another player too.
@@ -363,6 +374,7 @@ func _build(id: String, why: String) -> void:
 	_collect_interactables()
 	coop.decide(id)
 	felix = Felix.make(pop, id, "enter" if why == "join" else why, coop.felix_post(id))
+	_rooms()
 	if felix:
 		felix.says.connect(ui.felix_says)
 		felix.spoke.connect(coop.felix_said)
@@ -387,11 +399,52 @@ func _build(id: String, why: String) -> void:
 
 
 func _preset_for(id: String) -> String:
-	if wild():
+	if wild() or id == "mother":
 		return "dawn" if Game.cleared(id) else "night"
 	if Game.lit_count(id) >= layout.lights.size() and layout.lights.size() > 0:
 		return "lit_room"
 	return layout.lighting.default
+
+
+## What only the rooms of stage 2 have: portraits that wake, the dummies, the mother.
+func _rooms() -> void:
+	sleeper = null
+	dummies = null
+	portraits.clear()
+	for d in layout.get("portraits", []):
+		var up := portrait_awake(d.who)
+		var seen: bool = Game.s.said.has("portrait_" + d.who)
+		var p := Portrait.make(d.who, 1.0 if up and seen else 0.0)
+		level.add_child(p)
+		p.position = LevelBuilder.v3(d.pos)
+		p.rotation_degrees.y = float(d.yaw)
+		p.scale = Vector3.ONE * float(d.scale)
+		portraits[d.who] = p
+	if layout.has("mother"):
+		sleeper = Mother.make(level, layout.mother, Game.cleared(level_id))
+	var names := []
+	for i in layout.instances:
+		if i.asset == "training_dummy" and i.has("id"):
+			names.append(i.id)
+	if not names.is_empty():
+		dummies = TrainingDummies.make(self, names)
+		level.add_child(dummies)
+
+
+static func portrait_awake(who: String) -> bool:
+	return Game.cleared({"heirs": "outside", "leshy": "ring2", "mire": "ring3", "shooter": "ring4"}.get(who, "mother"))
+
+
+## A portrait wakes the first time somebody walks up to it after its dawn.
+func _portraits() -> void:
+	for who in portraits:
+		var p: Portrait = portraits[who]
+		if p.life < 0.01 and portrait_awake(who) and p.global_position.distance_to(hero.global_position) < 6.0 and not p.has_meta("wakes"):
+			p.set_meta("wakes", true)
+			p.wake()
+			Game.s.said["portrait_" + who] = true
+			Sfx.play_at("circle", p.global_position, -8.0)
+			ui.toast(Tx.t("portrait_wakes"), UiKit.MOON)
 
 
 func _quality() -> void:
@@ -492,6 +545,8 @@ func _on_fired(from: Vector3, to: Vector3, ammo: String, hit: Dictionary, by: He
 		strike_gates(to, ammo.trim_prefix("ammo_"))
 	if wisps:
 		wisps.shot(from, to)
+	if dummies:
+		dummies.shot(from, to, float(a.area.radius) if a.has("area") else 0.0)
 	Sfx.play_at({"ammo_moon": "shot_moon", "ammo_fire": "shot_fire", "ammo_burst": "shot_burst", "ammo_pierce": "shot_pierce"}[ammo], from, 2.0)
 	var b: Beast = hit.beast
 	if b or hit.world:
@@ -701,7 +756,7 @@ func _on_killed(b: Beast, weak: bool) -> void:
 
 ## Also after a kill on the other side, or when a partner has left and fewer kills are enough.
 func check_ring() -> void:
-	if wild() and pop and Game.ring_ready(level_id, pop.data.ring):
+	if (wild() or level_id == "mother") and pop and Game.ring_ready(level_id, pop.data.ring):
 		_dawn()
 	elif level_id != "outside" and not Game.s.ring1 and Game.ring_ready("outside", Population.load_data("outside").ring):
 		dawn_breaks("outside")
@@ -716,6 +771,10 @@ func dawn_breaks(id: String) -> void:
 
 
 func _drop(item: String, n: int, at: Vector3) -> void:
+	if not wild():                                 # at home nothing has to be carried back
+		Game.give(item, n)
+		ui.item_toast(item, n)
+		return
 	var a := randf() * TAU
 	var p := at + Vector3(cos(a), 0, sin(a)) * randf_range(0.35, 0.9)
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 3.0, Hero.LAYER_WORLD)
@@ -754,6 +813,8 @@ func _dawn() -> void:
 		b.set_mood(true)
 	Sfx.play("dawn", 0.0)
 	Sfx.set_theme("dawn")
+	if sleeper:
+		await _she_wakes()
 	await ui.flash_to(Color(1.0, 0.86, 0.66), 1.4)
 	if level_id == id and level:
 		preset = "dawn"
@@ -775,8 +836,18 @@ func _dawn() -> void:
 			felix.speak(Tx.felix().dawn[0])
 		else:
 			felix.say(id + "_dawn")
+	if sleeper and level_id == id:                  # she has got up in the light
+		sleeper.stand_up()
 	Game.save()
 	_dawn_running = false
+
+
+## The last sunrise begins at her bed: the camera of the hero turns to her, the veil falls, she opens her eyes.
+func _she_wakes() -> void:
+	if hero.alive and not busy:
+		var v := sleeper.global_position - hero.global_position
+		create_tween().tween_property(hero, "cam_yaw", hero.cam_yaw + angle_difference(hero.cam_yaw, atan2(v.x, v.z) + PI), 1.2).set_trans(Tween.TRANS_SINE)
+	await sleeper.wake()
 
 
 # ------------------------------------------------------------------ death
@@ -960,6 +1031,10 @@ func _describe(i: Dictionary) -> Dictionary:
 		return {"text": Tx.t("too_dark"), "ok": false}
 	if d.has("letter"):
 		return {"text": Tx.t("use_letter"), "ok": true}
+	if d.has("portrait"):
+		return {"text": Tx.t("use_portrait"), "ok": true} if portrait_awake(d.portrait) else {"text": Tx.t("portrait_sleeps"), "ok": false}
+	if k == "mother" and not Game.cleared("mother"):
+		return {"text": Tx.t("mother_sleeps"), "ok": false}
 	if k == "shards" and (Game.shards() < 3 or Game.s.stations.has(d.name)):
 		return {"text": Tx.t("shards_set") if Game.s.stations.has(d.name) else Tx.t("shards_need", [Game.shards()]), "ok": false}
 	if k == "circle" and not Game.cleared(level_id):
@@ -1148,6 +1223,17 @@ func _use_station(d: Dictionary) -> void:
 	if Game.loot.harvest.has(d.name):
 		harvest(d)
 		return
+	if d.has("portrait") or d.name == "INT_station_mother":
+		Sfx.play("page", -6.0)
+		menus.letter("p_" + d.portrait if d.has("portrait") else "mother")
+		return
+	if d.name == "INT_station_telescope" and not Game.s.stations.has(d.name):
+		Game.s.stations[d.name] = true              # the first look: she knows how starlight goes through stone, and has some
+		pop.trigger("station:" + d.name)
+		station_found(d.name)
+		Game.give("ammo_pierce", 2)
+		ui.item_toast("ammo_pierce", 2)
+		Game.changed.emit()
 	if d.name == "INT_station_circle":
 		menus.circle(circle_ways())
 		return
@@ -1214,8 +1300,22 @@ func spend_upgrade(u: Dictionary) -> bool:
 	if not Game.pay(u.levels[lv].cost):
 		return false
 	Game.s.upgrades[u.id] = lv + 1
+	_jacket()
 	Game.changed.emit()
 	return true
+
+
+## Starlight from the lens of the telescope, once in a while: nobody stands before a red crystal without a charge.
+func take_starlight(d: Dictionary) -> void:
+	if harvest_left(d.name) > 0.0:
+		return
+	var h: Dictionary = Game.loot.starlight
+	Game.s.harvest[d.name] = float(Game.s.time) + float(h.regrow_s)
+	hero.gesture("cast")
+	pop.trigger("station:" + d.name)
+	Sfx.play("harvest", -2.0)
+	Game.give(h.item, int(h.count))
+	ui.item_toast(h.item, int(h.count))
 
 
 # ------------------------------------------------------------------ pause
@@ -1340,6 +1440,10 @@ func _process(dt: float) -> void:
 			hero.input.take("interact")
 	else:
 		use = {}
+	if level_id == "mother" and hero.alive and not busy and not Game.cleared("mother"):
+		Game.recharge(dt)                          # the great window lets the moon in
+	if not portraits.is_empty():
+		_portraits()
 	if wild() and hero.alive and not busy:
 		_pick_up()
 		Game.recharge(dt)
@@ -1420,7 +1524,7 @@ func _quests(dt: float) -> void:
 	_quest_t = 0.25
 	for id in Quests.update():
 		quest_over(id)
-	if wild() and not busy:
+	if (wild() or level_id == "mother") and not busy:
 		check_ring()
 	var next := Quests.step()
 	if next.id != step.get("id", "") or next.felix != step.get("felix", ""):

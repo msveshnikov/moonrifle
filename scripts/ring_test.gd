@@ -1,6 +1,6 @@
 extends "res://scripts/autotest.gd"
 ## --rings=<level>[:<part>+<part>] [--hero=leo]: a bot walks and fights through a new place, headless and fast.
-## parts: walk (every path from end to end, without beasts), gates, beasts (one of each kind), boss, dawn. Without parts: all of them.
+## parts of a room: room (every lamp, station and door on foot). parts: walk (every path from end to end, without beasts), gates, beasts (one of each kind), boss, dawn. Without parts: all of them.
 ##   godot --headless --fixed-fps 60 --path . -- --rings=ring2:boss --hero=leo        see tools/ring_test.sh
 
 const Brain := preload("res://scripts/ring_brain.gd")
@@ -12,7 +12,7 @@ var id := ""
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	id = str(Game.flags.rings).get_slice(":", 0)
-	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "boss", "dawn"])
+	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
 	seed(int(Game.flags.get("seed", 5)))
 	Game.settings.lang = "ru"
 	Game.s = Game.test_state(id)
@@ -43,6 +43,178 @@ func _calm(on: bool) -> void:
 				b.remove_from_group("beasts")
 			else:
 				b.add_to_group("beasts")
+
+
+# ------------------------------------------------------------------ the castle: every new door, sealed first, then in and out again
+func _castle() -> void:
+	for x in ["observatory", "armory", "potions"]:
+		Game.s.doors.erase("INT_door_" + x)
+	Game.s.items = {"ammo_moon": 6, "essence_moon": 1}
+	for way in [["hall", "observatory"], ["hall", "armory"], ["forge", "potions"], ["hall", "gallery"], ["gallery", "mother"]]:
+		if world.level_id != way[0]:
+			await world.go(way[0], "MARK_spawn")
+		_attach_bot()
+		var d: Dictionary = world.layout.doors.filter(func(o): return o.target == way[1])[0]
+		hero.teleport(LevelBuilder.v3(d.use) + Vector3.UP * 0.1, float(d.yaw) + 180.0)
+		await wait(0.5)
+		check("at the door of " + way[1], world.use.get("kind", "") == "door" and world.use.data.name == d.name, world.use.get("text", hero.global_position))
+		if d.has("cost"):
+			check("sealed, too dear", not world.use.get("ok", true) and world.use.has("cost"))
+			bot.press("interact")
+			await wait(0.4)
+			check("stays shut", not Game.door_open(d.name) and world.level_id == way[0])
+			for k in d.cost:
+				Game.s.items["fang" if k == "trophy_any" else k] = int(d.cost[k])
+			await wait(0.3)
+			bot.press("interact")
+			check("the seal breaks", await until(func(): return Game.door_open(d.name) and not world.busy, 6.0))
+			check("and it was paid", Game.count("essence_moon") == 0, Game.count("essence_moon"))
+			await wait(0.4)
+		if d.has("needs"):
+			check("open by the story", world.use.get("ok", false), world.use.get("text", "-"))
+		bot.press("interact")
+		check("inside " + way[1], await until(func(): return world.level_id == way[1] and not world.busy, 12.0), world.level_id)
+		await wait(0.6)
+		check("on the floor", hero.is_on_floor(), hero.global_position)
+		if way[1] == "gallery":
+			continue
+		bot.press("interact")                        # the door is right behind her
+		var back: Dictionary = world.layout.doors.filter(func(o): return o.target == way[0])[0]
+		if world.level_id == way[1] and world.use.get("kind", "") != "door":
+			hero.teleport(LevelBuilder.v3(back.use) + Vector3.UP * 0.1, 0)
+			await wait(0.4)
+			bot.press("interact")
+		check("and out again", await until(func(): return world.level_id == way[0] and not world.busy, 12.0), world.level_id)
+		await wait(0.4)
+
+
+# ------------------------------------------------------------------ a room of the castle
+## The way over the floor, found with the body of the hero on a grid of 25 cm. Empty when there is none.
+func _route(to: Vector3, near: float) -> Array:
+	var r: Dictionary = world.layout.rect
+	var x0 := float(r.x[0])
+	var z0 := float(r.z[0])
+	var nx := int((float(r.x[1]) - x0) * 4.0) + 1
+	var nz := int((float(r.z[1]) - z0) * 4.0) + 1
+	var space := hero.get_world_3d().direct_space_state
+	var c := CapsuleShape3D.new()
+	c.radius = 0.36
+	c.height = 1.3
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = c
+	q.collision_mask = Hero.LAYER_WORLD
+	q.exclude = [hero.get_rid()]
+	var floor_at := {}
+	var at := func(i: Vector2i, y: float) -> float:             # height of the ground there, or INF
+		if not floor_at.has(i):
+			var p := Vector3(x0 + i.x * 0.25, y + 1.0, z0 + i.y * 0.25)
+			var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 1.5, Hero.LAYER_WORLD, [hero.get_rid()]))
+			floor_at[i] = INF
+			if g:
+				q.transform.origin = g.position + Vector3.UP * 0.92
+				if space.intersect_shape(q, 1).is_empty():
+					floor_at[i] = g.position.y
+		return floor_at[i]
+	var start := Vector2i(roundi((hero.global_position.x - x0) * 4.0), roundi((hero.global_position.z - z0) * 4.0))
+	floor_at[start] = hero.global_position.y
+	var came := {start: start}
+	var open := [start]
+	while not open.is_empty():
+		var i: Vector2i = open.pop_front()
+		var p := Vector3(x0 + i.x * 0.25, 0, z0 + i.y * 0.25)
+		if Vector2(p.x - to.x, p.z - to.z).length() < near:
+			var way := [p]
+			while came[i] != i:
+				i = came[i]
+				way.push_front(Vector3(x0 + i.x * 0.25, 0, z0 + i.y * 0.25))
+			return way
+		for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var j: Vector2i = i + s
+			if came.has(j) or j.x < 0 or j.y < 0 or j.x >= nx or j.y >= nz or not is_finite(at.call(j, floor_at[i])) or floor_at[j] - floor_at[i] > (0.26 if s.y else 0.135) or floor_at[i] - floor_at[j] > 0.3:
+				continue
+			came[j] = i
+			open.append(j)
+	return []
+
+
+func _go_to(to: Vector3, near: float) -> bool:
+	var way := _route(to, near)
+	if way.is_empty():
+		note("     no way from %s to %s" % [hero.global_position, to])
+		return false
+	for i in range(0, way.size(), 2):
+		if not await walk_to(Vector3(way[i].x, hero.global_position.y, way[i].z), 0.3, 3.0):
+			note("     stuck at %s on the way to %s" % [hero.global_position, way[i]])
+			return false
+	return await walk_to(Vector3(way[-1].x, hero.global_position.y, way[-1].z), 0.2, 3.0)
+
+
+## On foot to every lamp, station and door of the room, and uses them.
+func _room() -> void:
+	_calm(true)
+	hero.invulnerable = 9999.0
+	hero.teleport(LevelBuilder.v3((world.level.find_child("MARK_spawn", true, false) as Node3D).get_meta("data").pos) + Vector3.UP * 0.05, 0)
+	await wait(0.4)
+	Game.s.lit.erase(id)
+	for l in world.layout.lights:
+		var ok := await _go_to(LevelBuilder.v3(l.pos), 1.25)
+		check("on foot to " + l.name, ok and world.use.get("kind", "") == "light" and world.use.data.name == l.name, world.use.get("text", hero.global_position))
+		if ok:
+			bot.press("interact")
+			await wait(0.6)
+			check("it burns", Game.is_lit(id, l.name))
+	if not world.layout.lights.is_empty():
+		check("the room is lit", world.preset == "lit_room", world.preset)
+	for s in world.layout.stations:
+		var ok := await _go_to(LevelBuilder.v3(s.stand), 0.5)
+		await wait(0.3)
+		check("on foot to " + s.name, ok and world.use.get("kind", "") == "station" and world.use.data.name == s.name, world.use.get("text", hero.global_position))
+		if not world.use.get("ok", false):
+			note("     closed: " + str(world.use.get("text", "-")))
+			continue
+		bot.press("interact")
+		await wait(0.5)
+		check("it opens", world.menus.is_open())
+		if s.name == "INT_station_telescope":
+			check("the first look gives charges", Game.s.stations.has(s.name) and Game.ammo_known("ammo_pierce"))
+			var n := Game.count("essence_pierce")
+			world.take_starlight(s)
+			check("starlight once", Game.count("essence_pierce") > n and world.harvest_left(s.name) > 100.0, Game.count("essence_pierce"))
+		for u in Game.loot.upgrades:
+			if "INT_station_" + str(u.station) == s.name:
+				for k in u.levels[0].cost:
+					Game.s.items[k] = 20
+				var h0 := hero.max_health
+				check("sells " + u.id, world.spend_upgrade(u) and int(Game.s.upgrades[u.id]) == 1)
+				if u.levels[0].effect.has("health_max"):
+					check("more health", hero.max_health > h0, hero.max_health)
+		world.menus.close_all()
+		await wait(0.2)
+	if world.dummies:
+		var x: Node3D = world.dummies.list[1]
+		await _go_to(x.global_position, 1.35 if hero is HeroLeo else 4.0)
+		var n: int = world.dummies.hits
+		var d := x.global_position - hero.global_position
+		if hero is HeroLeo:
+			hero.model.rotation.y = atan2(d.x, d.z)
+			hero.cam_yaw = atan2(d.x, d.z) + PI
+			bot.press("fire")
+		else:
+			bot.aim = true
+			for i in 60:
+				brain._look(x.global_position + Vector3.UP * 1.2)
+				await get_tree().process_frame
+			bot.press("fire")
+		await wait(0.9)
+		bot.clear()
+		check("a dummy shakes", world.dummies.hits > n, world.dummies.hits)
+	for d in world.layout.doors:
+		var ok := await _go_to(LevelBuilder.v3(d.use), 0.5)
+		await wait(0.3)
+		check("on foot to " + d.name, ok and world.use.get("kind", "") == "door" and world.use.data.name == d.name, world.use.get("text", hero.global_position))
+	hero.invulnerable = 0.0
+	hero.teleport(LevelBuilder.v3((world.level.find_child("MARK_spawn", true, false) as Node3D).get_meta("data").pos) + Vector3.UP * 0.05, 0)
+	_calm(false)
 
 
 # ------------------------------------------------------------------ the ways
@@ -201,12 +373,22 @@ func fight(b: Beast, secs: float) -> Dictionary:
 	var st := {"t": 0.0, "hurt": 0.0, "falls": 0, "bites": b.bites}
 	var h0 := hero.health
 	brain.shots = 0
+	var ph := {"n": -1, "t": 0.0, "weak": 0, "body": 0, "shell": 0, "low": 9.0, "log": []}
+	var count := func(o: Beast, h: Dictionary): if o == b: ph["weak" if h.weak else ("shell" if b is Boss and not b.plates.is_empty() else "body")] += 1
+	if hero is HeroLeo:
+		hero.struck.connect(count)
 	while is_instance_valid(b) and b.state != Beast.DEAD and st.t < secs:
 		var at: Beast = b
 		if b is Boss:                                  # those it has called come first when they are near
 			for o in world.beasts:
 				if is_instance_valid(o) and o != b and o.zone.has("nid") and o.can_be_hit() and o.global_position.distance_to(hero.global_position) < 6.0:
 					at = o
+		if b is Boss:                                  # what each phase takes: seconds, cuts, how low the open star comes
+			if b.phase != ph.n:
+				ph.log.append("%d: %.0f s, weak %d body %d crust %d, star at %.1f m" % [ph.n + 1, st.t - ph.t, ph.weak, ph.body, ph.shell, ph.low])
+				ph.merge({"n": b.phase, "t": st.t, "weak": 0, "body": 0, "shell": 0, "low": 9.0}, true)
+			if b.weak_visible(hero.global_position):
+				ph.low = minf(ph.low, b.look.weak_position().y - b.global_position.y)
 		brain.step(at, get_process_delta_time())
 		await get_tree().process_frame
 		st.t += get_process_delta_time() / maxf(Engine.time_scale, 0.01) if hero.aiming else get_process_delta_time()
@@ -220,6 +402,11 @@ func fight(b: Beast, secs: float) -> Dictionary:
 			_fill()
 			note("     out of charges, filled again")
 	bot.clear()
+	if hero is HeroLeo:
+		hero.struck.disconnect(count)
+	if ph.n >= 0:
+		ph.log.append("%d: %.0f s, weak %d body %d crust %d, star at %.1f m" % [ph.n + 1, st.t - ph.t, ph.weak, ph.body, ph.shell, ph.low])
+		note("     phases  " + " | ".join(ph.log.slice(1)))
 	st["won"] = not is_instance_valid(b) or b.state == Beast.DEAD
 	return st
 
@@ -324,7 +511,24 @@ func _boss() -> void:
 		if st.won:
 			check("%s beats the boss" % Game.hero_id, true, "try %d" % (i + 1))
 			return
-		hero.revive()
+		if not st.falls:
+			note("     hero at %s, boss at %s in state %d, blocked %.1f" % [hero.global_position, b.global_position, b.state, b._blocked])
+		if not hero.alive or world.sleeper:              # the game carries him home; he comes back
+			if hero.alive:                               # her room has no far end to run to
+				await world.go("bedroom", "MARK_spawn")
+			await until(func(): return world.level_id == "bedroom" and not world.busy, 20.0)
+			Game.s.trip = {}
+			Game.s.cache = {}
+			await world.go(id, "MARK_spawn")
+			_attach_bot()
+			brain.hero = hero
+			brain.bot = bot
+			b = world.boss()
+			_calm(true)
+			b.process_mode = Node.PROCESS_MODE_PAUSABLE
+			b.visible = true
+			b.add_to_group("beasts")
+			continue
 		hero.teleport(from + Vector3.UP * 0.4, 0)
 		hero.invulnerable = 30.0
 		await until(func(): return not b.awake, 26.0)
@@ -340,7 +544,7 @@ func _dawn() -> void:
 	for z in world.pop.data.ring.clear.must:
 		Game.s.zones_killed[z] = 1
 	world.check_ring()
-	check("dawn comes", await until(func(): return Game.cleared(id) and world.preset == "dawn", 8.0))
+	check("dawn comes", await until(func(): return Game.cleared(id) and world.preset == "dawn", 18.0 if world.sleeper else 8.0))
 	await wait(3.0)
 	check("no beast bites at dawn", world.beasts.all(func(b): return not is_instance_valid(b) or b is Boss or b.peaceful() or b.state == Beast.DEAD))
 	for s in world.layout.stations:

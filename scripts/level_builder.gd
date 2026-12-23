@@ -326,6 +326,7 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 			l.directional_shadow_max_distance = 60.0
 			l.shadow_blur = 1.5
 	(KitMaterials.SWAP.M_moonbeam as ShaderMaterial).set_shader_parameter("energy", p.beams)
+	(KitMaterials.SWAP.M_moonbeam as ShaderMaterial).set_shader_parameter("tint", Color(p.day[0], p.day[1], p.day[2]) if p.has("day") else Color(0.45, 0.62, 1.0))
 	if p.has("moat"):
 		var w := KitMaterials.SWAP.M_moat as ShaderMaterial
 		w.set_shader_parameter("moon_strength", p.moat.moon_strength)
@@ -340,6 +341,10 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 		var cls: String = l.get_meta("class", "candle")
 		l.light_energy = float(l.get_meta("raw", l.light_energy)) * float(p.gain[cls])
 		l.set_meta("energy", l.light_energy)      # Population flickers around it, Effects.light_sweep fades up to it
+		if cls == "moon":                          # the same windows let the morning in
+			if not l.has_meta("raw_color"):
+				l.set_meta("raw_color", l.light_color)
+			l.light_color = col(p.day) if p.has("day") else l.get_meta("raw_color")
 		if cls == "fire" or cls == "candle":      # the concept art burns deeper amber than the props' own lamps
 			if not l.has_meta("raw_color"):
 				l.set_meta("raw_color", l.light_color)

@@ -120,6 +120,8 @@ func _boss_two() -> void:
 			break
 	check("the two beat the boss", await until(func(): return not is_instance_valid(b) or b.state == Beast.DEAD, 5.0))
 	check("both know it", await until(func(): return Game.s.zones_killed.has(zone), 5.0), Game.s.zones_killed)
+	if world.sleeper:
+		check("the sun is up and Mother is awake", await until(func(): return Game.cleared(world.level_id) and world.preset == "dawn" and world.sleeper.awake, 25.0), world.preset)
 
 
 func _stand() -> void:

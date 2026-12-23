@@ -79,6 +79,48 @@
    "title_en": "Leo's last letter",
    "ru": "Следы повернули назад, к замку. Она вернулась, Селена. Всё это время она была над нами, за запертой дверью на верхнем этаже. Ключ у него. Встретимся дома. — Лео",
    "en": "The tracks turned back to the castle. She came home, Selena. All this time she has been above us, behind the locked door on the top floor. He has the key. Meet me at home. — Leo"
+  },
+  "p_heirs": {
+   "title_ru": "Селена и Лео",
+   "title_en": "Selena and Leo",
+   "ru": "Двое детей под полной луной. Художник торопился: луна в ту ночь уже не двигалась.",
+   "en": "Two children under a full moon. The painter was in a hurry: that night the moon had already stopped moving."
+  },
+  "p_mother": {
+   "title_ru": "Мама",
+   "title_en": "Mother",
+   "ru": "Она смотрит не на художника, а в окно, на лес. «Кто-то должен удержать ночь снаружи», — написано на обороте.",
+   "en": "She is not looking at the painter but out of the window, at the forest. 'Someone must keep the night outside,' it says on the back."
+  },
+  "p_leshy": {
+   "title_ru": "Леший",
+   "title_en": "The Leshy",
+   "ru": "Хранитель чащи. Он пропускал охотников, если они благодарили лес. Ночь отняла у него память, рассвет вернул.",
+   "en": "The keeper of the thicket. He let hunters pass if they thanked the forest. The night took his memory, the dawn gave it back."
+  },
+  "p_mire": {
+   "title_ru": "Топь-мать",
+   "title_en": "Mother Mire",
+   "ru": "Она прятала в тине тех, кто заблудился, пока их не находили. Проклятие научило её не отдавать.",
+   "en": "She hid the lost in her weeds until somebody found them. The curse taught her not to give them back."
+  },
+  "p_shooter": {
+   "title_ru": "Первый Стрелок",
+   "title_en": "The First Shooter",
+   "ru": "Основатель рода. Он выстрелил в луну, потому что его сын не вернулся домой. Теперь ружьё опущено.",
+   "en": "The founder of the family. He shot at the moon because his son did not come home. Now his rifle is lowered."
+  },
+  "p_darkness": {
+   "title_ru": "Пустая рама",
+   "title_en": "The empty frame",
+   "ru": "Здесь была ночь. Она взяла мамино лицо, чтобы дети не решились в неё стрелять. Теперь в раме просто утро.",
+   "en": "The night was here. It took Mother's face so that her children would not dare to shoot. Now there is only a morning in the frame."
+  },
+  "mother": {
+   "title_ru": "Мама",
+   "title_en": "Mother",
+   "ru": "«Я слышала каждый ваш выстрел и каждый шаг. Мне снилось, что вы идёте ко мне через лес. Вы так выросли. Откройте окно, пожалуйста. Я хочу посмотреть на солнце».",
+   "en": "'I heard every shot of yours and every step. I dreamt that you were coming to me through the forest. How you have grown. Open the window, please. I want to look at the sun.'"
   }
  }
 }

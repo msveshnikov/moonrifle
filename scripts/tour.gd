@@ -1,5 +1,6 @@
 extends Node
 ## --tour=<level>:<x>,<y>,<z>,<yaw>[,<pitch>][;...]   screenshots behind her back at given places, renders/game/tour_*.png
+##   --sun   Mother is awake   --do="boss()._wake(hero)" --frames=90   something happens before the picture
 ##   --lit   every lamp of the rooms burns        --dawn   ring 1 is cleared        --nohud
 
 var world: Node3D
@@ -21,6 +22,8 @@ func run() -> void:
 			Game.s.cleared[l] = true
 	if Game.flags.has("cache"):                      # --cache: lost trophies at 0, 0, 40
 		Game.s.cache = {"pos": [0, 0.2, 40], "items": {"fang": 2}}
+	if Game.flags.has("sun"):                        # --sun: the last morning, Mother is awake
+		Game.s.cleared["mother"] = true
 	if Game.flags.has("open"):                       # --open: the gates of the rings are gone, the rooms have no seals
 		for l in Game.LEVELS:
 			for g in LevelBuilder.load_layout(l).get("gates", []):
@@ -43,6 +46,10 @@ func run() -> void:
 			if a.size() > 4:
 				world.hero.cam_pitch = a[4]
 		world.ui.root.visible = not Game.flags.has("nohud")
+		if Game.flags.has("do"):                       # --do="sleeper.wake()": an expression on World before each picture, with --frames=<n> to wait
+			var e := Expression.new()
+			if e.parse(str(Game.flags.do)) == OK:
+				e.execute([], world)
 		for i in int(Game.flags.get("frames", 24)):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw

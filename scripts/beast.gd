@@ -236,7 +236,7 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 		_cracks += 1
 		if ammo.has("burn") or ammo.has("area") or ammo.has("pierce") or _cracks >= 4:      # plain charges need patience
 			break_armor()
-	hp -= float(ammo.damage_weak if weak else ammo.damage_body) * (_crust_factor() if crust else 1.0)
+	hp -= (float(ammo.damage_weak) if weak else float(ammo.damage_body) * Game.effect("body_damage", 1.0)) * (_crust_factor() if crust else 1.0)
 	if weak or hp <= 0.0:
 		die(weak)
 		return

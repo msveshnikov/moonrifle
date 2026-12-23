@@ -198,7 +198,7 @@ def hall():
     L.col("gate_back", [-2.2, 0, 16.1], [2.2, 6, 16.4])
     # ---- long walls: five bays of 6 m
     W = {   # bay z -> (ground, first floor, upper) ; west
-        -12: ("wall_4x4", "wall_window_violet_4x4", "wall_window_4x4"), -6: ("wall_4x4", None, "wall_window_4x4"),
+        -12: ("wall_4x4", None, "wall_window_4x4"), -6: ("wall_4x4", None, "wall_window_4x4"),
         0: ("wall_4x4", "wall_4x4", "wall_window_4x4"), 6: ("wall_4x4", "wall_window_tall_4x8", None), 12: ("wall_4x4", "wall_window_tall_4x8", None)}
     E = {-12: ("wall_4x4", "wall_window_violet_4x4", "wall_window_lit_4x4"), -6: ("wall_window_violet_4x4", None, "wall_window_lit_4x4"),
          0: (None, None, "wall_window_violet_4x4"), 6: ("wall_window_lit_4x4", "wall_4x4", "wall_window_lit_4x4"),
@@ -219,8 +219,10 @@ def hall():
         K("vault_24x6", 0, 8, z)
     L.door("greenhouse", "wall_door_4x4", 12, 0, 0, -90, locked=True, cost=dict(essence_moon=3))
     L.door("library", "wall_door_4x4", 12, 4, 0, -90, spawn_d=1.0, locked=True, cost=dict(essence_moon=5, trophy_any=4))
-    L.door(None, "wall_door_4x4", -12, 4, -6, 90, locked=True, sealed=True, name="sealed_west")
-    L.door(None, "wall_door_4x4", 12, 4, -6, -90, locked=True, sealed=True, name="sealed_east")
+    L.door("observatory", "wall_door_4x4", -12, 4, -6, 90, spawn_d=1.0, locked=True, cost=dict(essence_moon=6))
+    L.door("armory", "wall_door_4x4", 12, 4, -6, -90, spawn_d=1.0, locked=True, cost=dict(essence_moon=5, trophy_any=6))
+    L.door("gallery", "wall_door_4x4", -12, 4, -12, 90, spawn_d=1.0)
+    L.doors[-1].update(needs="outside", closed="gallery_sleeps")
     # ---- stairs, landing, galleries at 4 m
     K("stairs_grand_left", 4, 0, -7.6)
     K("stairs_grand_right", -4, 0, -7.6, 180)
@@ -393,7 +395,9 @@ def forge():
         K("cellar_vault_8x4", 0, 2.3, z)
         for s in (-1, 1):
             K("cellar_vault_4x4", 6 * s, 2.3, z)
-            K("wall_cellar_4x4", 8 * s, 0, z, -90 * s)
+            if (s, z) != (-1, 4):
+                K("wall_cellar_4x4", 8 * s, 0, z, -90 * s)
+    L.door("potions", "wall_door_cellar_4x4", -8, 0, 4, 90, spawn_d=1.6, locked=True, cost=dict(essence_moon=4))
     for x in (-4, 4):
         for z in (-2, 2):
             K("pillar_cellar", x, 0, z)
@@ -426,20 +430,20 @@ def forge():
     # ---- left: trophies and ingredients
     P("trophy_shelf", -7.6, 0, -4.2, 90, s=1.1, id="trophy_shelf_1")
     P("trophy_shelf", -7.6, 0, -.6, 90, s=1.1, id="trophy_shelf_2")
-    P("potion_shelf", -7.55, 0, 2.6, 90, s=1.1)
+    P("potion_shelf", -7.55, 0, 1.55, 90, s=1.0)
     P("potion_shelf", -5.9, 0, -5.55, 0, s=1.1)
     P("potion_shelf", -2.4, 0, -5.55, 0, s=1.15)
     P("chest", -4.35, 0, -5.4, 10, s=.9)
     P("crystal_cluster", -4.35, .71, -5.4, 30, light="always")
-    P("crystal_cluster", -7.3, 0, 1.0, 60, s=1.5, light="always")
+    P("crystal_cluster", -7.45, 1.95, 1.5, 60, s=1.0, light="always")
     # a work table in the foreground with the ammunition
     P("forge_table", -2.9, 0, 3.9, 160)
     P("table", -5.2, 0, .5, 90, s=.95)
     P("bullet_rack", -5.15, .78, .1, 90, s=1.25, id="bullet_rack")
     P("bullet_rack", -5.15, .78, .95, 90, s=1.1)
     P("lantern_hanging", -2.4, 3.65, 3.2, 20, light="base", range=5.0)
-    P("barrel", -7.3, 0, 5.2, 0)
-    P("barrel", -6.3, 0, 5.4, 70, s=.9)
+    P("barrel", -5.3, 0, 5.4, 0)
+    P("barrel", -4.4, 0, 5.45, 70, s=.9)
     # ---- right
     P("workbench", 7.25, 0, -1.6, -90)
     P("table", 7.1, 0, 1.6, -90)
@@ -451,7 +455,6 @@ def forge():
     P("armillary", 3.35, 0, -4.9, 10, s=1.3)
     P("bookshelf", 1.0, 0, 5.6, 180)
     P("banner", 3.95, 3.35, -5.86, 0, s=.62)
-    P("banner", -7.86, 3.4, 5.0, 90, s=.62)
     P("wall_torch", 7.98, 3.6, -8.6, -90, light="base", s=1.1, range=4.5)
     for x, z, yaw in ((-3.5, -2, 90), (3.5, -2, -90), (-3.5, 2, 90)):
         P("wall_torch_angled", x, 1.35, z, yaw, light="base", range=4.4, no_light=x < 0 < z or None)
@@ -798,7 +801,13 @@ def ring(n):
     return lambda: getattr(rings_layout, n)(Level)
 
 
-ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside, ring2=ring("ring2"), ring3=ring("ring3"), ring4=ring("ring4"))
+def room(n):
+    import rooms_layout
+    return lambda: rooms_layout.ROOMS[n](Level, room_presets)
+
+
+ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside, ring2=ring("ring2"), ring3=ring("ring3"), ring4=ring("ring4"),
+           **{n: room(n) for n in ("observatory", "armory", "potions", "gallery", "mother")})
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
         ALL[n]()

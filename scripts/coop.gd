@@ -525,7 +525,8 @@ func _send_state(dt: float) -> void:
 			b |= 1 << i
 	var look: Beast = h.focus() if h is HeroSelena else null
 	var d := {"l": Game.LEVELS.find(world.level_id), "p": Net.cm(s.p), "r": [_deg(s.yaw), _deg(s.cam), _deg(s.pitch)],
-		"v": roundi(s.vy * 10.0) if not s.ground else 0, "f": f, "h": ceili(h.health), "g": roundi(h.energy() * 100.0), "b": b}
+		"v": roundi(s.vy * 10.0) if not s.ground else 0, "f": f, "h": ceili(h.health / h.max_health * 100.0),      # a share: jackets give more than 100
+		 "g": roundi(h.energy() * 100.0), "b": b}
 	if look:
 		d["u"] = look.nid + 1
 	if h.down:
@@ -1052,6 +1053,7 @@ func _got_set(d: Dictionary) -> void:
 func _upgraded(u: Dictionary, level: int) -> void:
 	if level > int(Game.s.upgrades.get(u.id, 0)):
 		Game.s.upgrades[u.id] = level
+		world._jacket()
 		world.ui.toast(Tx.t("mate_rune", [u.name[Game.lang()]]), UiKit.GOLD)
 
 

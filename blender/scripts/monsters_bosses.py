@@ -53,14 +53,14 @@ PHASES = {
         dict(name="moonfall", hits=3, weak=[2], open="clip", shell=[], needs="", pause=[.8, 1.3], speed="run", enter="roar",
              attacks=[atk("aim_moon", "rain", 1.5, 40, 30, count=9, radius=1.8, sign_s=1.3), atk("aim", "beam", .95, 60, 45, then="shoot", cover=True, laser=True, breaks_cover=True),
                       atk("duck", "dodge", 0, 4, 0), atk("reload", "none", 0, 0, 0)])]),
-    "darkness": dict(name_ru="Тьма", name_en="The Darkness", level=5, tests=["everything"], reward="mother_awake", guards="mother", phases=[
+    "darkness": dict(name_ru="Тьма", name_en="The Darkness", level=5, wake_m=2.5, tests=["everything"], reward="mother_awake", guards="mother", phases=[
         dict(name="arms", hits=3, weak=[0], open="clip", shell=[], needs="", pause=[1.4, 2.2], speed="walk",
-             attacks=[atk("grasp", "melee", .95, 4.6, 32, arc=110), atk("slam", "ring", 1.1, 3.5, 36, ring_m=8, ring_speed=7)]),
-        dict(name="face", hits=3, weak=[1], open="clip", shell=[0], needs="crust", pause=[1.2, 1.8], speed="walk", enter="wail",
-             attacks=[atk("wail", "beam", 1.1, 30, 30, sweep=70, cover=True), atk("call", "summon", 1.2, 0, 0, who="shade", count=2), atk("grasp", "melee", .95, 4.6, 32, arc=110)]),
+             attacks=[atk("grasp", "melee", .95, 4.6, 26, arc=110), atk("slam", "ring", 1.1, 3.5, 30, ring_m=8, ring_speed=7)]),
+        dict(name="face", hits=3, weak=[1, 0], open="clip", shell=[0], needs="crust", pause=[1.6, 2.4], speed="walk", enter="wail",
+             attacks=[atk("wail", "beam", 1.1, 30, 24, sweep=70, cover=True), atk("call", "summon", 1.2, 0, 0, who="shade", count=2), atk("grasp", "melee", .95, 4.6, 26, arc=110)]),
         dict(name="heart", hits=4, weak=[2, 0, 1], open="always", shell=[], needs="light", pause=[.7, 1.2], speed="walk", enter="stagger",
-             attacks=[atk("slam", "ring", 1.1, 3.5, 36, ring_m=10, ring_speed=9), atk("call", "rain", 1.2, 30, 26, count=8, radius=1.7, sign_s=1.2),
-                      atk("wail", "beam", 1.1, 30, 30, sweep=110, cover=True), atk("grasp", "grab", .95, 4.6, 32, arc=110)])]),
+             attacks=[atk("slam", "ring", 1.1, 3.5, 30, ring_m=10, ring_speed=9), atk("call", "rain", 1.2, 30, 20, count=8, radius=1.7, sign_s=1.2),
+                      atk("wail", "beam", 1.1, 30, 24, sweep=110, cover=True), atk("grasp", "grab", .95, 4.6, 26, arc=110)])]),
 }
 
 

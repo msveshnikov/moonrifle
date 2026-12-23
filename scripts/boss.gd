@@ -133,7 +133,7 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 	if not plates.is_empty():
 		_chip(how, 0.34)
 		return
-	var w := float(ammo.damage_body) * 0.35
+	var w := float(ammo.damage_body) * Game.effect("body_damage", 1.0) * 0.35
 	if weak and _is_open(spot):
 		w = 1.0 if ph().needs != "light" or how == "moon" else 0.5
 	_wound(w, weak)
@@ -437,6 +437,9 @@ func _approach(dt: float) -> void:
 				_atk = spec(phase, i)
 				_start_attack()
 				return
+		_atk_i = _pick()                             # nothing reaches so far: it strikes where it stands and opens itself, or the fight would never end
+		_atk = spec(phase, _atk_i)
+		_start_attack()
 	else:
 		_run(hero.global_position, _speed(), dt)
 

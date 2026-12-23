@@ -5,7 +5,7 @@ extends RefCounted
 ## Texts: q_<id> and q_<id>_how in texts.json. Felix has a line for every step (group `felix` in felix_lines.json).
 
 const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge", "library", "candles", "book", "rune", "ring", "bear",
-	"thicket", "roots", "leshy", "swamp", "bog", "mire", "heart", "graves", "shards", "shooter"]
+	"thicket", "roots", "leshy", "observatory", "telescope", "swamp", "bog", "mire", "heart", "graves", "shards", "shooter", "gallery", "mother"]
 const BREW := ["moon_tuft", "moon_fang", "moon_any"]      ## claws and crystals are worth more at the rune bench
 const FIRST_KILLS := 3
 const PAGES := 5
@@ -14,7 +14,7 @@ const GAME := ["hare", "squirrel", "hedgehog", "fox", "wolf", "boar"]
 const GAME2 := ["stag", "lynx", "owl", "wolf", "boar"]
 const GAME3 := ["drowned", "toad", "crawler", "fox"]
 const GAME4 := ["knight", "shade", "owl", "wolf"]
-const PARENT := {"bedroom": "hall", "forge": "hall", "greenhouse": "hall", "library": "hall", "outside": "hall", "observatory": "hall", "armory": "hall", "gallery": "hall", "mother": "hall",
+const PARENT := {"bedroom": "hall", "forge": "hall", "greenhouse": "hall", "library": "hall", "outside": "hall", "observatory": "hall", "armory": "hall", "gallery": "hall", "mother": "gallery",
 	"potions": "forge", "ring2": "outside", "ring3": "ring2", "ring4": "ring3"}      ## the way from room to room
 
 ## Where the way to another floor begins: level -> [floor she is on, floor of the target, point].
@@ -48,6 +48,10 @@ static func _done(id: String) -> bool:
 		"thicket": return s.visited.has("ring2")
 		"roots": return Game.cleared("ring2") or Game.kills_in("ring2") >= Game.ring_need("ring2")
 		"leshy": return Game.cleared("ring2") or s.zones_killed.has("ZONE_r2_leshy_1")
+		"observatory": return Game.door_open("INT_door_observatory") or s.visited.has("ring3")
+		"telescope": return s.stations.has("INT_station_telescope") or s.visited.has("ring3")
+		"gallery": return s.visited.has("mother")
+		"mother": return Game.cleared("mother")
 		"swamp": return s.visited.has("ring3")
 		"bog": return Game.cleared("ring3") or Game.kills_in("ring3") >= Game.ring_need("ring3")
 		"mire": return Game.cleared("ring3") or s.zones_killed.has("ZONE_r3_mire_1")
@@ -119,6 +123,14 @@ static func step() -> Dictionary:
 			return _make(id, "q_roots", _prey(GAME2, "ring2"), Game.kills_in("ring2"), Game.ring_need("ring2"))
 		"leshy":
 			return _make(id, "hint_leshy", _prey(["leshy"], "ring2"))
+		"observatory":
+			return _need(Game.loot.doors.INT_door_observatory, _make(id, "q_observatory", {"level": "hall", "door": "INT_door_observatory"}))
+		"telescope":
+			return _make(id, "q_telescope", {"level": "observatory", "station": "INT_station_telescope"})
+		"gallery":
+			return _make(id, "q_gallery", {"level": "mother"})
+		"mother":
+			return _make(id, "q_mother", _prey(["darkness"], "mother"))
 		"swamp":
 			return _make(id, "q_swamp", {"level": "ring3"})
 		"bog":
@@ -167,7 +179,7 @@ static func _need(cost: Dictionary, s: Dictionary) -> Dictionary:
 		s.n = have
 		s.of = moon
 		for r in Game.loot.recipes:
-			if r.id in BREW and Game.can_pay(r.use):
+			if (r.id in BREW or Game.s.ring1 and r.make.has("essence_moon")) and Game.can_pay(r.use):
 				if s.id != "brew":
 					s.how = Tx.t("q_need_brew", [have, moon])
 				s.target = _station("cauldron")
@@ -212,6 +224,8 @@ static func _rune() -> Dictionary:
 	var s := _make("rune", "q_rune", _station("runebench"))
 	var best := {}
 	for u in Game.loot.upgrades:
+		if u.station != "runebench":
+			continue
 		if Game.can_pay(u.levels[0].cost):
 			return s
 		for k in u.levels[0].cost:                       # the one whose rare part she has

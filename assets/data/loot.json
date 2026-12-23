@@ -67,6 +67,7 @@
   {"id": "moon_antler", "station": "cauldron", "use": {"antler": 1}, "make": {"essence_moon": 2}},
   {"id": "moon_feather", "station": "cauldron", "use": {"feather": 1}, "make": {"essence_moon": 2}},
   {"id": "moon_dust", "station": "cauldron", "use": {"dust": 1}, "make": {"essence_moon": 3}},
+  {"id": "moon_plants", "station": "cauldron", "use": {"flower_fire": 1, "pod_burst": 1}, "make": {"essence_moon": 1}, "needs": "INT_station_burstpod", "note": "plants grow again: nobody stands before a seal for ever"},
   {"id": "moon_any", "station": "cauldron", "use": {"trophy_any": 4}, "make": {"essence_moon": 1}, "note": "any four trophies; keeps the player from getting stuck"},
   {"id": "fire_acorn", "station": "cauldron", "use": {"flower_fire": 1, "acorn": 1}, "make": {"essence_fire": 1}, "needs": "INT_station_fireflower"},
   {"id": "fire_bristle", "station": "cauldron", "use": {"flower_fire": 1, "bristle": 2}, "make": {"essence_fire": 2}, "needs": "INT_station_fireflower"},
@@ -91,11 +92,17 @@
   "INT_station_fireflower": {"item": "flower_fire", "count": 2, "regrow_s": 240},
   "INT_station_burstpod": {"item": "pod_burst", "count": 2, "regrow_s": 300}
  },
+ "starlight": {"item": "essence_pierce", "count": 2, "regrow_s": 300},
  "sword": {"damage": {"light": 0.34, "heavy": 0.7, "lunge": 0.55}, "body": {"hare": 2.0, "squirrel": 2.0, "hedgehog": 1.6, "fox": 1.25, "wolf": 1.0, "boar": 0.8, "bear": 0.4, "stag": 0.8, "lynx": 1.1, "owl": 1.3, "drowned": 0.9, "toad": 0.8, "crawler": 0.7, "knight": 0.5, "shade": 1.1, "leshy": 1, "mire": 1, "shooter": 1, "darkness": 1}, "shell": 0.2},
  "upgrades": [
   {"id": "moon_reservoir", "station": "runebench", "levels": [{"cost": {"essence_moon": 4, "crystal": 1}, "effect": {"ammo_moon_max": 15, "ammo_moon_recharge_up_to": 4}}, {"cost": {"essence_moon": 6, "crystal": 2}, "effect": {"ammo_moon_max": 18, "ammo_moon_recharge_up_to": 5}}], "name": {"ru": "Лунный резервуар", "en": "Moon reservoir"}},
-  {"id": "steady_rune", "station": "runebench", "levels": [{"cost": {"essence_moon": 3, "claw": 3}, "effect": {"aim_time_scale": 0.25}}], "name": {"ru": "Руна твёрдой руки", "en": "Steady hand rune"}}
+  {"id": "steady_rune", "station": "runebench", "levels": [{"cost": {"essence_moon": 3, "claw": 3}, "effect": {"aim_time_scale": 0.25}}], "name": {"ru": "Руна твёрдой руки", "en": "Steady hand rune"}},
+  {"id": "moon_blade", "station": "swordbench", "levels": [{"cost": {"essence_moon": 3, "claw": 2}, "effect": {"sword_damage": 1.2}}, {"cost": {"antler": 3, "crystal": 3}, "effect": {"sword_damage": 1.4}}, {"cost": {"dust": 4, "crystal": 4}, "effect": {"sword_damage": 1.6}}], "name": {"ru": "Лунный клинок", "en": "Moon blade"}},
+  {"id": "light_grip", "station": "swordbench", "levels": [{"cost": {"essence_moon": 2, "fang": 4}, "effect": {"stamina_cost": 0.85}}, {"cost": {"feather": 3, "crystal": 2}, "effect": {"stamina_cost": 0.7}}], "name": {"ru": "Лёгкая рукоять", "en": "Light grip"}},
+  {"id": "runed_barrel", "station": "swordbench", "levels": [{"cost": {"essence_moon": 4, "bristle": 3}, "effect": {"body_damage": 1.3}}, {"cost": {"chitin": 3, "crystal": 3}, "effect": {"body_damage": 1.6}}], "name": {"ru": "Рунный ствол", "en": "Runed barrel"}},
+  {"id": "sturdy_jacket", "station": "jackets", "levels": [{"cost": {"tuft": 6, "bristle": 3}, "effect": {"health_max": 120}}, {"cost": {"antler": 2, "tuft": 6}, "effect": {"health_max": 140}}, {"cost": {"chitin": 4, "crystal": 3}, "effect": {"health_max": 160}}], "name": {"ru": "Крепкая куртка", "en": "Sturdy jacket"}},
+  {"id": "potion_belt", "station": "potiontable", "levels": [{"cost": {"essence_moon": 3, "tuft": 4}, "effect": {"potion_more": 1}}, {"cost": {"algae": 4, "crystal": 2}, "effect": {"potion_more": 2}}], "name": {"ru": "Пояс зельевара", "en": "Potion belt"}}
  ],
- "doors": {"INT_door_greenhouse": {"essence_moon": 3}, "INT_door_library": {"essence_moon": 5, "trophy_any": 4}},
+ "doors": {"INT_door_potions": {"essence_moon": 4}, "INT_door_greenhouse": {"essence_moon": 3}, "INT_door_library": {"essence_moon": 5, "trophy_any": 4}, "INT_door_observatory": {"essence_moon": 6}, "INT_door_armory": {"essence_moon": 5, "trophy_any": 6}},
  "death": {"lose": "everything collected on this trip", "keep": ["essence_*", "ammo_*"], "cache_fx": "trophy_glow", "cache_color": [1.0, 0.3, 0.25], "fallback": "MARK_trophy_cache"}
 }

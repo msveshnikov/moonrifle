@@ -27,6 +27,7 @@ const DODGE_TIME := 0.52
 const DODGE_SAFE := [0.03, 0.42]
 const REACH := {"slash_1": 3.2, "slash_2": 3.2, "slash_3": 3.2, "heavy": 3.4, "lunge": 5.6}      ## where he looks for prey
 const STRIDE := {"slash_1": 1.1, "slash_2": 1.1, "slash_3": 1.2, "heavy": 1.0, "lunge": 1.4}     ## how far he steps after it, on top of the clip
+const REACH_UP := 0.9                      ## the edge of moonlight above the blade: the stars of a boss may hang this much higher than the cut
 const WEAK_HELP := [0.0, 0.10]             ## metres the blade may miss the weak spot by: of a beast on guard, of one that lies open
 
 var stamina := STAMINA
@@ -503,6 +504,8 @@ func _touch(o: Beast, base: Vector3, tip: Vector3, t: float) -> void:
 	for i in o.look.open_spots:
 		var p := o.look.sockets[i].global_position
 		var c := Geometry3D.get_closest_point_to_segment(p, base, tip)
+		if o is Boss:
+			c.y = minf(p.y, c.y + REACH_UP) if p.y > c.y else c.y
 		if c.distance_to(p) < o.spot_radius(i) + float(WEAK_HELP[int(o.open_t > 0.0)]) and o.spot_visible(i, global_position + Vector3.UP * 1.2) and _clear_to(p):
 			_cut(o, true, p, i)
 			return

@@ -1,0 +1,165 @@
+{
+ "id": "potions",
+ "title": "Potion room",
+ "format": 1,
+ "note": "Godot coordinates, metres. yaw = degrees around +Y, front = +Z at yaw 0.",
+ "rect": {"x": [-4, 4], "z": [-4, 4]},
+ "size": [8, 8, 4],
+ "kill_y": -4.0,
+ "music": "castle",
+ "light_range": 0.85,
+ "markers": [
+  {"name": "MARK_spawn_from_forge", "pos": [2.5, 0, 2.0], "yaw": 270},
+  {"name": "MARK_spawn", "pos": [2.4, 0, 2], "yaw": 270},
+  {"name": "MARK_felix_potions", "pos": [1.2, 0, 2.6], "yaw": 215, "note": "keeps away from the cauldron"}
+ ],
+ "doors": [
+  {"name": "INT_door_forge", "target": "forge", "kind": "door", "instance": "INT_door_forge", "pos": [4, 0, 2], "yaw": 270, "locked": false, "spawn": "MARK_spawn_from_forge", "use": [2.9, 0, 2.0], "use_radius": 1.6}
+ ],
+ "stations": [
+  {"name": "INT_station_potiontable", "instance": "potion_table", "pos": [-0.6, 0, -2.85], "yaw": 0, "radius": 1.8, "stand": [-0.6, 0, -1.35], "stand_yaw": 180, "fx": [-0.6, 1.3, -2.75]}
+ ],
+ "lights": [
+  {"name": "INT_light_potions_1", "pos": [-2.3, 1, 1.9], "yaw": 120, "title": "brazier", "instances": 1}
+ ],
+ "areas": [],
+ "colliders": [
+  {"name": "ceiling", "min": [-4, 4.0, -4], "max": [4, 4.3, 4]}
+ ],
+ "fx": [],
+ "cameras": [
+  {"name": "concept", "concept": null, "pos": [2.5, 1.9, 2.9], "target": [-1.4, 1.2, -3.0], "fov": 80}
+ ],
+ "lighting": {
+  "default": "dark_room",
+  "presets": {
+   "night": {
+    "lit": "base",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.4,
+     0.46,
+     0.54
+    ],
+    "ambient_energy": 0.34,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "beams": 0.3,
+    "gain": {
+     "fire": 1.3,
+     "candle": 1.4,
+     "moon": 2.4,
+     "magic": 2.2
+    }
+   },
+   "dark_room": {
+    "lit": "none",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.26,
+     0.36,
+     0.74
+    ],
+    "ambient_energy": 0.5,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 0.92,
+    "contrast": 1.06,
+    "beams": 0.34,
+    "gain": {
+     "fire": 1.3,
+     "candle": 1.4,
+     "moon": 3.0,
+     "magic": 2.2
+    }
+   },
+   "lit_room": {
+    "lit": "all",
+    "background": [
+     0.012,
+     0.018,
+     0.05
+    ],
+    "ambient": [
+     0.62,
+     0.5,
+     0.46
+    ],
+    "ambient_energy": 0.4590000000000001,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.12,
+    "contrast": 1.06,
+    "beams": 0.24,
+    "gain": {
+     "fire": 1.3,
+     "candle": 1.4,
+     "moon": 2.4,
+     "magic": 2.2
+    }
+   }
+  }
+ },
+ "instances": [
+  {"asset": "floor_flag_4x4", "lib": "architecture", "pos": [-2, 0, -2], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_flag_4x4", "lib": "architecture", "pos": [-2, 0, 2], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_flag_4x4", "lib": "architecture", "pos": [2, 0, -2], "yaw": 0.0, "group": "structure"},
+  {"asset": "floor_flag_4x4", "lib": "architecture", "pos": [2, 0, 2], "yaw": 0.0, "group": "structure"},
+  {"asset": "cellar_vault_8x4", "lib": "architecture", "pos": [0, 2.3, -2], "yaw": 0.0, "group": "structure"},
+  {"asset": "cellar_vault_8x4", "lib": "architecture", "pos": [0, 2.3, 2], "yaw": 0.0, "group": "structure"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [-2, 0, -4], "yaw": 0, "group": "structure"},
+  {"asset": "wall_window_small_cellar_4x4", "lib": "architecture", "pos": [2, 0, -4], "yaw": 0, "group": "structure", "light": "always"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [-2, 0, 4], "yaw": 180, "group": "structure"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [2, 0, 4], "yaw": 180, "group": "structure"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [-4, 0, -2], "yaw": 90, "group": "structure"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [-4, 0, 2], "yaw": 90, "group": "structure"},
+  {"asset": "wall_cellar_4x4", "lib": "architecture", "pos": [4, 0, -2], "yaw": 270, "group": "structure"},
+  {"asset": "wall_door_cellar_4x4", "lib": "architecture", "pos": [4, 0, 2], "yaw": 270, "group": "structure", "id": "INT_door_forge"},
+  {"asset": "door_passage", "lib": "architecture", "pos": [4.5, 0, 2.0], "yaw": 270, "group": "structure", "no_light": true},
+  {"asset": "potion_table", "lib": "props", "pos": [-0.6, 0, -2.85], "yaw": 0, "scale": 1.1, "group": "dressing", "id": "potion_table"},
+  {"asset": "potion_shelf", "lib": "props", "pos": [-2.7, 0, -3.5], "yaw": 0, "scale": 1.1, "group": "dressing"},
+  {"asset": "potion_shelf", "lib": "props", "pos": [1.4, 0, -3.5], "yaw": 0, "scale": 1.1, "group": "dressing"},
+  {"asset": "potion_shelf", "lib": "props", "pos": [-3.5, 0, -1.4], "yaw": 90, "scale": 1.1, "group": "dressing"},
+  {"asset": "trophy_shelf", "lib": "props", "pos": [-3.6, 0, 0.9], "yaw": 90, "group": "dressing"},
+  {"asset": "hearth_ring", "lib": "architecture", "pos": [2.35, 0, -1.3], "yaw": 0, "scale": 0.8, "group": "structure"},
+  {"asset": "cauldron", "lib": "props", "pos": [2.35, 0.05, -1.3], "yaw": 0, "scale": 0.95, "group": "dressing", "light": "always"},
+  {"asset": "crystal_cluster", "lib": "props", "pos": [3.4, 0, -3.3], "yaw": 30, "scale": 1.5, "group": "dressing", "light": "always"},
+  {"asset": "crystal_cluster", "lib": "props", "pos": [-3.4, 0, -2.9], "yaw": 80, "scale": 1.2, "group": "dressing", "light": "always", "no_light": true},
+  {"asset": "table", "lib": "props", "pos": [-0.4, 0, 3.05], "yaw": 180, "group": "dressing"},
+  {"asset": "book_pile", "lib": "props", "pos": [-0.9, 0.82, 3.1], "yaw": 20, "scale": 0.6, "group": "dressing"},
+  {"asset": "clay_pots", "lib": "props", "pos": [0.1, 0.82, 3.2], "yaw": 100, "scale": 0.7, "group": "dressing"},
+  {"asset": "lantern_hanging", "lib": "props", "pos": [-0.4, 3.6, 2.2], "yaw": 0, "group": "dressing", "light": "base", "range": 4.6},
+  {"asset": "fern_red", "lib": "props", "pos": [1.7, 0, 3.4], "yaw": 0, "group": "plants"},
+  {"asset": "planter_box", "lib": "props", "pos": [-2.6, 0, 3.4], "yaw": 180, "scale": 0.9, "group": "dressing"},
+  {"asset": "barrel", "lib": "props", "pos": [3.4, 0, 0.25], "yaw": 0, "scale": 0.85, "group": "dressing"},
+  {"asset": "chest", "lib": "props", "pos": [-3.35, 0, 2.5], "yaw": 90, "scale": 0.9, "group": "dressing"},
+  {"asset": "wall_torch", "lib": "props", "pos": [-1.7, 2.1, -3.98], "yaw": 0, "group": "dressing", "light": "base", "range": 4.4},
+  {"asset": "wall_torch", "lib": "props", "pos": [3.98, 2.1, 3.6], "yaw": 270, "group": "dressing", "light": "base", "range": 4.0, "no_light": true},
+  {"asset": "brazier", "lib": "architecture", "pos": [-2.2, 0, 1.9], "yaw": 0.0, "group": "structure", "light": "INT_light_potions_1", "range": 4.6}
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "id": "observatory",
+ "title": "Observatory",
+ "format": 1,
+ "note": "Godot coordinates, metres. yaw = degrees around +Y, front = +Z at yaw 0.",
+ "rect": {"x": [-4.6, 4.6], "z": [-4.6, 4.6]},
+ "size": [9, 9, 8],
+ "kill_y": -4.0,
+ "music": "castle",
+ "markers": [
+  {"name": "MARK_spawn_from_hall", "pos": [-0.0, 0, 3.2], "yaw": 180},
+  {"name": "MARK_spawn", "pos": [0, 0, 3.1], "yaw": 180},
+  {"name": "MARK_felix_observatory", "pos": [2.921, 0, 0.411], "yaw": 250, "note": "beside the desk, looks at the slit"}
+ ],
+ "doors": [
+  {"name": "INT_door_hall", "target": "hall", "kind": "door", "instance": "INT_door_hall", "pos": [-0.0, 0, 4.5], "yaw": 180, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [-0.0, 0, 3.4], "use_radius": 1.6}
+ ],
+ "stations": [
+  {"name": "INT_station_telescope", "instance": "telescope", "pos": [0.1, 0, -1.0], "yaw": 205, "radius": 1.9, "stand": [0.15, 0, 1.0], "stand_yaw": 180, "fx": [0.1, 2.2, -1.0]}
+ ],
+ "lights": [
+  {"name": "INT_light_observatory_1", "pos": [-2.6, 1.4, -2.7], "yaw": 45, "title": "candelabrum by the armillary", "instances": 2},
+  {"name": "INT_light_observatory_2", "pos": [3.1, 1.4, 1.5], "yaw": 250, "title": "candelabrum by the chest", "instances": 1}
+ ],
+ "areas": [],
+ "colliders": [
+  {"name": "ceiling", "min": [-4.6, 6.4, -4.6], "max": [4.6, 6.8, 4.6]}
+ ],
+ "fx": [],
+ "cameras": [
+  {"name": "concept", "concept": "observatory", "pos": [-0.55, 1.75, 3.95], "target": [0.1, 2.35, -2.0], "fov": 88},
+  {"name": "door", "concept": null, "pos": [1.9, 1.9, -3.1], "target": [-0.6, 1.6, 2.6], "fov": 84}
+ ],
+ "lighting": {
+  "default": "dark_room",
+  "presets": {
+   "night": {
+    "lit": "base",
+    "background": "sky",
+    "ambient": [
+     0.4,
+     0.43,
+     0.7
+    ],
+    "ambient_energy": 0.4,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "beams": 0.26,
+    "gain": {
+     "fire": 1.4,
+     "candle": 1.5,
+     "moon": 1.9,
+     "magic": 1.7
+    },
+    "sky": {
+     "top": [
+      0.01,
+      0.016,
+      0.06
+     ],
+     "horizon": [
+      0.05,
+      0.08,
+      0.24
+     ],
+     "haze": [
+      0.04,
+      0.07,
+      0.2
+     ],
+     "moon_dir": [
+      0.1,
+      0.62,
+      -0.78
+     ],
+     "moon_size": 0.075,
+     "clouds": 0.25,
+     "stars": 1.0,
+     "moon_color": [
+      0.9,
+      0.95,
+      1.0
+     ]
+    }
+   },
+   "dark_room": {
+    "lit": "none",
+    "background": "sky",
+    "ambient": [
+     0.26,
+     0.36,
+     0.74
+    ],
+    "ambient_energy": 0.5,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 0.92,
+    "contrast": 1.06,
+    "beams": 0.34,
+    "gain": {
+     "fire": 1.4,
+     "candle": 1.5,
+     "moon": 2.375,
+     "magic": 1.7
+    },
+    "sky": {
+     "top": [
+      0.01,
+      0.016,
+      0.06
+     ],
+     "horizon": [
+      0.05,
+      0.08,
+      0.24
+     ],
+     "haze": [
+      0.04,
+      0.07,
+      0.2
+     ],
+     "moon_dir": [
+      0.1,
+      0.62,
+      -0.78
+     ],
+     "moon_size": 0.075,
+     "clouds": 0.25,
+     "stars": 1.0,
+     "moon_color": [
+      0.9,
+      0.95,
+      1.0
+     ]
+    }
+   },
+   "lit_room": {
+    "lit": "all",
+    "background": "sky",
+    "ambient": [
+     0.62,
+     0.5,
+     0.46
+    ],
+    "ambient_energy": 0.54,
+    "exposure": 1.0,
+    "warm": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "glow": 0.45,
+    "saturation": 1.12,
+    "contrast": 1.06,
+    "beams": 0.24,
+    "gain": {
+     "fire": 1.4,
+     "candle": 1.5,
+     "moon": 1.9,
+     "magic": 1.7
+    },
+    "sky": {
+     "top": [
+      0.01,
+      0.016,
+      0.06
+     ],
+     "horizon": [
+      0.05,
+      0.08,
+      0.24
+     ],
+     "haze": [
+      0.04,
+      0.07,
+      0.2
+     ],
+     "moon_dir": [
+      0.1,
+      0.62,
+      -0.78
+     ],
+     "moon_size": 0.075,
+     "clouds": 0.25,
+     "stars": 1.0,
+     "moon_color": [
+      0.9,
+      0.95,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "instances": [
+  {"asset": "floor_round9", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure"},
+  {"asset": "roof_dome9", "lib": "architecture", "pos": [0, 0, 0], "yaw": 0.0, "group": "structure", "light": "always"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [0.0, 0, -4.5], "yaw": 0, "group": "structure"},
+  {"asset": "wall_r9_window", "lib": "architecture", "pos": [-2.25, 0, -3.897], "yaw": 30, "group": "structure", "light": "always"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-3.897, 0, -2.25], "yaw": 60, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-4.5, 0, -0.0], "yaw": 90, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-3.897, 0, 2.25], "yaw": 120, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [-2.25, 0, 3.897], "yaw": 150, "group": "structure"},
+  {"asset": "wall_r9_door", "lib": "architecture", "pos": [-0.0, 0, 4.5], "yaw": 180, "group": "structure", "id": "INT_door_hall"},
+  {"asset": "door_passage", "lib": "architecture", "pos": [-0.0, 0, 5.0], "yaw": 180, "group": "structure", "no_light": true},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [2.25, 0, 3.897], "yaw": 210, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [3.897, 0, 2.25], "yaw": 240, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [4.5, 0, 0.0], "yaw": 270, "group": "structure"},
+  {"asset": "wall_r9_plain", "lib": "architecture", "pos": [3.897, 0, -2.25], "yaw": 300, "group": "structure"},
+  {"asset": "wall_r9_window", "lib": "architecture", "pos": [2.25, 0, -3.897], "yaw": 330, "group": "structure", "light": "always"},
+  {"asset": "telescope", "lib": "props", "pos": [0.1, 0, -1.0], "yaw": 205, "group": "dressing", "id": "telescope"},
+  {"asset": "bookshelf", "lib": "props", "pos": [-3.991, 0, -0.848], "yaw": 78, "scale": 1.05, "group": "dressing"},
+  {"asset": "bookshelf", "lib": "props", "pos": [-3.991, 0, 0.848], "yaw": 102, "scale": 1.05, "group": "dressing"},
+  {"asset": "candelabrum", "lib": "props", "pos": [-3.15, 0, -2.3], "yaw": 50, "group": "dressing", "light": "INT_light_observatory_1"},
+  {"asset": "armillary", "lib": "props", "pos": [-2.05, 0, -3.1], "yaw": 25, "scale": 1.1, "group": "dressing"},
+  {"asset": "candle_trio", "lib": "props", "pos": [3.196, 0.95, -2.1], "yaw": 292, "scale": 0.9, "group": "dressing", "light": "INT_light_observatory_1", "no_light": true},
+  {"asset": "desk", "lib": "props", "pos": [3.274, 0, -1.89], "yaw": 300, "scale": 1.2, "group": "dressing"},
+  {"asset": "crystal_orb", "lib": "props", "pos": [3.462, 1.0, -1.836], "yaw": 300, "scale": 0.5, "group": "dressing", "light": "always"},
+  {"asset": "chair", "lib": "props", "pos": [2.696, 0, -1.315], "yaw": 96, "group": "dressing"},
+  {"asset": "candelabrum", "lib": "props", "pos": [3.35, 0, 1.55], "yaw": 245, "group": "dressing", "light": "INT_light_observatory_2"},
+  {"asset": "chest", "lib": "props", "pos": [3.3, 0, 0.55], "yaw": 265, "scale": 0.9, "group": "dressing"},
+  {"asset": "map_forest", "lib": "architecture", "pos": [4.47, 2.35, 0.0], "yaw": 270, "group": "structure"},
+  {"asset": "banner", "lib": "props", "pos": [-3.759, 3.75, -2.17], "yaw": 60, "scale": 0.6, "group": "dressing"},
+  {"asset": "banner", "lib": "props", "pos": [3.759, 3.75, -2.17], "yaw": 300, "scale": 0.6, "group": "dressing"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-3.111, 3.95, -3.111], "yaw": 45, "scale": 0.8, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-4.25, 3.95, 1.139], "yaw": 105, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [2.944, 3.95, -3.27], "yaw": 318, "scale": 0.9, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [-1.139, 3.95, -4.25], "yaw": 15, "scale": 0.7, "group": "plants"},
+  {"asset": "ivy_hanging", "lib": "props", "pos": [3.811, 3.95, 2.2], "yaw": 240, "scale": 0.9, "group": "plants"},
+  {"asset": "rug_round", "lib": "architecture", "pos": [0, 0.003, 2.5], "yaw": 0.0, "scale": 0.9, "group": "structure"},
+  {"asset": "book_pile", "lib": "props", "pos": [-2.95, 0, 1.75], "yaw": 30, "group": "dressing"},
+  {"asset": "library_clutter", "lib": "props", "pos": [-2.7, 0, 1.2], "yaw": 140, "group": "dressing"},
+  {"asset": "pedestal", "lib": "architecture", "pos": [-2.864, 0, 2.864], "yaw": 135, "scale": 0.75, "group": "dressing"},
+  {"asset": "bust", "lib": "props", "pos": [-2.864, 0.82, 2.864], "yaw": 135, "scale": 0.6, "group": "dressing"}
+ ]
+}

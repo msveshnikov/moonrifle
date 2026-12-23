@@ -84,8 +84,10 @@ func test_state(level: String) -> Dictionary:
 				d.zones_killed.ZONE_bear_1 = 1
 			else:
 				d.cleared[l] = true
-	for x in ["INT_station_fireflower", "INT_station_burstpod", "INT_station_telescope"]:
+	for x in ["INT_station_fireflower", "INT_station_burstpod"]:
 		d.stations[x] = true
+	if int(before.get(level, 0)) > 1:
+		d.stations["INT_station_telescope"] = true
 	d.pages = ["0", "1", "2", "3", "4"]
 	d.upgrades = {"moon_reservoir": 1}
 	for x in Quests.ORDER.slice(0, Quests.ORDER.find("bear") + 1):
@@ -235,7 +237,7 @@ func next_ammo(step := 1) -> void:
 
 # ------------------------------------------------------------------ potions
 func potion_max(k: String) -> int:
-	return int(loot.potions[k].max)
+	return int(loot.potions[k].max) + int(effect("potion_more", 0.0))
 
 
 ## The potion in the hand: the chosen one, or the first there is.
@@ -360,6 +362,8 @@ func way_open(needs: String) -> bool:
 
 ## Kills that free a ring: more for two.
 func ring_need(level := "outside") -> int:
+	if level == "mother":
+		return 1
 	if level == "outside":
 		return int(Net.coop_data().pair.ring_kills) if paired else 12
 	return 12 if paired else 8
