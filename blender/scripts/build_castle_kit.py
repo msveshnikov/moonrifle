@@ -1067,7 +1067,8 @@ def ritual_circle():
         g.lathe([(.26, 0), (.24, .20), (.15, .26), (.17, .34), (.12, .36), (.09, .30), (0, .30)], "stone_ext", seg=8, smooth=False)
         g.pop()
     o = g.obj()
-    G.col_cyl("ritual_circle", 0, 0, R0 + .1, -.3, .09, seg=20, parent=o)
+    for k in range(3):                              # rises in small steps, as the dais under it does
+        G.col_cyl("ritual_circle_%d" % k, 0, 0, R0 + .1 - .22 * k, -.3, .03 * (k + 1), seg=20, parent=o)
     m = glow_mat("M_ritual", (.30, .62, 1.0), 2.6)
 
     def ring(gg, r, w, n=48, z=.112):
@@ -1160,8 +1161,8 @@ def dais_round():
         prof += [(rr, .15 * k), (rr, .15 * k + .11), (rr - .04, .15 * k + .15)]
     g.lathe([(3.5, -.2)] + prof + [(0, .45)], "stone_trim", seg=32, smooth=False)
     o = g.obj()
-    for k in range(3):
-        G.col_cyl("dais_%d" % k, 0, 0, 3.5 - .45 * k, -.2, .15 * (k + 1), seg=20, parent=o)
+    for k in range(9):                              # a slope of small steps: a capsule cannot climb 15 cm at once
+        G.col_cyl("dais_%d" % k, 0, 0, 3.80 - .15 * k, -.2, .05 * (k + 1), seg=20, parent=o)
     return [o]
 
 

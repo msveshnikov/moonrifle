@@ -100,7 +100,14 @@ func _gates() -> void:
 		var h: Dictionary = hero.get_world_3d().direct_space_state.intersect_ray(q)
 		hero.teleport((h.position if h else from) + Vector3.UP * 0.2, 0)
 		await wait(0.4)
-		if hero is HeroSelena:
+		if g.needs == "shards":                            # not a blow: the altar beside the gate
+			var d: Dictionary = world.layout.stations.filter(func(o): return o.name == "INT_station_shards")[0]
+			hero.teleport(LevelBuilder.v3(d.stand) + Vector3.UP * 0.2, 0)
+			await wait(0.4)
+			check("the altar asks for the shards", world.use.get("data", {}).get("name", "") == d.name, world.use.get("data", {}).get("name", "-"))
+			bot.press("interact")
+			await wait(0.4)
+		elif hero is HeroSelena:
 			Game.s.ammo = "ammo_" + str(g.needs)
 			bot.aim = true
 			await until(func():

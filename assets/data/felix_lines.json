@@ -508,5 +508,52 @@
    "ru": "Не ходи за огоньком. Он знает только одну дорогу. Вниз.",
    "en": "Do not follow the light. It knows only one way. Down."
   }
+ ],
+ "ring4_enter": [
+  {
+   "id": "ring4_enter_1",
+   "ru": "Здесь стоял первый замок. Его построил ваш прапрадед. Он же его и потерял.",
+   "en": "The first castle stood here. Your great-great-grandfather built it. He also lost it."
+  },
+  {
+   "id": "ring4_enter_2",
+   "ru": "Тихо. На этих плитах ваша фамилия.",
+   "en": "Quiet. That is your family name on these slabs."
+  }
+ ],
+ "ring4_dawn": [
+  {
+   "id": "ring4_dawn_1",
+   "ru": "Солнце в Сердце леса. Я проверил: греет.",
+   "en": "Sun in the Heart of the forest. I have checked: it is warm."
+  }
+ ],
+ "q_heart": [
+  {
+   "id": "q_heart_1",
+   "ru": "Три осколка у тебя. Старые камни их узнают.",
+   "en": "You have three shards. The old stones will know them."
+  }
+ ],
+ "q_shards": [
+  {
+   "id": "q_shards_1",
+   "ru": "Ворота закрыты ночью. Буквально.",
+   "en": "The gate is shut with night. Literally."
+  }
+ ],
+ "q_graves": [
+  {
+   "id": "q_graves_1",
+   "ru": "Рыцари каменные, но впечатлительные. Подходи сзади.",
+   "en": "The knights are of stone, but impressionable. Come from behind."
+  }
+ ],
+ "hint_shooter": [
+  {
+   "id": "hint_shooter_1",
+   "ru": "Видишь красный луч — ты уже должна быть за камнем.",
+   "en": "If you can see the red ray, you should be behind a stone already."
+  }
  ]
 }

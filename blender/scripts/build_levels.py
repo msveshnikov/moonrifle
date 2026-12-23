@@ -798,7 +798,7 @@ def ring(n):
     return lambda: getattr(rings_layout, n)(Level)
 
 
-ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside, ring2=ring("ring2"), ring3=ring("ring3"))
+ALL = dict(hall=hall, bedroom=bedroom, forge=forge, greenhouse=greenhouse, library=library, outside=outside, ring2=ring("ring2"), ring3=ring("ring3"), ring4=ring("ring4"))
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
         ALL[n]()

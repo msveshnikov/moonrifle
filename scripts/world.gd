@@ -572,6 +572,9 @@ func _open_ways() -> void:
 	for g in layout.get("gates", []):
 		if Game.door_open(g.name):
 			_gate_gone(g, true)
+		else:
+			for n in g.get("shows", []):
+				(level.find_child(n, true, false) as Node3D).visible = false
 	for d in layout.doors:
 		if d.has("hides") and Game.way_open(d.get("needs", "")):
 			for n in d.hides:
@@ -602,6 +605,10 @@ static func opens(needs: String, how: String) -> bool:
 
 
 func _gate_gone(g: Dictionary, quiet: bool) -> void:
+	for n in g.get("shows", []):
+		var o := level.find_child(n, true, false) as Node3D
+		if o:
+			o.visible = true
 	for n in g.instances:
 		var x := level.find_child(n, true, false) as Node3D
 		if not x:
@@ -620,7 +627,7 @@ func _gate_gone(g: Dictionary, quiet: bool) -> void:
 		tw.tween_property(x, "scale:y", x.scale.y * 0.05, 2.2).set_ease(Tween.EASE_IN)
 		tw.tween_callback(x.queue_free)
 	if not quiet:
-		Sfx.play_at("explosion" if g.needs != "fire" else "ignite", LevelBuilder.v3(g.pos), 2.0)
+		Sfx.play_at({"fire": "ignite", "shards": "circle"}.get(g.needs, "explosion"), LevelBuilder.v3(g.pos), 2.0)
 		ui.toast(Tx.t("gate_open"), UiKit.GOLD)
 
 
@@ -953,6 +960,8 @@ func _describe(i: Dictionary) -> Dictionary:
 		return {"text": Tx.t("too_dark"), "ok": false}
 	if d.has("letter"):
 		return {"text": Tx.t("use_letter"), "ok": true}
+	if k == "shards" and (Game.shards() < 3 or Game.s.stations.has(d.name)):
+		return {"text": Tx.t("shards_set") if Game.s.stations.has(d.name) else Tx.t("shards_need", [Game.shards()]), "ok": false}
 	if k == "circle" and not Game.cleared(level_id):
 		return {"text": Tx.t("circle_sleeps"), "ok": false}
 	if Game.loot.harvest.has(d.name):
@@ -1142,7 +1151,26 @@ func _use_station(d: Dictionary) -> void:
 	if d.name == "INT_station_circle":
 		menus.circle(circle_ways())
 		return
+	if d.name == "INT_station_shards":
+		_set_shards(d)
+		return
 	menus.station(d.name.trim_prefix("INT_station_"), d)
+
+
+## The three shards go into the great circle, and the night in the stone gate gives way.
+func _set_shards(d: Dictionary) -> void:
+	if Game.shards() < 3 or Game.s.stations.has(d.name):
+		return
+	hero.gesture("cast")
+	Game.s.stations[d.name] = true
+	var at := LevelBuilder.v3(d.pos) + Vector3.UP * 1.5
+	for i in 3:
+		ShotFx.flash(level, at + Vector3(0.3 * (i - 1), 0.1, 0), Color(0.45, 0.75, 1.0), 1.0, 0.8)
+	for g in layout.get("gates", []):
+		if g.needs == "shards" and not Game.door_open(g.name):
+			Game.s.doors[g.name] = true
+			_gate_gone(g, false)
+	Game.changed.emit()
 
 
 func _stand_at(d: Dictionary) -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 ## Texts: q_<id> and q_<id>_how in texts.json. Felix has a line for every step (group `felix` in felix_lines.json).
 
 const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge", "library", "candles", "book", "rune", "ring", "bear",
-	"thicket", "roots", "leshy", "swamp", "bog", "mire"]
+	"thicket", "roots", "leshy", "swamp", "bog", "mire", "heart", "graves", "shards", "shooter"]
 const BREW := ["moon_tuft", "moon_fang", "moon_any"]      ## claws and crystals are worth more at the rune bench
 const FIRST_KILLS := 3
 const PAGES := 5
@@ -13,6 +13,7 @@ const SMALL := ["hare", "squirrel", "hedgehog", "fox"]
 const GAME := ["hare", "squirrel", "hedgehog", "fox", "wolf", "boar"]
 const GAME2 := ["stag", "lynx", "owl", "wolf", "boar"]
 const GAME3 := ["drowned", "toad", "crawler", "fox"]
+const GAME4 := ["knight", "shade", "owl", "wolf"]
 const PARENT := {"bedroom": "hall", "forge": "hall", "greenhouse": "hall", "library": "hall", "outside": "hall", "observatory": "hall", "armory": "hall", "gallery": "hall", "mother": "hall",
 	"potions": "forge", "ring2": "outside", "ring3": "ring2", "ring4": "ring3"}      ## the way from room to room
 
@@ -50,6 +51,10 @@ static func _done(id: String) -> bool:
 		"swamp": return s.visited.has("ring3")
 		"bog": return Game.cleared("ring3") or Game.kills_in("ring3") >= Game.ring_need("ring3")
 		"mire": return Game.cleared("ring3") or s.zones_killed.has("ZONE_r3_mire_1")
+		"heart": return s.visited.has("ring4")
+		"graves": return Game.cleared("ring4") or Game.kills_in("ring4") >= Game.ring_need("ring4")
+		"shards": return Game.cleared("ring4") or Game.door_open("GATE_r4_arena")
+		"shooter": return Game.cleared("ring4") or s.zones_killed.has("ZONE_r4_shooter_1")
 	return false
 
 
@@ -120,6 +125,14 @@ static func step() -> Dictionary:
 			return _make(id, "q_bog", _prey(GAME3, "ring3"), Game.kills_in("ring3"), Game.ring_need("ring3"))
 		"mire":
 			return _make(id, "hint_mire", _prey(["mire"], "ring3"))
+		"heart":
+			return _make(id, "q_heart", {"level": "ring4"})
+		"graves":
+			return _make(id, "q_graves", _prey(GAME4, "ring4"), Game.kills_in("ring4"), Game.ring_need("ring4"))
+		"shards":
+			return _make(id, "q_shards", {"level": "ring4", "station": "INT_station_shards"})
+		"shooter":
+			return _make(id, "hint_shooter", _prey(["shooter"], "ring4"))
 	return _make("free", "hint_dawn", {})
 
 

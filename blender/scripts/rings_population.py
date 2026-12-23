@@ -16,7 +16,7 @@ NIGHT = dict(hare="skittish", squirrel="skittish", hedgehog="curl_up", fox="hit_
 RESPAWN = dict(near=4, mid=7, far=10)
 LEASH = dict(near=10, mid=14, far=13)
 WATER = {"drowned", "toad", "crawler", "mire"}
-COLOR = dict(ring2=[.95, .10, .16], ring3=[.25, .80, .55], ring4=[.75, .20, .55])
+COLOR = dict(ring2=[.95, .10, .16], ring3=[.25, .80, .55], ring4=[.34, .26, .80])
 KILLS = dict(ring2=8, ring3=8, ring4=8)
 
 

@@ -40,7 +40,10 @@ func run() -> void:
 	check("side by side", hero.global_position.distance_to(coop.mate.global_position) < 6.0 and absf(hero.global_position.y - coop.mate.global_position.y) < 1.5, hero.global_position)
 	for g in world.layout.get("gates", []):
 		if who == "host" and not Game.door_open(g.name):
-			world.strike_gates(LevelBuilder.v3(g.pos), g.needs)
+			if g.needs == "shards":
+				world._set_shards(world.layout.stations.filter(func(o): return o.name == "INT_station_shards")[0])
+			else:
+				world.strike_gates(LevelBuilder.v3(g.pos), g.needs)
 	check("the gates are open for both", await until(func(): return world.layout.get("gates", []).all(func(g): return Game.door_open(g.name)), 10.0))
 	await meet("begin")
 	await _hunt_two()

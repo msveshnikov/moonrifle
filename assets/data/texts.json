@@ -1170,5 +1170,81 @@
  "q_mire_how": {
   "ru": "Она ждёт за последними фонарями. Панцирь на животе берёт только пронзающий заряд или выпад. В волне ищи просвет, из-под пузырей уходи.",
   "en": "She waits behind the last lanterns. Only a piercing charge or a lunge goes through the shell on her belly. Look for the gap in the wave, get away from the bubbles."
+ },
+ "ring4": {
+  "ru": "Сердце",
+  "en": "The Heart"
+ },
+ "go_ring4": {
+  "ru": "К старым камням",
+  "en": "To the old stones"
+ },
+ "ring_shooter": {
+  "ru": "и Первый Стрелок",
+  "en": "and the First Shooter"
+ },
+ "dawn_title_ring4": {
+  "ru": "Рассвет над Сердцем",
+  "en": "Dawn over the Heart"
+ },
+ "dawn_text_ring4": {
+  "ru": "Кольцо 4 зачищено. Лес свободен.",
+  "en": "Ring 4 is cleared. The forest is free."
+ },
+ "dawn_after_ring4": {
+  "ru": "На камне остался ключ. Он от комнаты на верхнем этаже замка.",
+  "en": "A key is left on the stone. It belongs to a room on the top floor of the castle."
+ },
+ "boss_down_shooter": {
+  "ru": "Он опустил ружьё. Столько лет он целился в собственную вину.",
+  "en": "He lowered his rifle. All these years he had been aiming at his own guilt."
+ },
+ "gate_needs_shards": {
+  "ru": "Ночь в воротах не боится выстрелов. Её откроют три осколка.",
+  "en": "The night in the gate does not fear bullets. Three shards will open it."
+ },
+ "use_shards": {
+  "ru": "Вставить три осколка",
+  "en": "Set the three shards"
+ },
+ "shards_need": {
+  "ru": "Нужны три лунных осколка, есть %d",
+  "en": "It takes three moon shards, you have %d"
+ },
+ "shards_set": {
+  "ru": "Осколки на месте",
+  "en": "The shards are in place"
+ },
+ "q_heart": {
+  "ru": "Войди в Сердце леса",
+  "en": "Enter the Heart of the forest"
+ },
+ "q_heart_how": {
+  "ru": "За топью стоят старые камни. Три осколка луны у тебя.",
+  "en": "Beyond the bog stand the old stones. You have the three shards of the moon."
+ },
+ "q_shards": {
+  "ru": "Открой каменные ворота",
+  "en": "Open the stone gate"
+ },
+ "q_shards_how": {
+  "ru": "В воротах стоит ночь. Вставь осколки в алтарь рядом. Рыцари спят, пока ты далеко; тени боятся яркого света.",
+  "en": "Night stands in the gate. Set the shards into the altar beside it. The knights sleep while you are far; shades fear bright light."
+ },
+ "q_graves": {
+  "ru": "Очисти Сердце",
+  "en": "Clear the Heart"
+ },
+ "q_graves_how": {
+  "ru": "Каменный рыцарь открыт со спины. Тень исчезает и выходит рядом: жди и бей сразу.",
+  "en": "A stone knight is open from behind. A shade vanishes and comes out beside you: wait and strike at once."
+ },
+ "q_shooter": {
+  "ru": "Победи Первого Стрелка",
+  "en": "Defeat the First Shooter"
+ },
+ "q_shooter_how": {
+  "ru": "Красный луч — это прицел. Прячься за камни, а когда он перезаряжает, бей в свет.",
+  "en": "The red ray is his aim. Hide behind the stones, and hit the light while he reloads."
  }
 }

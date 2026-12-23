@@ -12,7 +12,7 @@ RADIUS = {"giant_tree": 2.9, "tree_oak": 1.3, "tree_oak_mossy": 1.3, "tree_oak_r
           "willow_dead": 1.4, "rock_moss": 1.2, "cliff_rock": 3.0, "log": 1.9, "bush": .5, "hollow_log": 2.6, "root_barrier": 2.6, "mushroom_giant": .8, "mushroom_small": .4,
           "forester_hut": 4.6, "skull_lantern": .5, "lantern_post": .5, "standing_stone": 1.7, "ruin_wall": 3.6, "gravestone": .7, "grave_angel": 1.6, "tomb": 1.2,
           "sunken_house": 5.0, "sunken_belfry": 3.4, "boat_wreck": 1.9, "brazier": .6, "candles_melted": .3}
-MMS = {"tree_oak", "tree_oak_mossy", "tree_oak_red", "tree_pine", "tree_fir", "tree_dead", "tree_fir_low", "tree_pine_low", "bush", "fern", "fern_red", "rock_moss", "cliff_rock", "log",
+MMS = {"wall_2x4", "wall_4x4", "wall_arch_4x4", "wall_window_4x4", "wall_window_lit_4x4", "wall_r9_plain", "wall_r9_window", "ruin_wall", "standing_stone", "tree_oak", "tree_oak_mossy", "tree_oak_red", "tree_pine", "tree_fir", "tree_dead", "tree_fir_low", "tree_pine_low", "bush", "fern", "fern_red", "rock_moss", "cliff_rock", "log",
        "reeds", "gravestone", "boardwalk_4", "boardwalk_2", "cover_green", "cover_red", "cover_sedge", "mushroom_small", "root_barrier", "giant_tree"}
 
 
@@ -82,7 +82,7 @@ class Scene:
                 break
             x, z = s.rng.uniform(s.r.play[0] - 2, s.r.play[1] + 2), s.rng.uniform(s.r.play[2] - 3, s.r.play[3] + 2)
             d = float(s.r.path_dist(x, z))
-            if d < dmin or s.rng.random() > (1.0 if d < 7 else .30) or float(s.r.clear_mask(x, z)) > clear or (ok and not ok(x, z)):
+            if d < dmin or s.rng.random() > (1.0 if d < 7 else .30) or float(s.r.clear_mask(x, z)) > clear or (ok and not ok(x, z)) or abs(s.gz(x + .7, z) - s.gz(x - .7, z)) + abs(s.gz(x, z + .7) - s.gz(x, z - .7)) > 1.1:      # on a steep bank they would float
                 continue
             red = float(fbm(x, z, 8, s.r.seed + 5, 2)) > .56
             s.L.put(names[-1] if red and len(kinds) > 1 else names[0], x, s.gz(x, z) - .02, z, s.rng.uniform(0, 360), s.rng.uniform(lo, hi), "cover")
@@ -397,5 +397,144 @@ def ring3(Level):
     night = moonlit(moon, [.004, .012, .050], [.030, .052, .125], [.030, .070, .110], [.28, .42, .74], .50, [.024, .044, .078], .0085, [.55, .74, 1.0], 1.05, [.36, .52, .80], 2.6, moat=water, size=.115)
     night["fog"]["height"], night["fog"]["height_density"] = .9, .10
     dawn = sunrise(night, [.16, .28, .44], [.74, .52, .34], [1.0, .70, .40], [.74, .76, .66], [.60, .56, .38], [1.0, .84, .58], .006, moat=dict(water, moon_strength=.25, shallow=[.16, .17, .10], deep=[.06, .09, .06], sky=[.55, .48, .40]))
+    L.save(dict(night=night, dawn=dawn), "night")
+    return s
+
+
+# ================================================================ 4: the Heart (concept/locations/heart_night.png)
+def ring4(Level):
+    s = Scene(Level, R4, "Heart", "heart", terrain=dict(tint=[.86, .84, 1.02], brightness=1.15, path_brightness=1.5))
+    put, L, rng = s.put, s.L, s.rng
+    AX, AZ = 0, 98                                  # the great circle
+
+    def wall(asset, x, z, y, yaw, k=1.0):
+        L.put(asset, x, y, z, yaw, k, "ruins")
+    # ---- the great circle: a stepped platform with four sockets, seven standing stones, each of them a shelter
+    base = s.gz(AX, AZ)
+    L.K("dais_round", AX, base - .02, AZ, 0)
+    L.K("ritual_circle", AX, base + .43, AZ, 0)
+    s.taken.append((AX, AZ, 3.8))
+    for i in range(3):
+        a = math.radians((225, 315, 45)[i])
+        put("moon_shard", AX + 2.14 * math.sin(a), AZ + 2.14 * math.cos(a), i * 90, 1.35, y=base + .82, dy=0, id="arena_shard_%d" % i, light="base", gain=1.2, no_light=True if i == 2 else None, block=False)
+    for i, a in enumerate((-138, -92, -47, 0, 47, 92, 138)):
+        x, z = AX + 9.4 * math.sin(math.radians(a)), AZ + 9.4 * math.cos(math.radians(a))
+        put("standing_stone", x, z, math.degrees(math.atan2(AX - x, AZ - z)), (.92, 1.0, .88, 1.08, .95, .9, 1.0)[i], dy=-.15, light="base", no_light=None if i in (0, 2, 4, 6) else True, gain=1.3, group="rocks")
+        L.mark("MARK_cover_%d" % (i + 1), x, s.gz(x, z), z, 0)
+    for x, z in ((-6.6, 88.6), (6.6, 88.6), (-13.4, 103.0), (13.4, 103.0)):
+        put("brazier", x, z, 0, .85, light="base", gain=1.1)
+    put("grave_angel", 14.6, 95.0, -100, 1.25, dy=-.05)
+    # ---- the first castle: storeys of the same castle kit, broken off at different heights, fires still burn in the windows
+    s.taken += [(x, z, 3.2) for x in range(-30, 34, 4) for z in (113, 117, 121)]
+    g = 1.4                                       # the walls stand on the rise behind the circle
+    K = 1.25
+    U = 4 * K
+    for i, (n, lit) in enumerate(((1, "0"), (3, "12"), (2, "0"), (2, "1"), (1, ""), (2, "01"), (3, "02"))):          # storeys from the right hand to the left
+        x = -14.0 + i * U
+        for f in range(n):
+            a = "wall_window_lit_4x4" if str(f) in lit else "wall_arch_4x4" if (i + f) % 3 == 1 else "wall_window_4x4"
+            wall(a, x, 116.5 + .5 * (i % 2), g + f * U - .6, 180, K)
+        if n > 1:
+            wall("wall_2x4", x + (1.2 if i % 2 else -1.2), 116.7, g + n * U - .6 - 2.2, 180, K)
+    for cx, cz, k, floors in ((21.5, 117.5, 1.0, 4), (-19.5, 118.0, .8, 3)):                                        # two round towers
+        for f in range(floors):
+            for j in range(12):
+                if f == floors - 1 and j in (1, 2, 5, 9, 10) or not 90 <= (j * 30 + 15) % 360 <= 285 and f < floors - 1:
+                    continue                      # the back is never seen; the top storey has fallen in
+                a = math.radians(j * 30)
+                wall("wall_r9_plain", cx - 4.5 * k * math.sin(a + math.pi), cz - 4.5 * k * math.cos(a + math.pi), g - 1 + f * 4 * k, j * 30, k)
+        for f in range(1, floors):
+            wall("wall_window_lit_4x4", cx - 1.2 * k * (1 if cx > 0 else -1), cz - 4.55 * k, g - .4 + f * 4 * k, 180 + (14 if cx > 0 else -14), .55 * k)
+            L.put("brazier", cx, g - .9 + f * 4 * k, cz - 2.2 * k, 0, 1.0, "ruins", light="base", gain=1.6, no_light=None if f == 2 else True)
+    put("ruin_arch", -3.4, 113.2, 182, 1.45, y=s.gz(-3.4, 113.2) - .8, dy=0, block=False)
+    for i in range(16):
+        x = -30 + i * 4.0 + rng.uniform(-1, 1)
+        put("cliff_rock", x, 113.6 + rng.uniform(-.8, 1.2), rng.uniform(0, 360), rng.uniform(.4, .7), dy=-1.0, group="rocks", block=False)
+    # ---- the bank before the circle, the stone gate with the veil in its gap
+    for x in (-37, -31, -25, -19.5, -14, -9, 9, 14, 19.5, 25, 31, 37):
+        put("cliff_rock", x + rng.uniform(-.5, .5), 83 + rng.uniform(-.8, .8), rng.uniform(0, 360), rng.uniform(.7, .95), dy=-1.2, group="rocks")
+    L.col("arena_bank_left", [3.4, -2, 81.4], [42, 12, 84.6])
+    L.col("arena_bank_right", [-42, -2, 81.4], [-3.4, 12, 84.6])
+    put("stone_gate", 0, 83, 180, 1.0, dy=-.1, block=False)
+    s.taken.append((0, 83, 3.5))
+    put("night_veil", 0, 83, 0, 1.12, dy=-.1, id="GATE_r4_arena_0", group="gate", block=False)
+    L.col("GATE_r4_arena", [-3.4, -1, 82.6], [3.4, 6, 83.4])
+    s.L.d["gates"] = [dict(name="GATE_r4_arena", needs="shards", instances=["GATE_r4_arena_0", "COL_GATE_r4_arena"], pos=[0, round(s.gz(0, 83) + 1.4, 2), 83], radius=3.4, shows=["arena_shard_%d" % i for i in range(3)])]
+    x, z = 3.6, 78.6
+    put("pedestal", x, z, 200, .9, dy=-.1, id="shard_altar")
+    put("candles_melted", 4.7, 78.0, 40, 1.1, light="base", gain=1.3)
+    a = math.radians(200)
+    sx, sz = x + 1.5 * math.sin(a), z + 1.5 * math.cos(a)
+    L.station("shards", "shard_altar", x, s.gz(x, z), z, 200, radius=2.0, stand=[round(sx, 2), s.gz(sx, sz), round(sz, 2)], stand_yaw=20)
+    # ---- the way in: a broken gate; the family graves around the angel; the ruins on the other side
+    put("ruin_arch", .6, 13.0, 4, 1.05, dy=-.15, block=False)
+    s.taken += [(-3.6, 13, 1.8), (4.8, 13, 1.8)]
+    put("ruin_wall", 9.6, 14.6, 12, 1.0, dy=-.2)
+    put("ruin_wall", -9.4, 13.4, -14, 1.05, dy=-.2)
+    put("grave_angel", 6.4, 45.0, 215, 1.35, dy=-.05)
+    for x, z, yaw, k in ((4.2, 36.4, 200, 1.0), (7.2, 36.8, 185, .95), (10.0, 38.0, 210, 1.0), (10.8, 41.4, 240, .9), (4.4, 50.4, 190, .95), (8.0, 51.0, 170, 1.05), (-4.6, 35.6, 150, 1.0), (-7.4, 36.8, 170, .9), (-10.2, 39.4, 120, 1.0),
+                         (-10.8, 43.0, 90, 1.0), (-4.8, 51.0, 165, .95), (-8.2, 50.2, 140, 1.0), (3.4, 27.0, 200, .9), (-5.4, 27.4, 140, .9), (4.6, 71.0, 215, .95), (-6.4, 69.0, 130, 1.0)):
+        put("gravestone", x, z, yaw, k, dy=-.06)
+    for x, z, yaw in ((-6.6, 42.4, 80), (-6.0, 46.4, 100)):
+        put("tomb", x, z, yaw, 1.0, dy=-.05)
+    for i in range(18):                                                                             # the old graves of the west
+        x, z = -34 + (i % 6) * 2.9 + rng.uniform(-.5, .5), 40 + (i // 6) * 4.6 + rng.uniform(-.6, .6)
+        if s.free(x, z, .5) and s.r.path_dist(x, z) > 1.6:
+            put("gravestone", x, z, 180 + rng.uniform(-18, 18), rng.uniform(.8, 1.1), dy=-.08)
+    put("tomb", -33.0, 55.5, 60, 1.05, dy=-.05)
+    put("grave_angel", -35.6, 47.5, 95, 1.1, dy=-.05)
+    for x, z, yaw, k in ((22.6, 43.6, 95, 1.1), (33.8, 38.0, 60, 1.05), (34.0, 46.0, 100, 1.0), (25.6, 59.0, 150, 1.0), (30.5, 57.6, 200, .95), (19.4, 33.5, 60, .95)):
+        put("ruin_wall", x, z, yaw, k, dy=-.25)
+    put("ruin_arch", 13.6, 68.0, 100, .9, dy=-.2)
+    put("ruin_arch", -35.0, 73.0, 40, .95, dy=-.2)
+    for x, z in ((3.9, 41.6), (-4.6, 40.6), (3.2, 16.4), (-30.0, 41.0), (30.4, 36.0), (-3.4, 77.8), (30.6, 47.6), (-14.4, 63.4), (-31.6, 63.6)):
+        x, z = s.spot(x, z, .5)
+        put("brazier", x, z, 0, .8, light="base", gain=1.1)
+    for x, z, yaw, k in ((-14.0, 20.5, 40, 1.0), (15.0, 18.0, 80, .95), (-16.5, 47.0, 200, 1.0), (17.0, 45.0, 20, .95), (-21.0, 67.0, 90, .95), (20.0, 70.0, 130, 1.0)):
+        put("standing_stone", x, z, yaw, k, dy=-.2, light="base", no_light=None if k == 1.0 else True, gain=1.2, group="rocks")
+    # ---- red crowns
+    for x, z, yaw, k in ((-7.4, 6.2, 40, .95), (8.2, 8.0, 120, .9), (-10.4, 22.5, 200, 1.0), (9.6, 25.4, 10, .95), (14.2, 52.0, 60, 1.0), (-14.6, 53.0, 260, 1.0), (-9.2, 65.5, 30, .9), (9.0, 73.5, 210, 1.0), (15.4, 86.8, 100, 1.05),
+                         (-15.6, 87.4, 300, 1.05), (-16.8, 107.0, 20, 1.0), (17.6, 108.5, 250, .95), (-38.0, 60.5, 110, 1.0), (38.0, 52.0, 170, 1.0), (-24.0, 31.0, 90, .95), (24.6, 26.0, 220, 1.0)):
+        put("tree_oak_red", x, z, yaw, k, dy=-.15, group="trees")
+    # ---- secrets and letters
+    s.letter(1, "book_pile", -31.2, 48.6, 90, 1.0)
+    s.letter(2, "chest", 31.6, 41.2, 250, 1.0)
+    s.letter(3, "book_pile", -32.4, 69.0, 60, 1.0)
+    for x, z in ((-32.0, 47.8), (32.6, 42.2), (-33.2, 68.2), (5.0, 42.8), (-5.4, 44.4), (13.0, 93.2)):
+        put("candles_melted", x, z, 0, 1.2, light="base", gain=1.4)
+    # ---- the forest around
+    s.grow(["tree_fir", "tree_pine", "tree_oak_red", "tree_dead", "tree_dead"], 24, 2.2, .8, 1.15, 4.6, dy=-.15, group="trees", edge=2.0, clear=.2, dmax=9.5)
+    s.grow(["tree_fir_low", "tree_fir_low", "tree_pine_low"], 34, 2.0, .8, 1.15, 8.0, dy=-.15, group="trees", edge=1.0, clear=.2)
+    s.border(["tree_fir_low", "tree_fir_low", "tree_pine_low"], 4.6, k=(.95, 1.35))
+    s.grow(["rock_moss"], 34, 1.0, .35, 1.0, 2.0, dy=-.16, group="rocks", edge=-2, clear=.8)
+    s.grow(["log"], 6, 2.0, .7, 1.0, 3.6, dy=-.1, group="rocks", edge=2)
+    s.grow(["bush"], 34, .6, .7, 1.3, 2.4, clump=.4, edge=-3, clear=.55)
+    s.grow(["fern_red", "fern_red", "fern"], 110, .2, .6, 1.3, 1.6, clump=.55, edge=-3, clear=.7)
+    s.cover([("cover_green", 2), ("cover_red", 2)], 1300, 1.15, .7, 1.3)
+    # ---- ways, posts, beasts
+    s.circle(4.4, 110.4, 205)
+    L.mark("MARK_spawn", 0, s.gz(0, 1.5) + .1, 1.5, 0)
+    s.way("ring3", 0, -2.6, 0)
+    x, z = s.spot(-2.6, 3.0, .4)
+    L.mark("MARK_felix_ring4", x, s.gz(x, z), z, 60)
+    x, z = s.spot(1.5, 6)
+    L.mark("MARK_trophy_cache", x, s.gz(x, z), z, 180)
+    for a in (("hare", 1, -7, 17, 5, 1, "near"), ("shade", 1, 2.5, 24, 7, 1, "near"), ("knight", 1, -3.6, 39.6, 7, 1, "near"), ("shade", 2, -27, 47, 8, 2, "mid"), ("knight", 2, 29, 50, 8, 2, "mid"), ("shade", 3, 15, 57, 7, 1, "mid"),
+              ("knight", 3, 3.4, 63, 7, 1, "mid"), ("shade", 4, -22, 76, 8, 2, "far"), ("knight", 4, -2.4, 74.6, 6, 1, "far"), ("owl", 1, -30, 60, 8, 1, "far"), ("wolf", 1, 17, 28, 7, 2, "near")):
+        s.zone(*a)
+    L.mark("MARK_beast_r4_shooter_1", 0, s.gz(0, 102), 102, 180, kind="shooter", radius=11, count=1, band="far", distance=102.0, boss=True)
+    x0, x1, z0, z1 = R4.play
+    L.areas += [dict(name="AREA_ring4", shape="box", min=[x0, -6, z0], max=[x1, 24, z1]),
+                dict(name="AREA_arena", shape="box", min=[-16, -4, 86.0], max=[16, 14, 113], boss="ZONE_r4_shooter_1", lock=[0, 85.5])]
+    for n, (x, z, w, h, yaw) in enumerate(((0, -5.5, 26, 9, 0), (-28, 88, 36, 9, 0), (28, 88, 36, 9, 0), (0, 114.5, 60, 7, 0), (-41, 55, 90, 11, 90), (41, 55, 90, 11, 90), (-28, 52, 22, 3.5, 20))):
+        L.fx.append(dict(name="FX_mist_%d" % (n + 1), kind="mist_wall", pos=[x, s.gz(x, min(z, 114)) - 1, z], size=[w, h], layers=2, depth=3.0, color=[.030, .022, .070], amount=dict(night=.9 if n < 6 else .7, dawn=0.0), yaw=yaw))
+    L.cam("art", "heart_night", [-1.6, 2.1, 85.6], [1.0, 3.2, 104], 74)
+    L.cam("graves", None, [-.5, 2.0, 31.0], [2.0, 1.8, 45], 70)
+    L.cam("west", None, [-20, 2.2, 38], [-32, 1.6, 48], 70)
+    L.cam("east", None, [22, 2.4, 34], [30, 1.8, 46], 70)
+    L.cam("back", None, [0, 2.0, 24], [2, 2.5, 0], 70)
+    moon = [.17, .38, .91]
+    night = moonlit(moon, [.006, .010, .055], [.036, .046, .145], [.066, .045, .140], [.32, .42, .86], .58, [.028, .036, .096], .0050, [.58, .70, 1.0], 1.25, [.46, .50, 1.0], 2.2, size=.165)
+    dawn = sunrise(night, [.12, .22, .44], [.76, .46, .30], [1.0, .62, .32], [.74, .70, .68], [.62, .50, .36], [1.0, .80, .54])
     L.save(dict(night=night, dawn=dawn), "night")
     return s

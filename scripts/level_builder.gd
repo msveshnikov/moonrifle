@@ -10,7 +10,9 @@ extends RefCounted
 const LIB := {"architecture": "res://assets/architecture/%s.gltf", "props": "res://assets/props/%s.gltf"}
 const NO_SHADOW := ["fern", "fern_red", "bush", "ivy_hanging", "reeds", "mushroom_small", "cliff_rock", "cover_green", "cover_red", "cover_sedge"]
 const FAR := {"fern": 48.0, "fern_red": 48.0, "bush": 70.0, "ivy_hanging": 90.0, "reeds": 60.0, "cover_green": 34.0, "cover_red": 34.0, "cover_sedge": 34.0}
-const FAR_RINGS := {"fern": 29.0, "fern_red": 29.0, "bush": 38.0, "reeds": 44.0, "mushroom_small": 36.0, "cover_green": 24.0, "cover_red": 24.0, "cover_sedge": 25.0, "rock_moss": 50.0, "log": 50.0, "gravestone": 60.0}
+const FAR_RINGS := {"fern": 29.0, "fern_red": 29.0, "bush": 38.0, "reeds": 44.0, "mushroom_small": 36.0, "cover_green": 24.0, "cover_red": 24.0, "cover_sedge": 25.0, "rock_moss": 50.0, "log": 50.0, "gravestone": 60.0,
+	"brazier": 64.0, "candles_melted": 44.0, "tomb": 60.0, "skull_lantern": 64.0, "lantern_hanging": 60.0, "boat_wreck": 64.0, "mushroom_giant": 74.0, "ruin_wall": 76.0, "grave_angel": 80.0, "standing_stone": 84.0, "book_pile": 40.0, "chest": 40.0, "barrel": 44.0,
+	"wall_4x4": 92.0, "wall_2x4": 92.0, "wall_arch_4x4": 92.0, "wall_window_4x4": 92.0, "wall_window_lit_4x4": 92.0, "wall_r9_plain": 92.0, "wall_r9_window": 92.0}
 
 static var _scenes := {}
 
@@ -133,6 +135,10 @@ static func _instance(parent: Node3D, i: Dictionary, d: Dictionary) -> void:
 			# Mobile and Compatibility apply 8 lights per mesh: small lamps leave the big pieces high above alone
 			if d.has("high_y") and l.omni_range < 9.0 and float(i.pos[1]) < float(d.high_y):
 				l.light_cull_mask &= ~2
+	if d.has("terrain") and FAR_RINGS.has(i.asset):
+		for m: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			m.visibility_range_end = FAR_RINGS[i.asset]
+			m.visibility_range_end_margin = 6.0
 	if i.asset == "chandelier":          # its own light sits inside the ring and would burn it white
 		for m in n.find_children("*", "GeometryInstance3D", true, false):
 			m.layers = 4
@@ -201,7 +207,7 @@ static func _multimesh(parent: Node3D, asset: String, list: Array, key: String, 
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "MM_" + tag
 			mi.multimesh = mm
-			if asset in NO_SHADOW:
+			if asset in NO_SHADOW or far == FAR_RINGS and asset.begins_with("wall_"):      # the ruined castle stands before the moon
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if far.has(asset):
 				mi.visibility_range_end = far[asset]
