@@ -6,9 +6,24 @@ static var _db := {}
 static var _felix := {}
 
 
-static func t(k: String, args := []) -> String:
+static func _load() -> void:
 	if _db.is_empty():
 		_db = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/texts.json"))
+
+
+static func has(k: String) -> bool:
+	_load()
+	return _db.has(k)
+
+
+## The whole entry: a line of a scene also knows who says it.
+static func entry(k: String) -> Dictionary:
+	_load()
+	return _db.get(k, {})
+
+
+static func t(k: String, args := []) -> String:
+	_load()
 	var e: Variant = _db.get(k + "_leo") if Game.hero_id == "leo" else null      # his words where they differ from hers
 	if e == null:
 		e = _db.get(k)

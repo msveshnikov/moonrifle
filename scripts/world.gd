@@ -30,6 +30,7 @@ var busy := false                          ## a door, a death: no pause and no i
 var use := {}                              ## what E does now: {kind, name, text, ...}
 var preset := ""
 var coop: Coop                             ## the second player, see coop.gd
+var story: Story                           ## the short scenes, see story.gd
 
 var _arrive: Variant = null                ## a guest appears near this point, not at a door
 var _interactables := []
@@ -59,6 +60,9 @@ func _ready() -> void:
 	menus = Menus.new()
 	menus.world = self
 	add_child(menus)
+	story = Story.new()
+	story.world = self
+	add_child(story)
 	coop = Coop.new(self)
 	add_child(coop)
 	ui.pair.coop = coop
@@ -84,6 +88,10 @@ func _ready() -> void:
 		var t: Node = load("res://scripts/tour.gd").new()
 		t.world = self
 		add_child(t)
+	elif Game.flags.has("story"):
+		var t: Node = load("res://scripts/story_test.gd").new()
+		t.world = self
+		add_child(t)
 	elif Game.flags.has("coop"):
 		var t: Node = load("res://scripts/%s.gd" % ("ring_pair" if Game.flags.has("ring") else "coop_test")).new()
 		t.world = self
@@ -100,6 +108,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if menus and menus.is_open():
 				menus.back()
+			elif story and story.playing:
+				story.skip()
 			elif playing:
 				pause()
 			else:
@@ -185,8 +195,19 @@ func start(id: String, spawn: String) -> void:
 	await go(id, spawn)
 	if not Game.s.intro:
 		Game.s.intro = true
+		await story.play("intro")
 		if felix:
 			felix.speak(Tx.felix().intro[0])
+
+
+## His own walk through the game, open after the last scene; hers stays as it is.
+func play_leo(fresh: bool) -> void:
+	Game.hero_id = "leo"
+	coop.own_game()
+	if fresh:
+		await new_game()
+	else:
+		await continue_game()
 
 
 ## This player comes as Leo into the world of another one, beside her.
@@ -297,7 +318,11 @@ func go(id: String, spawn: String, why := "enter") -> void:
 	Game.s.visited[id] = true
 	if Game.flags.has("perf"):
 		print("LEVEL %s ready in %d ms" % [id, Time.get_ticks_msec() - t0])
-	await ui.fade(0.0, 0.35)
+	if id == "mother" and why == "enter" and not Game.cleared(id) and not Game.s.said.has("scene_darkness") and boss() and not boss().awake:
+		ui.fade(0.0, 0.35)
+		await story.play("darkness")
+	else:
+		await ui.fade(0.0, 0.35)
 
 
 ## Loads the models of a level a few per frame, with a progress bar the first time.
@@ -813,22 +838,15 @@ func _dawn() -> void:
 		b.set_mood(true)
 	Sfx.play("dawn", 0.0)
 	Sfx.set_theme("dawn")
-	if sleeper:
-		await _she_wakes()
-	await ui.flash_to(Color(1.0, 0.86, 0.66), 1.4)
-	if level_id == id and level:
-		preset = "dawn"
-		LevelBuilder.apply_preset(level, "dawn")
-		pop.apply_preset("dawn")
-		_quality()
-		for b in beasts:
-			for f in b.model.get_children():
-				if f.has_meta("fx"):
-					f.queue_free()
-		Sfx.ambience("amb_dawn", -4.0)
-		_shed()
-		_open_ways()
-	ui.flash_from(2.2)
+	if sleeper:                                     # the last scene has its own sunrise
+		await _last_scene()
+	else:
+		await ui.flash_to(Color(1.0, 0.86, 0.66), 1.4)
+		if level_id == id and level:
+			sun_up()
+		ui.flash_from(2.2)
+		if level_id == id and hero.alive and not busy:
+			await story.play("dawn_" + id)
 	var x := "" if id == "outside" else "_" + id
 	ui.big_title(Tx.t("dawn_title" + x), Tx.t("dawn_text" + x) + "\n" + Tx.t("dawn_after" + x))
 	if felix:
@@ -836,18 +854,51 @@ func _dawn() -> void:
 			felix.speak(Tx.felix().dawn[0])
 		else:
 			felix.say(id + "_dawn")
-	if sleeper and level_id == id:                  # she has got up in the light
-		sleeper.stand_up()
 	Game.save()
 	_dawn_running = false
 
 
-## The last sunrise begins at her bed: the camera of the hero turns to her, the veil falls, she opens her eyes.
-func _she_wakes() -> void:
+## The light of the morning on this level. Twice does no harm.
+func sun_up() -> void:
+	if preset == "dawn" or not level:
+		return
+	preset = "dawn"
+	LevelBuilder.apply_preset(level, "dawn")
+	pop.apply_preset("dawn")
+	_quality()
+	for b in beasts:
+		for f in b.model.get_children():
+			if f.has_meta("fx"):
+				f.queue_free()
+	Sfx.ambience("amb_dawn", -4.0)
+	if wild():
+		_shed()
+	_open_ways()
+
+
+## The veil falls, she opens her eyes, the sun comes, everybody is at home; then the names.
+func _last_scene() -> void:
+	if hero.down:
+		coop.raised()
 	if hero.alive and not busy:
-		var v := sleeper.global_position - hero.global_position
-		create_tween().tween_property(hero, "cam_yaw", hero.cam_yaw + angle_difference(hero.cam_yaw, atan2(v.x, v.z) + PI), 1.2).set_trans(Tween.TRANS_SINE)
-	await sleeper.wake()
+		await story.play("finale")
+	else:
+		await sleeper.wake()
+	sun_up()
+	if sleeper:
+		sleeper.stand_up()
+	if not Game.settings.finished:
+		Game.settings.finished = true
+		Game.save_settings()
+	if Game.hero_id == "selena" and not Game.paired:
+		get_tree().create_timer(7.0).timeout.connect(func(): ui.toast(Tx.t("leo_open"), UiKit.MOON))
+
+
+## Felix goes to one of his places, unseen.
+func felix_to(at: String) -> void:
+	var p := pop.post(at)
+	if felix and not p.is_empty():
+		felix.move_to(p)
 
 
 # ------------------------------------------------------------------ death
@@ -1320,7 +1371,7 @@ func take_starlight(d: Dictionary) -> void:
 
 # ------------------------------------------------------------------ pause
 func pause() -> void:
-	if not playing or busy or menus.is_open():
+	if not playing or busy or story.playing or menus.is_open():
 		return
 	menus.pause()
 
@@ -1349,7 +1400,7 @@ func pair_ends(why: String, who: String, was_guest: bool) -> void:
 	Sfx.play("pair_over", -2.0)
 	refresh_mode()
 	if was_guest:
-		while busy and playing:                    # in a door, or falling asleep
+		while (busy or story.playing) and playing:                    # in a door, or falling asleep
 			await get_tree().process_frame
 		if not playing or Game.paired:
 			return
@@ -1402,7 +1453,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause") and not menus.is_open():
 		pause()
 		get_viewport().set_input_as_handled()
-	elif e.is_action_pressed("journal") and not menus.is_open() and not busy:
+	elif e.is_action_pressed("journal") and not menus.is_open() and not busy and not story.playing:
 		menus.journal()
 		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.pressed and not Game.touch and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not menus.is_open():
@@ -1420,7 +1471,9 @@ func _process(dt: float) -> void:
 	Game.s.time = float(Game.s.time) + dt
 	if hero.global_position.y < float(layout.kill_y) and hero.alive and not busy:
 		_out_of_world()
-	if not busy and hero.alive and not menus.is_open():
+	if story.playing:
+		use = {}
+	elif not busy and hero.alive and not menus.is_open():
 		use = _find_use()
 		if hero.input.take("interact"):
 			interact()
@@ -1479,7 +1532,7 @@ func _slow_motion(rdt: float) -> void:
 
 
 func _music() -> void:
-	if not hero.alive:
+	if not hero.alive or story.playing:
 		return
 	if not wild() and beasts.is_empty():
 		Sfx.set_theme("castle")
@@ -1500,7 +1553,7 @@ var _idle_t := 0.0
 
 ## Standing around in the castle for long: Felix offers a hint.
 func _bored(dt: float) -> void:
-	if wild() or busy or menus.is_open() or not coop.felix_lives() or hero.input.move.length() > 0.1:
+	if wild() or busy or story.playing or menus.is_open() or not coop.felix_lives() or hero.input.move.length() > 0.1:
 		_idle_t = 0.0
 		return
 	_idle_t += dt
@@ -1534,7 +1587,7 @@ func _quests(dt: float) -> void:
 		ui.quest(step)
 	if not coop.felix_lives():                   # the other side lets him speak about it
 		_quest_say = ""
-	if _quest_say == "" or not felix or busy or menus.is_open():
+	if _quest_say == "" or not felix or busy or story.playing or menus.is_open():
 		return
 	if felix.talking() or felix.global_position.distance_to(hero.global_position) > 16.0:
 		_quest_pause = 0.8

@@ -22,7 +22,7 @@ const POTIONS := Potions.IDS
 var s := {}                         ## the saved state, see fresh()
 var settings := {
 	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "guide": true, "big_ui": false,
-	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true, "helpers": true, "name": "",
+	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true, "helpers": true, "name": "", "finished": false,
 }
 var loot := {}
 var touch := false                  ## on-screen controls

@@ -119,8 +119,44 @@
   "mother": {
    "title_ru": "Мама",
    "title_en": "Mother",
-   "ru": "«Я слышала каждый ваш выстрел и каждый шаг. Мне снилось, что вы идёте ко мне через лес. Вы так выросли. Откройте окно, пожалуйста. Я хочу посмотреть на солнце».",
-   "en": "'I heard every shot of yours and every step. I dreamt that you were coming to me through the forest. How you have grown. Open the window, please. I want to look at the sun.'"
+   "ru": "«Первый Стрелок просил луну подождать. Я просила ночь взять меня вместо вас. Обе просьбы были глупые, но вторую я бы повторила. Идите погуляйте: там утро, настоящее».",
+   "en": "'The First Shooter asked the moon to wait. I asked the night to take me instead of you. Both requests were foolish, but I would make the second one again. Go for a walk: it is morning out there, a real one.'"
+  },
+  "ring2_1_leo": {
+   "title_ru": "Письмо Селены",
+   "title_en": "Selena's letter",
+   "ru": "Лео, я ушла ночью, чтобы тебя не будить. Следы начинаются у нашего порога. Понимаешь? Никто не входил в замок. Кто-то из него вышел. Босиком. — Селена",
+   "en": "Leo, I left at night so as not to wake you. The footprints begin at our own doorstep. Do you see? Nobody came into the castle. Somebody walked out of it. Barefoot. — Selena"
+  },
+  "ring2_3_leo": {
+   "title_ru": "Письмо Селены",
+   "title_en": "Selena's letter",
+   "ru": "Нашла её платок на ветке. Он пахнет нашим очагом. Следы идут дальше, к болоту, и рядом с ними нет ничьих других. Она шла сама. Не бойся за меня. Бойся за неё. — Селена",
+   "en": "I found her scarf on a branch. It smells of our hearth. The footprints go on to the swamp, and there are no others beside them. She walked alone. Do not fear for me. Fear for her. — Selena"
+  },
+  "ring3_2_leo": {
+   "title_ru": "Письмо Селены",
+   "title_en": "Selena's letter",
+   "ru": "Лео, она приходила сюда и этой ночью. Мокрый след на досках, рука на перилах. Она шла мимо деревни к камням и просила у воды прощения. За что? — Селена",
+   "en": "Leo, she came here this very night. A wet footprint on the planks, a hand on the rail. She passed the village on her way to the stones and asked the water for forgiveness. For what? — Selena"
+  },
+  "ring3_3_leo": {
+   "title_ru": "Письмо Селены",
+   "title_en": "Selena's letter",
+   "ru": "В старых камнях кто-то стреляет. Одиночными, раз в минуту, по луне. Я знаю этот звук: так стреляет наше ружьё. Дальше пойду тихо. Если найдёшь это письмо, не спеши: прячься за камни. — Селена",
+   "en": "Somebody is shooting among the old stones. Single shots, one a minute, at the moon. I know that sound: our rifle shoots like that. I will go on quietly. If you find this letter, do not hurry: hide behind the stones. — Selena"
+  },
+  "ring4_2_leo": {
+   "title_ru": "Письмо Селены",
+   "title_en": "Selena's letter",
+   "ru": "Лео, это наш предок. Он всё ещё целится. Мама приходила сюда, чтобы забрать его выстрел себе. Она не бежала из дома, она держала ночь, чтобы та не дошла до нас. — Селена",
+   "en": "Leo, he is our ancestor. He is still taking aim. Mother came here to take his shot upon herself. She did not run away from home, she held the night so that it would not reach us. — Selena"
+  },
+  "ring4_3_leo": {
+   "title_ru": "Последнее письмо Селены",
+   "title_en": "Selena's last letter",
+   "ru": "Следы повернули назад, к замку. Она вернулась, Лео. Всё это время она была над нами, за запертой дверью на верхнем этаже. Ключ у него. Встретимся дома. — Селена",
+   "en": "The footprints turned back to the castle. She came home, Leo. All this time she was above us, behind the locked door on the top floor. He has the key. We will meet at home. — Selena"
   }
  }
 }

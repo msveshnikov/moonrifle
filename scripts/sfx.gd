@@ -170,6 +170,11 @@ func voice(id: String) -> float:
 	return _voice.stream.get_length()
 
 
+## Nobody speaks any more: a scene was skipped.
+func hush() -> void:
+	_voice.stop()
+
+
 # ------------------------------------------------------------------ music
 func set_theme(t: String) -> void:
 	if t == theme:

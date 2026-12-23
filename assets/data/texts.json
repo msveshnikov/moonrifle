@@ -624,12 +624,12 @@
   "en": "He is in the depth of the forest. The star on his chest opens when he roars or swipes. A shield raised at the last moment opens it for longer: strike."
  },
  "q_free": {
-  "ru": "Первое кольцо свободно",
-  "en": "The first ring is free"
+  "ru": "Ночь кончилась",
+  "en": "The night is over"
  },
  "q_free_how": {
-  "ru": "Все задания выполнены. Гуляй по лесу: звери больше не кусаются.",
-  "en": "All tasks are done. Enjoy the forest: the beasts don't bite any more."
+  "ru": "Все задания выполнены. Гуляй: кольца, круги камней и вся мебель замка открыты. А ещё можно пройти игру за Лео — из главного меню.",
+  "en": "All tasks are done. Go where you like: the rings, the stone circles and the whole castle are open. You can also play the game as Leo from the main menu."
  },
  "q_cache": {
   "ru": "Верни свои трофеи",
@@ -1458,5 +1458,408 @@
  "improve": {
   "ru": "Улучшить",
   "en": "Improve"
+ },
+ "name_selena": {
+  "ru": "Селена",
+  "en": "Selena"
+ },
+ "name_leo": {
+  "ru": "Лео",
+  "en": "Leo"
+ },
+ "name_mother": {
+  "ru": "Мама",
+  "en": "Mother"
+ },
+ "name_darkness": {
+  "ru": "Тьма",
+  "en": "The Darkness"
+ },
+ "name_shooter": {
+  "ru": "Первый Стрелок",
+  "en": "The First Shooter"
+ },
+ "skip": {
+  "ru": "пропустить",
+  "en": "skip"
+ },
+ "new_leo": {
+  "ru": "Новая игра: Лео",
+  "en": "New game: Leo"
+ },
+ "continue_leo": {
+  "ru": "Продолжить за Лео",
+  "en": "Continue as Leo"
+ },
+ "new_leo_sure": {
+  "ru": "Прошлая игра за Лео пропадёт. Начать заново?",
+  "en": "The old game as Leo will be lost. Start again?"
+ },
+ "leo_open": {
+  "ru": "В главном меню открыта новая игра за Лео",
+  "en": "A new game as Leo is open in the main menu"
+ },
+ "q_free_how_leo": {
+  "ru": "Все задания выполнены. Гуляй: кольца, круги камней и вся мебель замка открыты.",
+  "en": "All tasks are done. Go where you like: the rings, the stone circles and the whole castle are open."
+ },
+ "cr_end": {
+  "ru": "Ночь кончилась",
+  "en": "The night is over"
+ },
+ "cr_1_h": {
+  "ru": "Замысел",
+  "en": "Idea"
+ },
+ "cr_1": {
+  "ru": "Человек, который хотел игру про ведьму, ружьё и кота",
+  "en": "Somebody who wanted a game about a witch, a rifle and a cat"
+ },
+ "cr_2_h": {
+  "ru": "Код, уровни, бои, тексты",
+  "en": "Code, levels, fights, words"
+ },
+ "cr_2": {
+  "ru": "Claude Code",
+  "en": "Claude Code"
+ },
+ "cr_3_h": {
+  "ru": "Модели",
+  "en": "Models"
+ },
+ "cr_3": {
+  "ru": "Tripo AI\nСкрипты Blender",
+  "en": "Tripo AI\nBlender scripts"
+ },
+ "cr_4_h": {
+  "ru": "Рисунки",
+  "en": "Pictures"
+ },
+ "cr_4": {
+  "ru": "ChatGPT",
+  "en": "ChatGPT"
+ },
+ "cr_5_h": {
+  "ru": "Музыка",
+  "en": "Music"
+ },
+ "cr_5": {
+  "ru": "Suno",
+  "en": "Suno"
+ },
+ "cr_6_h": {
+  "ru": "Голоса и звуки",
+  "en": "Voices and sounds"
+ },
+ "cr_6": {
+  "ru": "ElevenLabs\nKenney",
+  "en": "ElevenLabs\nKenney"
+ },
+ "cr_7_h": {
+  "ru": "Движок",
+  "en": "Engine"
+ },
+ "cr_7": {
+  "ru": "Godot 4.8",
+  "en": "Godot 4.8"
+ },
+ "cr_run": {
+  "ru": "Эта ночь",
+  "en": "This night"
+ },
+ "cr_time": {
+  "ru": "Длилась %d ч %02d мин",
+  "en": "Lasted %d h %02d min"
+ },
+ "cr_kills": {
+  "ru": "Зверей проснулось: %d",
+  "en": "Beasts awakened: %d"
+ },
+ "cr_deaths": {
+  "ru": "Пробуждений в своей кровати: %d",
+  "en": "Times you woke up in your own bed: %d"
+ },
+ "cr_thanks": {
+  "ru": "Спасибо за игру",
+  "en": "Thank you for playing"
+ },
+ "cr_free": {
+  "ru": "Замок и лес остаются открыты",
+  "en": "The castle and the forest stay open"
+ },
+ "s_in_1": {
+  "who": "felix",
+  "ru": "Луна не двигается. Сколько ночей подряд, не знаю. Я кот, я не считаю.",
+  "en": "The moon does not move. For how many nights now, I cannot say. I am a cat, I do not count."
+ },
+ "s_in_2": {
+  "who": "selena",
+  "ru": "Где Лео?",
+  "en": "Where is Leo?"
+ },
+ "s_in_2_leo": {
+  "who": "leo",
+  "ru": "Где Селена?",
+  "en": "Where is Selena?"
+ },
+ "s_in_3": {
+  "who": "felix",
+  "ru": "Ушёл искать маму. Просил тебя не будить. Я и не будил. Я сидел у тебя на лице.",
+  "en": "Gone to look for your mother. He asked me not to wake you. I did not. I just sat on your face."
+ },
+ "s_in_3_leo": {
+  "who": "felix",
+  "ru": "Ушла искать маму. Ружьё оставила в кузне, записку — на подушке. На записке сплю я.",
+  "en": "Gone to look for your mother. She left the rifle in the forge and a note on the pillow. I sleep on the note."
+ },
+ "s_in_4": {
+  "who": "selena",
+  "ru": "Тогда я иду за ними.",
+  "en": "Then I am going after them."
+ },
+ "s_in_4_leo": {
+  "who": "leo",
+  "ru": "Тогда я иду за ними.",
+  "en": "Then I am going after them."
+ },
+ "s_r1_1": {
+  "who": "selena",
+  "ru": "Туман ушёл. А за ним тропа.",
+  "en": "The mist is gone. And there is a path behind it."
+ },
+ "s_r1_1_leo": {
+  "who": "leo",
+  "ru": "Туман ушёл. А за ним тропа.",
+  "en": "The mist is gone. And there is a path behind it."
+ },
+ "s_r1_2": {
+  "who": "selena",
+  "ru": "Здесь кто-то прошёл. Босиком.",
+  "en": "Somebody walked here. Barefoot."
+ },
+ "s_r1_2_leo": {
+  "who": "leo",
+  "ru": "Здесь кто-то прошёл. Босиком.",
+  "en": "Somebody walked here. Barefoot."
+ },
+ "s_r1_2_pair": {
+  "who": "leo",
+  "ru": "Здесь кто-то прошёл. Босиком.",
+  "en": "Somebody walked here. Barefoot."
+ },
+ "s_r2_1": {
+  "who": "selena",
+  "ru": "Осколок луны. Тёплый, как хлеб.",
+  "en": "A shard of the moon. Warm, like bread."
+ },
+ "s_r2_1_leo": {
+  "who": "leo",
+  "ru": "Осколок луны. Тёплый, как хлеб.",
+  "en": "A shard of the moon. Warm, like bread."
+ },
+ "s_r2_2": {
+  "who": "selena",
+  "ru": "Это мамины следы. Они ведут на болото.",
+  "en": "These are Mother's footprints. They lead to the swamp."
+ },
+ "s_r2_2_leo": {
+  "who": "leo",
+  "ru": "Это мамины следы. Они ведут на болото.",
+  "en": "These are Mother's footprints. They lead to the swamp."
+ },
+ "s_r2_2_pair": {
+  "who": "leo",
+  "ru": "Это мамины следы. Они ведут на болото.",
+  "en": "These are Mother's footprints. They lead to the swamp."
+ },
+ "s_r3_1": {
+  "who": "selena",
+  "ru": "Она лечила здесь детей. А я думала, что она просто гуляет.",
+  "en": "She healed the children here. And I thought she only went for walks."
+ },
+ "s_r3_1_leo": {
+  "who": "leo",
+  "ru": "Она лечила здесь детей. А я думал, что она просто гуляет.",
+  "en": "She healed the children here. And I thought she only went for walks."
+ },
+ "s_r3_2": {
+  "who": "selena",
+  "ru": "Спите спокойно. Дальше я сама.",
+  "en": "Sleep well. I will go on from here."
+ },
+ "s_r3_2_leo": {
+  "who": "leo",
+  "ru": "Спите спокойно. Дальше я сам.",
+  "en": "Sleep well. I will go on from here."
+ },
+ "s_r3_2_pair": {
+  "who": "leo",
+  "ru": "Спите спокойно. Дальше мы сами.",
+  "en": "Sleep well. We will go on from here."
+ },
+ "s_r4_1": {
+  "who": "shooter",
+  "ru": "Я просил луну подождать моего сына. Она не подождала, и я выстрелил.",
+  "en": "I asked the moon to wait for my son. It would not wait, and I fired."
+ },
+ "s_r4_2": {
+  "who": "shooter",
+  "ru": "Твоя мать пришла забрать мой выстрел себе. Возьми ключ. Скажи ей, что ружьё опущено.",
+  "en": "Your mother came to take my shot upon herself. Take the key. Tell her the rifle is lowered."
+ },
+ "s_r4_2_pair": {
+  "who": "shooter",
+  "ru": "Ваша мать пришла забрать мой выстрел себе. Возьмите ключ. Скажите ей, что ружьё опущено.",
+  "en": "Your mother came to take my shot upon herself. Take the key. Tell her the rifle is lowered."
+ },
+ "s_r4_3": {
+  "who": "selena",
+  "ru": "Она всё это время была дома. Этажом выше.",
+  "en": "She was at home all this time. One floor above me."
+ },
+ "s_r4_3_leo": {
+  "who": "leo",
+  "ru": "Она всё это время была дома. Этажом выше.",
+  "en": "She was at home all this time. One floor above me."
+ },
+ "s_r4_3_pair": {
+  "who": "leo",
+  "ru": "Она всё это время была дома. Этажом выше.",
+  "en": "She was at home all this time. One floor above us."
+ },
+ "s_m_1": {
+  "who": "selena",
+  "ru": "Мама?",
+  "en": "Mother?"
+ },
+ "s_m_1_leo": {
+  "who": "leo",
+  "ru": "Мама?",
+  "en": "Mother?"
+ },
+ "s_m_2": {
+  "who": "darkness",
+  "ru": "Она спит, и лес спит. Уходи, и я больше никого не трону.",
+  "en": "She sleeps, and the forest sleeps. Leave, and I will not touch anyone again."
+ },
+ "s_m_2_pair": {
+  "who": "darkness",
+  "ru": "Она спит, и лес спит. Уходите, и я больше никого не трону.",
+  "en": "She sleeps, and the forest sleeps. Leave, and I will not touch anyone again."
+ },
+ "s_m_3": {
+  "who": "felix",
+  "ru": "Не слушай. У хозяйки был другой голос. И манеры.",
+  "en": "Do not listen. The lady of the house had another voice. And manners."
+ },
+ "s_m_4": {
+  "who": "selena",
+  "ru": "Отойди от неё.",
+  "en": "Get away from her."
+ },
+ "s_m_4_leo": {
+  "who": "leo",
+  "ru": "Отойди от неё.",
+  "en": "Get away from her."
+ },
+ "s_fin_1": {
+  "who": "selena",
+  "ru": "Мама…",
+  "en": "Mother…"
+ },
+ "s_fin_1_leo": {
+  "who": "leo",
+  "ru": "Мама…",
+  "en": "Mother…"
+ },
+ "s_fin_2": {
+  "who": "felix",
+  "ru": "Тише. Дай ей проснуться самой.",
+  "en": "Hush. Let her wake by herself."
+ },
+ "s_fin_3": {
+  "who": "mother",
+  "ru": "Селена… Как ты выросла.",
+  "en": "Selena… How you have grown."
+ },
+ "s_fin_3_leo": {
+  "who": "mother",
+  "ru": "Лео… Как ты вырос.",
+  "en": "Leo… How you have grown."
+ },
+ "s_fin_3_pair": {
+  "who": "mother",
+  "ru": "Селена. Лео. Как вы выросли.",
+  "en": "Selena. Leo. How you have grown."
+ },
+ "s_fin_4": {
+  "who": "selena",
+  "ru": "Ты держала эту ночь одна. Всё это время.",
+  "en": "You held this night alone. All this time."
+ },
+ "s_fin_4_leo": {
+  "who": "leo",
+  "ru": "Ты держала эту ночь одна. Всё это время.",
+  "en": "You held this night alone. All this time."
+ },
+ "s_fin_5": {
+  "who": "mother",
+  "ru": "Не одна. Я слышала каждый твой выстрел и шла на звук.",
+  "en": "Not alone. I heard every shot of yours, and walked towards the sound."
+ },
+ "s_fin_5_leo": {
+  "who": "mother",
+  "ru": "Не одна. Я слышала каждый твой шаг и шла на звук.",
+  "en": "Not alone. I heard every step of yours, and walked towards the sound."
+ },
+ "s_fin_5_pair": {
+  "who": "mother",
+  "ru": "Не одна. Я слышала каждый ваш шаг и шла на звук.",
+  "en": "Not alone. I heard every step of yours, and walked towards the sound."
+ },
+ "s_fin_6": {
+  "who": "leo",
+  "ru": "Я обошёл весь лес! Я… опоздал?",
+  "en": "I searched the whole forest! Am I… late?"
+ },
+ "s_fin_6_leo": {
+  "who": "selena",
+  "ru": "Я обошла весь лес! Я… опоздала?",
+  "en": "I searched the whole forest! Am I… late?"
+ },
+ "s_fin_6_pair": {
+  "who": "leo",
+  "ru": "Мы немного прибрались в лесу.",
+  "en": "We have tidied up the forest a little."
+ },
+ "s_fin_7": {
+  "who": "felix",
+  "ru": "Как всегда. Но к завтраку успел.",
+  "en": "As always. But just in time for breakfast."
+ },
+ "s_fin_7_leo": {
+  "who": "felix",
+  "ru": "Как всегда. Но к завтраку успела.",
+  "en": "As always. But just in time for breakfast."
+ },
+ "s_fin_7_pair": {
+  "who": "felix",
+  "ru": "Немного. Шерсть со всех четырёх колец лежит в кузне.",
+  "en": "A little. The fur of all four rings is lying in the forge."
+ },
+ "s_fin_8": {
+  "who": "mother",
+  "ru": "Идите сюда. Оба.",
+  "en": "Come here. Both of you."
+ },
+ "s_fin_9": {
+  "who": "mother",
+  "ru": "А теперь откройте окно. Я хочу посмотреть на солнце.",
+  "en": "And now open the window. I want to look at the sun."
+ },
+ "s_fin_10": {
+  "who": "felix",
+  "ru": "Рассвет. Опять. Я начинаю привыкать.",
+  "en": "Dawn. Again. I am getting used to it."
  }
 }

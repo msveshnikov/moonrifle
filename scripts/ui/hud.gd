@@ -39,6 +39,8 @@ var _load_text: Label
 var _hurt := 0.0
 var _use_id := ""
 var _death := 0.0
+var _cinema := false
+var _hidden: Array[Control] = []
 
 
 func _ready() -> void:
@@ -323,9 +325,27 @@ func _flasks() -> void:
 			_flask.add_child(i)
 
 
+## A scene plays: only the fades and flashes stay.
+func cinema(on: bool) -> void:
+	_cinema = on
+	if on:
+		_hidden.clear()
+		for c: Control in root.get_children():
+			if c.visible and c not in [_fade, _flash, _load]:
+				_hidden.append(c)
+				c.visible = false
+		_speech_t = 0.0
+	else:
+		for c in _hidden:
+			c.visible = true
+		_hidden.clear()
+	world.touch.visible = not on
+	_refresh()
+
+
 func _process(dt: float) -> void:
 	var h: Hero = world.hero
-	if not h or not is_instance_valid(h) or not visible:
+	if not h or not is_instance_valid(h) or not visible or _cinema:
 		return
 	var rdt := dt / maxf(Engine.time_scale, 0.01)
 	_bar.value = move_toward(_bar.value, h.health / h.max_health, rdt * 1.2)

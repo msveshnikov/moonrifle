@@ -82,6 +82,17 @@ func _stand_up() -> void:
 	look.player.seek(randf() * 2.0, true)
 
 
+## Another of his places, at once.
+func move_to(p: Dictionary) -> void:
+	post = p
+	position = LevelBuilder.v3(post.pos)
+	_y = position.y
+	rotation.y = deg_to_rad(post.yaw)
+	_b = Population.behaviour(post.behaviour)
+	_sitting = post.behaviour in ["sit", "lie"]
+	look.player.play(post.clip if _sitting else "idle")
+
+
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	_t += dt
@@ -170,7 +181,7 @@ func talking() -> bool:
 # ------------------------------------------------------------------ words
 ## A random line of a group; the same one never comes twice in a row. Returns its text.
 func say(group: String, args := []) -> String:
-	var list: Array = Tx.felix().get(group, [])
+	var list: Array = Tx.felix().get(his(group), [])
 	if list.is_empty():
 		return ""
 	var seen: Dictionary = Game.s.said
@@ -184,6 +195,11 @@ func say(group: String, args := []) -> String:
 	var line: Dictionary = fresh[randi() % fresh.size()]
 	seen[line.id] = true
 	return speak(line, args)
+
+
+## Leo alone hears his own words where hers do not fit.
+static func his(group: String) -> String:
+	return group + "_leo" if Game.hero_id == "leo" and not Game.paired and Tx.felix().has(group + "_leo") else group
 
 
 func speak(line: Dictionary, args := []) -> String:

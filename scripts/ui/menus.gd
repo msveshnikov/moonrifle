@@ -167,6 +167,11 @@ func title() -> void:
 		list.append(UiKit.button(Tx.t("new_game"), func(): _sure(Tx.t("new_sure"), func(): world.new_game()), 25))
 	else:
 		list.append(UiKit.button(Tx.t("new_game"), func(): world.new_game(), 25))
+	if Game.settings.finished or FileAccess.file_exists(Game.SAVE_LEO):      # after the last scene the game can be walked through as Leo
+		if FileAccess.file_exists(Game.SAVE_LEO):
+			list.append(UiKit.button(Tx.t("continue_leo"), func(): world.play_leo(false), 25))
+		else:
+			list.append(UiKit.button(Tx.t("new_leo"), func(): world.play_leo(true), 25))
 	if Net.enabled:
 		list.append(UiKit.button(Tx.t("together"), together, 25))
 	list.append(UiKit.button(Tx.t("settings"), settings, 25))
@@ -932,7 +937,8 @@ func _lore(i: int) -> void:
 
 ## A page that lay in the forest: a letter of Leo, or an older story. Texts: lore.json, "letters".
 func letter(id: String) -> void:
-	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/lore.json")).letters.get(id, {})
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/lore.json")).letters
+	var l: Dictionary = all.get(id + "_leo", all.get(id, {})) if Game.hero_id == "leo" and not Game.paired else all.get(id, {})      # when he goes alone, she has written them
 	if l.is_empty():
 		return
 	var c := _dim()
