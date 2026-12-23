@@ -27,7 +27,7 @@ the feet, all clips in place. Speeds are the ground speeds at which the feet do 
 | **Mother Mire** (boss) | 3.79 m | 28000 (35k) | 29 | 0.90 |  | 3 places, by phase | 30 |
 | **The First Shooter** (boss) | 2.05 m | 33200 (35k) | 29 | 1.21 | 4.40 | 3 places, by phase | 45 |
 | **The Darkness** (boss) | 4.60 m | 30000 (35k) | 27 | 1.60 |  | 3 places, by phase | 32 |
-| **Mother** | 1.72 m | 32000 (35k) | 29 | 1.12 | | | |
+| **Mother** | 1.72 m | 38000 (35k) | 29 | 1.19 | | | |
 
 Every beast has 1 HP: one hit in the weak spot kills. Damage is out of Selena's 100; both are first guesses for task5.
 
@@ -437,7 +437,7 @@ Tests: everything.
 | Clip | Length, s | Loop | Notes |
 |---|---|---|---|
 | `idle` | 5.67 | yes |  |
-| `walk` | 2.33 | yes | ground speed 1.12 m/s |
+| `walk` | 2.33 | yes | ground speed 1.19 m/s |
 | `sleep` | 4.00 | yes |  |
 | `wake` | 4.00 |  |  |
 | `sit` | 3.00 | yes |  |

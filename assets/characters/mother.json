@@ -1,13 +1,13 @@
 {
  "scene": "res://assets/characters/mother.gltf",
- "tris": 32000,
+ "tris": 38000,
  "bones": 29,
  "size_m": [
-  1.29,
+  0.75,
   1.72,
-  0.42
+  0.52
  ],
- "walk_speed": 1.12,
+ "walk_speed": 1.19,
  "height_m": 1.72,
  "clips": {
   "idle": {
@@ -17,8 +17,8 @@
   "walk": {
    "length": 2.333,
    "loop": true,
-   "speed": 1.12,
-   "foot_slide_m": 0.02
+   "speed": 1.19,
+   "foot_slide_m": 0.017
   },
   "sleep": {
    "length": 4.0,

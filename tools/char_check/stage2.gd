@@ -61,6 +61,12 @@ func _ready():
 		CreatureVisuals.of(n).armor()
 	await shot("s2_crust", Vector3(0, 1.9, 9.0), Vector3(0, 0.9, 0), 42)
 	clear(); env(true)
+	ks = ["owl", "lynx", "drowned", "shade", "knight"]        # the heads near: no plate may hide the eyes
+	for i in ks.size():
+		var n := beast(ks[i], Vector3((i - 2) * 1.35, [0.7, 1.0, 0.1, 0.1, -0.35][i], 0), 8, 1.0)
+		CreatureVisuals.of(n).armor()
+	await shot("s2_crust_eyes", Vector3(0, 1.6, 4.6), Vector3(0, 1.5, 0), 42)
+	clear(); env(true)
 	var l := beast("leshy", Vector3(-2.2, 0, 0), 8, 1.0); CreatureVisuals.of(l).armor([0, 1, 2])
 	var l2 := beast("leshy", Vector3(2.6, 0, 0), -8, 1.0, "stagger", 0.4); CreatureVisuals.of(l2).set_phase(2)
 	await shot("s2_leshy_crust", Vector3(0, 2.4, 10.0), Vector3(0, 2.1, 0), 40)
@@ -79,12 +85,27 @@ func _ready():
 	var leo: Node3D = load("res://assets/characters/leo.gltf").instantiate(); add_child(leo); leo.position = Vector3(0.9, 0, 0); leo.rotation.y = -0.2; pose(leo, "idle", .1)
 	await shot("s2_family", Vector3(0, 1.5, 3.6), Vector3(0, 1.1, 0), 40)
 	clear(); env(true)
+	# the mother from near, awake: the face, the hands, the clips
+	var lamp := OmniLight3D.new(); add_child(lamp); lamp.position = Vector3(1.2, 2.0, 1.4); lamp.light_color = Color(1, .75, .5); lamp.light_energy = 1.6
+	var m2 := CreatureVisuals.spawn("mother", 0.0); add_child(m2); pose(m2, "idle", 0.1)
+	await shot("s2_mother_awake", Vector3(0.12, 1.62, 0.75), Vector3(0, 1.56, 0), 32)
+	await shot("s2_mother_hand", Vector3(0.75, 1.1, 0.75), Vector3(0.28, 0.95, 0.05), 30)
+	m2.free()
+	var mc := [["walk", 0.1, 40.0], ["walk", 0.6, 40.0], ["reach", 0.5, 20.0], ["hug", 0.3, 20.0]]
+	for i in mc.size():
+		var q := CreatureVisuals.spawn("mother", 0.0); add_child(q); q.position.x = (i - 1.5) * 1.15; q.rotation.y = deg_to_rad(mc[i][2]); pose(q, mc[i][0], mc[i][1])
+	await shot("s2_mother_clips", Vector3(0, 1.5, 4.6), Vector3(0, 0.95, 0), 40)
+	clear(); env(true)
 	var bed: Node3D = load("res://assets/props/mother_bed.gltf").instantiate(); add_child(bed)
 	var s := CreatureVisuals.spawn("mother", 0.0); add_child(s); CreatureVisuals.of(s).asleep = true; pose(s, "sleep", 0.2)
 	s.position = Vector3(0, float(CreatureVisuals.data("mother").get("bed_y", 0.86)), 0.0)
 	var bl: Node3D = load("res://assets/props/mother_blanket.gltf").instantiate(); add_child(bl); bl.position = s.position
 	await shot("s2_mother_bed", Vector3(1.6, 2.4, 2.6), Vector3(0, 0.9, 0), 42)
 	await shot("s2_mother_face", Vector3(0.55, 1.75, 0.35), Vector3(0, 1.0, -0.6), 34)
+	bl.visible = false
+	await shot("s2_mother_folded", Vector3(0.7, 1.9, 0.5), Vector3(0, 1.0, -0.1), 40)
+	bl.visible = true; pose(s, "sit", 0.2)
+	await shot("s2_mother_sit", Vector3(1.7, 1.9, 1.5), Vector3(0, 1.2, -0.2), 40)
 	clear(); env(true)
 	for i in 6:
 		var p := Portrait.make(Portrait.PEOPLE[i], 1.0); add_child(p); p.position = Vector3((i - 2.5) * 1.4, 1.9, 0)

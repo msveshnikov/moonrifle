@@ -659,5 +659,21 @@
     "export_id": "01a29f4f-47bc-7ea9-aa07-cfa86b7487c2"
    }
   }
+ },
+ "task9": {
+  "_note": "new mother from concept/characters/mother.png (HD v3.5, detailed)",
+  "mother": {
+   "task": "01a2a225-1a62-7e72-bfee-3578db8c32d8",
+   "model_id": "01a2a226-ab67-7234-ab53-b53de6cf5749",
+   "rig": {
+    "task": "01a2a229-08cd-764d-b512-bdb3cd9b2931",
+    "model_id": "01a2a229-93c3-7612-9d5d-ac1d48752dbc"
+   },
+   "retarget": {
+    "idle": "01a2a22a-37e0-7831-9a99-9267c5400aeb",
+    "walk": "01a2a229-e463-7920-8f31-c75bb231dd0d"
+   },
+   "export": "01a2a22a-f77f-78a5-90da-d21583181ff9"
+  }
  }
 }

@@ -110,3 +110,6 @@
 - **`coop_test.sh bad` fails now and then** (2 of 6 runs; 0 of 3 on the commit before). Once Selena's bot did not fire a single shot at the resting hare in 30 s, not explained, and every later step failed because of it
   (among them script errors about `roar` and `swipes`: the test puts a hare into the state REST, which only bears and boars use). Once "the hall is his now" was asked the moment Selena's new level was known: the message about
   the owner may come a moment later on a slow line; waiting for it with `until` would be right. The code of the pair was not changed in this task.
+
+## Task 9
+- **Why the crust of task 8 was white:** `export_vertex_color="ACTIVE"` wrote a white `COLOR_0` and the real colours into `COLOR_1`. `MATERIAL` is right when the material reads the colours. No other model has a `COLOR_1` (checked).

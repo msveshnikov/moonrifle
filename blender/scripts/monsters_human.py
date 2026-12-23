@@ -296,7 +296,7 @@ def knight():
     want = swmat(rig.delta(rig.fk(i0), "R_Hand") @ S.hand["R"][2], low, V((0, -1, 0)))
     spec = dict(weak=[dict(ray=((0, -.3, .90), (0, 1, 0)), r=.15, bone="head")],
                 eyes=[((-.035, -.3, .905), (0, 1, 0)), ((.035, -.3, .905), (0, 1, 0))], eye_r=.035,
-                shell=[((0, -.3, .90), (0, 1, 0), .17), ((0, -.3, .70), (0, 1, 0), .24)],
+                shell=[((0, -.3, .962), (0, 1, 0), .13), ((0, -.3, .70), (0, 1, 0), .24)],      # the first one sits on the brow: the slit stays free
                 data=dict(hp=1, damage=34, sight_m=13, dawn="statue"))
     rig2, conv = lm.condense(arm, mesh, rig, lm.biped_map(rig))
     cl = {k: (conv(ps), loop, ex) for k, (ps, loop, ex) in out.items()}
@@ -564,8 +564,45 @@ def blanket(P):
     print("BLANKET tris", G.tris([o]), "highest", round(float(H.max()), 2))
 
 
-def closed_eyes(mesh, eyes):
-    """A second base colour with painted lids: she sleeps with it."""
+def palms(S):
+    """Tripo's mother stands with her arms down and the palms to the body, while Selena() expects palms that look at the floor: the true
+    direction is read off the fingers (with the wrong one every hand is turned by 60 degrees at the wrist: the broken hands of task 8)."""
+    R = S.rig
+    for s in "LR":
+        h, m = R.head(s + "_Hand"), R.head(s + "_Mid1")
+        f = (m - h).normalized()
+        p = f.cross(R.head(s + "_Index1") - R.head(s + "_Pinky1")).normalized()
+        if p.x * S.side(s) > 0:
+            p = -p
+        S.hand[s] = (f, p, h.lerp(m, .75) + p * .014)          # an open hand: the skin of the palm
+
+
+def clean_cheeks(mesh, spots):
+    """Tripo painted the shadow of loose hair on the cheeks: inside the spots (x, z, radius) everything becomes the skin tone."""
+    path = os.path.join(lm.OUT, "textures", "mother_basecolor.jpg")
+    im = bpy.data.images.load(path, check_existing=False)
+    N = im.size[0]
+    A = np.empty(N * N * 4, np.float32)
+    im.pixels.foreach_get(A)
+    A = A.reshape(N, N, 4)
+    tree = lm.bvh_of(mesh)
+    c = tree.ray_cast(V((.030, -1, 1.560)), V((0, 1, 0)))[0]
+    skin = np.median(A[lb.paint_mask(mesh, N, [(c, .008, 1.5)]) > .5][:, :3], axis=0)
+    for x, z, r in spots:
+        c = tree.ray_cast(V((x, -1, z)), V((0, 1, 0)))[0]
+        M = lb.paint_mask(mesh, N, [(c, r, 2.0)])
+        off = np.abs(A[..., :3] - skin).max(-1)
+        M = (M * np.clip((off - .06) / .10, 0, 1))[..., None]
+        A[..., :3] = A[..., :3] * (1 - M) + skin * M
+    out = bpy.data.images.new("mother_clean", N, N)
+    out.pixels.foreach_set(A.ravel())
+    out.filepath_raw = path
+    out.file_format = "JPEG"
+    out.save(quality=92)
+
+
+def closed_eyes(mesh, eyes, w=.0235, h=.0165):
+    """A second base colour with painted lids: she sleeps with it. w, h = half the width and height of the painted lid."""
     N = 2048
     tex = os.path.join(lm.OUT, "textures", "mother_%s.jpg")
     im = bpy.data.images.load(tex % "basecolor", check_existing=False)
@@ -582,16 +619,15 @@ def closed_eyes(mesh, eyes):
         k = V(face[np.argmin(np.hypot(face[:, 0] - e.x, face[:, 2] - e.z + .040))])
         cheek = lb.paint_mask(mesh, N, [(k, .008, 1.5)])
         skin = np.median(A[cheek > .5][:, :3], axis=0)
-        w = .0235
 
         def lid(Q):
-            u, v = (Q[..., 0] - c.x) / w, (Q[..., 2] - c.z) / .0165
+            u, v = (Q[..., 0] - c.x) / w, (Q[..., 2] - c.z) / h
             return np.clip((1.15 - np.sqrt(u * u + v * v)) / .15, 0, 1)
 
         def lash(Q):
             u = (Q[..., 0] - c.x) / w
-            z = c.z - .0100 + .0085 * u * u
-            return np.clip(1.3 - np.abs(Q[..., 2] - z) / .0016, 0, 1) * (np.abs(u) < 1.02)
+            z = c.z - .61 * h + .52 * h * u * u
+            return np.clip(1.3 - np.abs(Q[..., 2] - z) / (.07 * w), 0, 1) * (np.abs(u) < 1.02)
         L = lb.paint_mask(mesh, N, [(c, .030, 1.3)], lid)[..., None]
         A[..., :3] = A[..., :3] * (1 - L) + skin * np.array((.93, .88, .88)) * L
         H = lb.paint_mask(mesh, N, [(c, .030, 1.3)], lash)[..., None] * .85
@@ -607,7 +643,8 @@ def mother():
     clips = {"idle": "standing_relax", "walk": "walk"}
     arm, mesh, rig, raw = lm.load("mother_rigged.glb", clips)
     c = (rig.head("L_Foot") + rig.head("R_Foot") + rig.head("L_ToeBase") + rig.head("R_ToeBase")) / 4
-    T, C = lm.stand(arm, mesh, rig, 1.72, (c.x, c.y), raw)
+    zs = [v.co.z for v in mesh.data.vertices]
+    T, C = lm.stand(arm, mesh, rig, 1.72 / (max(zs) - min(zs)), (c.x, c.y), raw)
     eye = (rig.head("L_Eye") + rig.head("R_Eye")) / 2
     hx = rig.head("L_Hand").x
 
@@ -615,12 +652,16 @@ def mother():
         if abs(p.x - eye.x) < .12 and eye.z - .12 < p.z < eye.z + .10 and p.y < eye.y + .07:
             return .93
         if p.z > eye.z - .1:
-            return .5
-        return .55 if abs(p.x) > 1.02 * hx else .18
-    bs.decimate(mesh, 32000, keep)
+            return .78
+        return .75 if abs(p.x) > .97 * hx and .75 < p.z < .97 else .18
+    bs.decimate(mesh, 38000, keep)
     B, S = lm.Body(rig, mesh), bs.Selena(rig, {})
+    palms(S)
     for k in C:
-        C[k] = [curl(S, p, .3, .3) for p in C[k]]
+        C[k] = [curl(S, p, .10, .05) for p in C[k]]
+    skin0 = lm.bvh_of(mesh)
+    belly = 1.05                                               # height of the folded hands: under the buckle
+    front = {s: skin0.ray_cast(V((x, -1, belly)), V((0, 1, 0)))[0].y for s, x in (("R", -.03), ("L", .03))}
     idle = B.close(B.anchor(C["idle"])[:150])
     i0 = idle[0]
     out = {"idle": (idle, True, {})}
@@ -641,10 +682,11 @@ def mother():
         M = rig.fk(q)
         r = rig.delta(M, "Spine01").to_3x3()
         ch, nrm, dn = M["Spine01"].translation.copy(), r @ V((0, -1, 0)), r @ V((0, 0, -1))
-        for s, sg in (("R", -1), ("L", 1)):
-            pt = ch + nrm * (.175 + (.03 if s == "L" else 0)) + dn * .03 + V((sg * .025, 0, 0))
-            S.hand_to(q, M, s, pt, (V((-sg, 0, 0)) + dn * .25).normalized(), -nrm, V((sg, 0, -.3)) + dn * .3)
-            S.curl(q, s, .22, .1)
+        d0 = rig.head("Spine01")
+        for s, sg in (("R", -1), ("L", 1)):                    # the left hand lies on the right one
+            pt = ch + nrm * (d0.y - front[s] + (.034 if s == "L" else .008)) + dn * (d0.z - belly - (.018 if s == "L" else 0)) + V((sg * .022, 0, 0))
+            S.hand_to(q, M, s, pt, (V((-sg, 0, 0)) + dn * .45).normalized(), -nrm, V((sg, 0, -.25)) + dn * .2)
+            S.curl(q, s, .10, .0)
             rig.refk(q, M, s + "_Hand")
         return q
     up[0] = B.shift(up[0], V((0, 0, -B.skin.lowest(lying(), 2.0))))
@@ -670,10 +712,11 @@ def mother():
     spec = dict(weak=[dict(ray=((0, -.3, .72), (0, 1, 0)), r=.12, bone="chest")], eyes=[((-.022, -.3, ez), (0, 1, 0)), ((.022, -.3, ez), (0, 1, 0))],
                 eye_r=.0005, tex={"basecolor": 2048, "normal": 2048, "rm": 1024}, data=dict(height_m=1.72))
     ye = rig.head("L_Eye").y
-    ey = [V((-.0597, ye, 1.5432)), V((.0298, ye, 1.5440))]     # read off a picture of the face
+    ey = [V((-.0366, ye, 1.6025)), V((.0188, ye, 1.6025))]     # read off a picture of the face
     lying_skin = lb.Skin(rig, mesh)(out["sleep"][0][48])      # before end() changes the skeleton
     d = end(arm, mesh, rig, out, "mother", spec)
-    closed_eyes(mesh, ey)
+    clean_cheeks(mesh, [(-.053, 1.577, .013), (-.056, 1.560, .012), (.036, 1.574, .012), (.038, 1.558, .012), (.034, 1.545, .010)])
+    closed_eyes(mesh, ey, .0150, .0108)
     blanket(lying_skin)
     d["sleep_texture"] = "res://assets/characters/textures/mother_asleep_basecolor.jpg"
     d.pop("weak_spot")

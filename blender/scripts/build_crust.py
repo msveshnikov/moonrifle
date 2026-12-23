@@ -1,8 +1,8 @@
 """The crust of an armoured beast as its own mesh: assets/characters/crust_shell.gltf, used on every SHELL_n socket.
 
 blender -b --factory-startup -P blender/scripts/build_crust.py
-Radius 1, front = -Y (Godot +Z), it covers a bit more than the front half of a ball. PLATE_1..n are separate meshes with their
-pivots in their own middle, so that each can fly away; GLOW is the ember that shows through the gaps. scripts/crust.gd puts it on.
+Radius 1, front = -Y (Godot +Z), it covers a bit more than the front half of a ball. PLATE_1..n are flat slabs of dark moon stone with a pale
+chamfer, separate meshes with their pivots in their own middle, so that each can fly away; GLOW is the ember that shows through the gaps. scripts/crust.gd puts it on.
 """
 import math
 import os
@@ -35,7 +35,7 @@ e.inputs["Emission Strength"].default_value = 2.0
 
 # seeds of the plates: one in the middle, a ring of 5, a ring of 8 near the edge
 seeds = [V((0, -1, .12))]
-for n, polar, jit in ((5, 48, 8), (8, 88, 7)):
+for n, polar, jit in ((5, 47, 7), (8, 86, 6)):
     for i in range(n):
         a = math.radians(360 / n * i + rng.uniform(-12, 12))
         p = math.radians(polar + rng.uniform(-jit, jit))
@@ -55,57 +55,96 @@ def link(name, bm, mat):
     return o
 
 
+def slab(k, s):
+    """A flat sharp slab: the cell of seed k on a plane across s, cut by its neighbours, with a chamfered edge and a thick side."""
+    lean = V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * (.20 if k else .06)
+    n = (s + lean - s * lean.dot(s)).normalized()              # every slab is tipped a little, so that neighbours catch the light differently
+    u = n.orthogonal().normalized()
+    w = n.cross(u)
+    out = 1.0 + (rng.uniform(.0, .13) if k else .10)
+    turn = rng.uniform(0, math.tau)
+    poly = []
+    for i in range(6):                                         # an uneven hexagon, so that nothing is round
+        a, r = turn + (i + rng.uniform(-.28, .28)) * math.tau / 6, rng.uniform(.50, .68)
+        poly.append(u * (math.cos(a) * r) + w * (math.sin(a) * r))
+    poly = [s * out + p for p in poly]
+    for j, t in enumerate(seeds):
+        if j == k or s.dot(t) < -.2:
+            continue
+        m = (t - s).normalized()
+        keep, cut = [], -.042                                  # the crack between two slabs is about 8 % of the radius
+        for i, p in enumerate(poly):
+            q = poly[(i + 1) % len(poly)]
+            a, c = p.dot(m) - cut, q.dot(m) - cut
+            if a <= 0:
+                keep.append(p)
+            if (a < 0 < c) or (c < 0 < a):
+                keep.append(p.lerp(q, a / (a - c)))
+        poly = keep
+    # corners that lie closer than 9 % of the radius become one: few long straight edges look like broken stone
+    i = 0
+    while len(poly) > 4 and i < len(poly):
+        if (poly[i] - poly[(i + 1) % len(poly)]).length < .13:
+            poly[i] = (poly[i] + poly[(i + 1) % len(poly)]) / 2
+            poly.pop((i + 1) % len(poly))
+        else:
+            i += 1
+    mid = sum(poly, V()) / len(poly)
+    top = [mid + (p - mid) * .90 + n * .04 for p in poly]
+    low = [p * .70 for p in poly]
+    return n, mid, poly, top, low
+
+
+def shade(c, d):
+    q = .82 + .30 * noise.noise(d * 3.1)
+    return (c[0] * q, c[1] * q, c[2] * q, 1)
+
+
+FACE, EDGE, SIDE, DEEP = (.020, .024, .046), (.20, .26, .44), (.030, .018, .030), (.34, .018, .012)
 total = 0
 for k, s in enumerate(seeds):
-    bm = bmesh.new()                                       # a cone of rock cut by the planes half way to its neighbours
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
-    for j, t in enumerate(seeds):
-        if j != k and s.dot(t) > .1:
-            n = (t - s).normalized()
-            gap = .035
-            r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=n * -gap, plane_no=n, clear_outer=True)
-            edges = [x for x in r["geom_cut"] if isinstance(x, bmesh.types.BMEdge)]
-            bmesh.ops.contextual_create(bm, geom=edges)
-    r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=s * .62, plane_no=-s, clear_outer=True)
-    bmesh.ops.contextual_create(bm, geom=[x for x in r["geom_cut"] if isinstance(x, bmesh.types.BMEdge)])
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    spike = rng.uniform(.16, .34) if k else .42
-    lean = V((rng.uniform(-.3, .3), rng.uniform(-.2, .1), rng.uniform(.0, .4)))
-    for v in bm.verts:
-        r = v.co.length
-        if r > .8:
-            d = v.co.normalized()
-            c = max(0.0, d.dot(s))
-            up = spike * max(0.0, (c - .86) / .14) ** 1.3
-            ridge = .10 * abs(noise.noise(d * 4.2 + V((k, 0, 0)))) + .05 * noise.noise(d * 9 + V((0, k, 0)))
-            v.co = d * (.92 + .10 * rng.uniform(.6, 1) + ridge) + (s + lean).normalized() * up
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(7), verts=bm.verts[:], edges=bm.edges[:])
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    mid = sum((v.co for v in bm.verts), V()) / len(bm.verts)
+    n, mid, poly, top, low = slab(k, s)
+    bm = bmesh.new()
     lay = bm.loops.layers.float_color.new("Col")
-    for f in bm.faces:
-        for l in f.loops:
-            h = l.vert.co.length
-            t = min(1, max(0, (h - .72) / .5))
-            q = .55 + .45 * noise.noise(l.vert.co * 5)
-            low = V((.10, .008, .004)) * (1 - t) ** 2          # the light of the ember on the sides
-            c = V((.030, .024, .032)) * (.35 + 1.5 * t * t + .5 * q) + low
-            l[lay] = (*c, 1)
+    P, T, L = ([bm.verts.new(p) for p in ring] for ring in (poly, top, low))
+    N = len(poly)
+
+    def face(vs, cols):
+        f = bm.faces.new(vs)
+        for l, c in zip(f.loops, cols):
+            l[lay] = shade(c, l.vert.co)
+    a = int(rng.integers(N))                                   # the ridge runs from corner a to the one across
+    c = (a + N // 2) % N
+    lift = n * float(rng.uniform(.05, .12))
+    T[a].co += lift
+    T[c].co += lift * .4
+    ring = [(a + i) % N for i in range(N)]
+    cut = ring.index(c)
+    for part, tone in ((ring[:cut + 1], 1.0), (ring[cut:] + [a], 1.55)):
+        if len(part) > 2:
+            face([T[i] for i in part], [tuple(x * tone for x in FACE)] * len(part))
+    for i in range(N):
+        j = (i + 1) % N
+        face([P[i], P[j], T[j], T[i]], [EDGE, EDGE, EDGE, EDGE])
+        face([L[i], L[j], P[j], P[i]], [DEEP, DEEP, SIDE, SIDE])
+    face(list(reversed(L)), [DEEP] * N)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    middle = sum((v.co for v in bm.verts), V()) / len(bm.verts)
     for v in bm.verts:
-        v.co -= mid
+        v.co -= middle
     o = link("PLATE_%d" % (k + 1), bm, rock)
-    o.location = mid
+    o.location = middle
     total += len(o.data.polygons)
 bm = bmesh.new()
-bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.80)
+bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.84)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > .35], context="VERTS")
 o = link("GLOW", bm, ember)
 total += len(o.data.polygons)
 print("CRUST plates", len(seeds), "tris", total)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "assets", "characters", "crust_shell.gltf"), export_format="GLTF_SEPARATE", use_selection=True, export_yup=True,
-                          export_animations=False, export_vertex_color="ACTIVE")
+                          export_animations=False, export_vertex_color="MATERIAL")
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "blender", "crust_shell.blend"), compress=True)
 sc = bpy.context.scene
 import lib_render as R

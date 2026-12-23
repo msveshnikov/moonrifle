@@ -28,6 +28,8 @@ func env(night: bool):
 
 
 func shot(n, from: Vector3, to: Vector3, fov := 40.0):
+	for a in OS.get_cmdline_user_args():                    # -- only=s2_crust,s2_family: just these pictures
+		if a.begins_with("only=") and n not in a.substr(5).split(","): return
 	var c := Camera3D.new(); add_child(c); c.fov = fov; c.position = from; c.look_at(to); c.current = true
 	for i in 6: await get_tree().process_frame
 	await RenderingServer.frame_post_draw

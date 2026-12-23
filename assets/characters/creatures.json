@@ -1183,7 +1183,7 @@
   "shell": [
    {
     "socket": "SHELL_1",
-    "radius": 0.17
+    "radius": 0.13
    },
    {
     "socket": "SHELL_2",

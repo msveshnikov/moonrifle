@@ -306,3 +306,10 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Portraits are our own characters** rendered in Blender and painted over by a filter. No picture generator. Asleep = dull and still, awake = colour, breath, a gleam in the eyes.
 - **No concept art for stage 2.** The built-in browser refused, prompts for Gemini are in `concept/PROMPTS_todo.md`. Shapes follow the design text and the pictures of stage 1.
 - `tools/textures.py desktop` also set Leo's and the sword's textures to the common profile (compressed, mipmaps). Task 6 had left them uncompressed.
+
+## Task 9
+### Repairs
+- **New mother** from `concept/characters/mother.png` (Tripo HD v3.5, rig, two presets; ids in `stage2_jobs.json` under `task9`). 38 000 triangles, more than a beast: she is one person in one room and is seen from near.
+- **Her hands were broken because of the pose of the model:** `Selena()` believes that palms look at the floor in the rest pose, Tripo's mother stands with the palms to her body. `palms()` reads the direction off the finger bones.
+  The folded hands lie on the measured surface of the robe, the left one on the right one.
+- **The crust is moon stone:** fourteen flat slabs, each cut by its neighbours, with a pale chamfer and an ember in the cracks; no noise, no round shapes. The slab on the knight's head sits on the brow, his slit stays free.

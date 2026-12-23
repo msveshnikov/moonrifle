@@ -1,6 +1,6 @@
 class_name Crust
 extends RefCounted
-## The crust of an armoured beast: plates of black stone with an ember between them, grown over the weak spot.
+## The crust of an armoured beast: flat sharp slabs of dark moon stone with an ember in the cracks, grown over the weak spot.
 ## The mesh is assets/characters/crust_shell.gltf (blender/scripts/build_crust.py): radius 1, front = +Z, one mesh per plate.
 ##
 ##   look.armor() / look.break_armor()     beasts and bosses with SHELL_n sockets (creature_visuals.gd)
@@ -18,19 +18,11 @@ static func _setup() -> void:
 		return
 	var rock := StandardMaterial3D.new()
 	rock.vertex_color_use_as_albedo = true
-	rock.albedo_color = Color(1.5, 1.4, 1.5)
-	rock.roughness = 0.48
-	rock.metallic = 0.2
-	rock.rim_enabled = true
-	rock.rim = 0.5
-	rock.normal_enabled = true
-	rock.normal_texture = load("res://assets/textures/rock_hill_n.jpg")
-	rock.normal_scale = 0.8
-	rock.uv1_triplanar = true
-	rock.uv1_scale = Vector3.ONE * 0.7
+	rock.roughness = 0.38
+	rock.metallic_specular = 0.45
 	var ember := StandardMaterial3D.new()
 	ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ember.albedo_color = Color(1.0, 0.12, 0.05)
+	ember.albedo_color = Color(1.7, 0.26, 0.10)      # above 1: the cracks glow
 	var n: Node3D = (load(SCENE) as PackedScene).instantiate()
 	var st := SurfaceTool.new()
 	var core := SurfaceTool.new()
@@ -55,8 +47,8 @@ static func plates(radius: float) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Crust"
 	mi.mesh = _all
-	mi.scale = Vector3(radius, radius, radius * 0.62)
-	mi.position.z = -radius * 0.12
+	mi.scale = Vector3(radius, radius, radius * 0.5)
+	mi.position.z = -radius * 0.14
 	return mi
 
 
