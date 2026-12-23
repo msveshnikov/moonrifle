@@ -5,7 +5,7 @@
   "hero_hz": 15, "beast_hz": 10, "full_every": 2.0,
   "delay": [0.09, 0.4],
   "quiet": 3.0, "lost_after": 20.0, "lost_loading": 60.0, "grace": 60.0, "retry": 2.0,
-  "look": 2.0, "look_again": 12.0, "ask_open": 45.0, "again_after": 60.0,
+  "look": 2.0, "answer": 1.6, "look_again": 12.0, "ask_open": 45.0, "again_after": 60.0,
   "lobby_full": 12, "lobby_shards": 6
  },
  "pair": {

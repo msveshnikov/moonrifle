@@ -8,7 +8,7 @@ T = {
     "use_shards": ("Вставить три осколка", "Set the three shards"), "shards_need": ("Нужны три лунных осколка, есть %d", "It takes three moon shards, you have %d"), "shards_set": ("Осколки на месте", "The shards are in place"),
     "q_heart": ("Войди в Сердце леса", "Enter the Heart of the forest"), "q_heart_how": ("За топью стоят старые камни. Три осколка луны у тебя.", "Beyond the bog stand the old stones. You have the three shards of the moon."),
     "q_shards": ("Открой каменные ворота", "Open the stone gate"), "q_shards_how": ("В воротах стоит ночь. Вставь осколки в алтарь рядом. Рыцари спят, пока ты далеко; тени боятся яркого света.", "Night stands in the gate. Set the shards into the altar beside it. The knights sleep while you are far; shades fear bright light."),
-    "q_graves": ("Очисти Сердце", "Clear the Heart"), "q_graves_how": ("Каменный рыцарь открыт со спины. Тень исчезает и выходит рядом: жди и бей сразу.", "A stone knight is open from behind. A shade vanishes and comes out beside you: wait and strike at once."),
+    "q_graves": ("Очисти Сердце", "Clear the Heart"), "q_graves_how": ("Каменный рыцарь закрыт бронёй: бей в забрало сразу после его удара. Тень исчезает и выходит рядом: жди и бей сразу.", "A stone knight is all armour: strike his visor right after his blow. A shade vanishes and comes out beside you: wait and strike at once."),
     "q_shooter": ("Победи Первого Стрелка", "Defeat the First Shooter"), "q_shooter_how": ("Красный луч — это прицел. Прячься за камни, а когда он перезаряжает, бей в свет.", "The red ray is his aim. Hide behind the stones, and hit the light while he reloads."),
 }
 F = {

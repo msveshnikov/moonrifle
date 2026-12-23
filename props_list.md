@@ -73,6 +73,19 @@ Models for tasks 9 and 10; no level uses them yet. Example scenes: `tools/kit_ch
 - **Gallery of the family:** portrait_frame with a living picture (`scripts/portrait.gd`, `assets/textures/portraits/`)
 - **Room of the mother:** mother_bed, mother_blanket (cloth laid over the sleeping body), night_veil (kit, `ANIM_veil`), dais_round, crystal_orb, armor_stand, moon_shard
 
+## Made in task 9 (Blender, no Tripo)
+
+`ring_terrain.py` makes the ground of the rings, `build_cover.py` the plants that cover it.
+
+| File | What | Tris |
+|---|---|---|
+| `assets/props/cover_green.gltf` | low leaves of rings 2 to 4 | 252 |
+| `assets/props/cover_red.gltf` | red leaves of rings 2 and 4 | 208 |
+| `assets/props/cover_sedge.gltf` | sedge of the swamp | 216 |
+| `assets/architecture/ring2_terrain.gltf` | ground and border of the Thicket | 21488 |
+| `assets/architecture/ring3_terrain.gltf` | ground, border and water of the Swamp | 26876 |
+| `assets/architecture/ring4_terrain.gltf` | ground and border of the Heart | 17616 |
+
 <!-- TABLES -->
 ## Props (Tripo), `assets/props/<name>.gltf`
 

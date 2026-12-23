@@ -327,6 +327,8 @@ func _chase(dt: float) -> void:
 			if _up_t > float(b.stay) or (hd > 7.0 and _up_t > 1.2):
 				_melt()
 				return
+		"knight":                                    # whoever walks backwards before him would never see his visor open
+			speed = lerpf(speed, float(info.run_speed) * float(b.get("rush", 1.25)), clampf((_t - 2.5) / 1.5, 0.0, 1.0))
 	_run(hero.global_position, speed, dt)
 	if hd < float(b.get("swipe_from", 2.0)):
 		_attack("sweep" if kind == "knight" and _rng.randf() < float(b.sweep) else "attack")

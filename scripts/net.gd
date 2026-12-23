@@ -244,6 +244,10 @@ func _look_on() -> void:
 		return
 	if not _current.is_empty():
 		return
+	# somebody stands in this room: on a slow line the answer may need more than a second, and the next look is far away
+	var waits := _lobby != null and not _lobby.dead and _lobby.id > 0 and not _lobby.peers.is_empty() and _offers.is_empty() and now() - _lobby.met < float(_cfg.answer)
+	if waits:
+		return
 	var over := now() > _look_until
 	if _lobby == null or _lobby.dead or (_lobby.id > 0 and now() - _lobby.met > 0.7 and _offers.is_empty()):
 		var none := _lobby == null or _lobby.peers.is_empty()

@@ -192,7 +192,7 @@ BEHAVIOURS = {
     "tongue": dict(notice=1.0, wander_pause=[3, 8], alert=.7, keep=[3.2, 6.0], tongue=dict(reach=6.0, every=4.2, pull=6.5, width=.55), leap=dict(clip="leap", **{"from": [2.0, 6.5]}, up=1.6, ring=3.0, every=6.0), rest=1.2,
                    give_up=22, note="the toad: pulls the hero with its tongue and falls on him"),
     "burrow": dict(notice=1.1, wander_pause=[4, 9], alert=.3, dig_speed=1.25, dig_time=[1.4, 3.0], stay=4.5, swipe_from=1.7, give_up=24, note="the crawler: a mound runs under the ground, then it bursts out under his feet"),
-    "statue": dict(notice=.55, wake_at=6.5, chase_speed=.62, swipe_from=2.3, swipes=[1, 2], rest=1.5, sweep=.45, give_up=26, weak_only_open=True, wander_pause=[9, 9],
+    "statue": dict(notice=.55, wake_at=6.5, chase_speed=.62, rush=1.25, swipe_from=2.3, swipes=[1, 2], rest=1.5, sweep=.45, give_up=26, weak_only_open=True, wander_pause=[9, 9],
                    note="the stone knight: a statue until someone comes near; only the visor, only after its blows"),
     "blink": dict(notice=1.1, wander_pause=[3, 7], alert=.6, chase_speed=.7, swipe_from=1.9, gone=[1.0, 1.9], behind=2.4, stay=5.0, rest=.9, give_up=28,
                   note="the shade: melts away, comes back behind the hero; it can be hit only while it is solid"),

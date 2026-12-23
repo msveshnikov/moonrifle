@@ -1236,8 +1236,8 @@
   "en": "Clear the Heart"
  },
  "q_graves_how": {
-  "ru": "Каменный рыцарь открыт со спины. Тень исчезает и выходит рядом: жди и бей сразу.",
-  "en": "A stone knight is open from behind. A shade vanishes and comes out beside you: wait and strike at once."
+  "ru": "Каменный рыцарь закрыт бронёй: бей в забрало сразу после его удара. Тень исчезает и выходит рядом: жди и бей сразу.",
+  "en": "A stone knight is all armour: strike his visor right after his blow. A shade vanishes and comes out beside you: wait and strike at once."
  },
  "q_shooter": {
   "ru": "Победи Первого Стрелка",

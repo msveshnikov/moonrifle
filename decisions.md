@@ -313,3 +313,38 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Her hands were broken because of the pose of the model:** `Selena()` believes that palms look at the floor in the rest pose, Tripo's mother stands with the palms to her body. `palms()` reads the direction off the finger bones.
   The folded hands lie on the measured surface of the robe, the left one on the right one.
 - **The crust is moon stone:** fourteen flat slabs, each cut by its neighbours, with a pale chamfer and an ember in the cracks; no noise, no round shapes. The slab on the knight's head sits on the brow, his slit stays free.
+
+### Rings 2 to 4
+- **Shape and things are two scripts:** `rings_shape.py` (heights, ways, water) and `rings_layout.py` (what stands where); `ring_terrain.py` makes the ground. All three rings use the ground material of ring 1.
+- **Low cover plants** (`cover_green`, `cover_red`, `cover_sedge`) are new and made in Blender. Three plants fill the ground instead of hundreds of ferns, so the budget of ring 1 holds; plants fade out nearer than in ring 1.
+- **Gates open by what the hero has learnt:** roots burn (fire charge or Leo's heavy blow), red crystals on the boardwalk need the pierce charge or a lunge, the stone gate needs the three shards. Leo never needs a bullet.
+- **Quick way home = moon stones.** One stands at the entrance of each ring; they lead to the castle and to every ring whose stone was touched.
+- **The mire slows, the deep pulls down** and puts the hero back on the planks with less health. Wisps lead astray; each player has his own, they are not sent.
+- **8 kills and the boss bring the dawn** of a ring; 16 to 18 beasts live there at once.
+- **The first castle is built from the castle kit,** no new model.
+- The pierce charge reaches 14 m through stone.
+- **New sounds are synthesized** (`tools/make_sfx.py`). Nothing was bought for this task except the new mother (Tripo).
+
+### Rooms
+- **Doors:** observatory and gallery on the west balcony of the hall, armoury on the east one, potion room in the forge. Prices: observatory 6 moon essences, armoury 5 and 6 trophies, potions 4. The gallery opens by the story (after ring 1),
+  the mother's door with the key of the First Shooter. Task 10 may change every price in `build_population.py`.
+- **The telescope gives starlight,** two pierce essences every five minutes, and two charges at the first look, so nobody stands before the crystals with empty hands.
+- **After a dawn there are few beasts left for moon essence,** so the cauldron also makes it from two plants (`moon_plants`).
+- Upgrades: `moon_blade`, `light_grip`, `runed_barrel` (armoury), `sturdy_jacket` (more health for both), `potion_belt`. The dummies count nothing, they only shake.
+- **The mother's room is bigger than in the art** (20 × 20 m), because a boss with rings of 10 m fights there. Six pillars are the cover from its ray.
+- **After the darkness falls the mother wakes in the bed,** the sun rises, and she stands beside it from then on. A real scene belongs to task 10.
+
+### Fights
+- **Each side judges only its own hero** (rings, rays, rain), like the bites of task 7. The state of a boss travels in the flags of its row, no extra events.
+- **Leo's blade reaches 0.9 m higher against bosses** (`REACH_UP`). The stars of the darkness hang at 3.3 m; before that Leo could not win.
+- **A boss that cannot reach anybody strikes where it stands.** Its light opens only when it strikes; a hero behind furniture could stop the fight for ever.
+- **The stone knight gets faster the longer it follows** (`rush`), for the same reason: whoever walked backwards never saw his visor open.
+- The darkness was softened by a fifth, because Leo lost every fight at first.
+
+### Playing together
+- **Protocol 2.** Health is sent as a share, because jackets change the greatest health.
+- **The search on the title waits up to 1.6 s for an answer when somebody stands in the lobby** (`net.answer`), before 0.7 s. On a slow line it gave up and looked again only 12 s later.
+
+### Tests
+- `--level=<id>` starts from the title in any place with everything before it done, in a save of its own (`user://test_level.json`).
+- `tools/saves/` holds games as 0.2 and 0.3 wrote them, made by hand from the code of those tags.

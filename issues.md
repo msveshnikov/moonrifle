@@ -113,3 +113,11 @@
 
 ## Task 9
 - **Why the crust of task 8 was white:** `export_vertex_color="ACTIVE"` wrote a white `COLOR_0` and the real colours into `COLOR_1`. `MATERIAL` is right when the material reads the colours. No other model has a `COLOR_1` (checked).
+- **`coop_test.sh bad` failing now and then: three causes, all solved.** (1) The test put Selena 14 m from the hare without looking whether a tree stood between: 6 of 40 places gave no shot at all, now none.
+  (2) "The hall is his now" was asked before the word of the owner had come. (3) **A fault of the game:** the search on the title gave up after 0.7 s although somebody stood in the lobby (see `decisions.md`).
+- Two pair tests at once need ports of their own (a run takes `PORT` and `PORT + 1`). A second run on the same port answered for the first one and died in the middle of it; the script now refuses a busy port.
+- A tour that begins inside an arena shows the bar of the boss although it sleeps. Only in tours.
+- `hits` of Leo's bot in the logs are presses of the button, not hits.
+- `ERROR: Parameter "material" is null` in headless runs is old and harmless.
+- Fingers and hair of the new mother: see task 8, still true from close by. When she sits up in bed her stiff dress would stand in the air, so the blanket stays on her lap.
+- Wall niches have no floor behind them; one sees it only with a bright sky, so only the mother's room got a slab there.

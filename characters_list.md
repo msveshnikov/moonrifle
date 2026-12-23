@@ -414,7 +414,7 @@ Tests: everything.
 | Phase | Hits | Weak spots | Open | Crust | Attacks (wind-up) |
 |---|---|---|---|---|---|
 | 1 `arms` | 3 | 1 | clip | – | `grasp` melee 0.95 s; `slam` ring 1.20 s |
-| 2 `face` | 3 | 2 | clip | 1 | `wail` beam 1.10 s; `call` summon 1.30 s; `grasp` melee 0.95 s |
+| 2 `face` | 3 | 2, 1 | clip | 1 | `wail` beam 1.10 s; `call` summon 1.30 s; `grasp` melee 0.95 s |
 | 3 `heart` | 4 | 3, 1, 2 | always | – | `slam` ring 1.20 s; `call` rain 1.30 s; `wail` beam 1.10 s; `grasp` grab 0.95 s |
 
 | Clip | Length, s | Loop | Notes |
@@ -422,7 +422,7 @@ Tests: everything.
 | `idle` | 4.00 | yes |  |
 | `walk` | 2.67 | yes | ground speed 1.60 m/s |
 | `grasp` | 2.00 |  | hits at 0.95 s, window 0.88–1.15; weak spot shown 0.35–1.50 s |
-| `slam` | 2.25 |  | hits at 1.20 s, window 1.10–1.32; weak spot shown 1.30–2.00 s |
+| `slam` | 2.25 |  | hits at 1.20 s, window 1.10–1.32; weak spot shown 1.15–2.20 s |
 | `wail` | 3.00 |  | weak spot shown 0.90–2.50 s; the spell goes off at 1.10 s |
 | `call` | 2.50 |  | weak spot shown 1.20–2.20 s; the spell goes off at 1.30 s |
 | `hurt` | 0.75 |  |  |

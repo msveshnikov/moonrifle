@@ -28,7 +28,7 @@ Reserved by the relay: a string `n` in any message and `name` in `hello` are rea
 | `want {to, pid}` | title | the player has said yes |
 | `come {to, code}` / `taken {to}` | Selena | the room of the pair / somebody was faster: the next offer is taken silently, or the player is told |
 
-At most two seconds pass on the title before "nobody"; then it asks again every 12 seconds as long as the title stays. The partner of last time comes first.
+At most two seconds pass on the title before "nobody" (a second more when somebody stands in the lobby and has not answered yet); then it asks again every 12 seconds as long as the title stays. The partner of last time comes first.
 Selena leaves the lobby as soon as she has a partner and comes back a minute after he has gone. `pid` is a random word per installation, no personal data.
 
 ## The pair (room)
