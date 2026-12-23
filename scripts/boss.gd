@@ -131,7 +131,7 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 	if not _heard(from):
 		return
 	if not plates.is_empty():
-		_chip(how, 0.34)
+		_chip(how, 0.5)                            # without the right charge two shots for a plate
 		return
 	var w := float(ammo.damage_body) * Game.effect("body_damage", 1.0) * 0.35
 	if weak and _is_open(spot):

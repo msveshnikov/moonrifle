@@ -1601,7 +1601,7 @@ func _process(dt: float) -> void:
 	var foe := boss()
 	var duel: bool = foe != null and foe.awake and foe.state != Beast.DEAD
 	if level_id == "mother" and hero.alive and not busy and not Game.cleared("mother"):
-		Game.recharge(dt * (BOSS_MOON if duel else 1.0))      # the great window lets the moon in
+		Game.recharge(rdt * BOSS_MOON if duel else dt)      # the great window lets the moon in
 	if duel and foe.phase > _boss_phase and hero is HeroSelena and hero.alive:      # what breaks out of him is moonlight
 		Game.give("ammo_moon", PHASE_CHARGES)
 		ui.item_toast("ammo_moon", PHASE_CHARGES)
@@ -1610,7 +1610,7 @@ func _process(dt: float) -> void:
 		_portraits()
 	if wild() and hero.alive and not busy:
 		_pick_up()
-		Game.recharge(dt * (BOSS_MOON if duel or beacons and beacons.active >= 0 else 1.0))
+		Game.recharge(rdt * BOSS_MOON if duel or beacons and beacons.active >= 0 else dt)      # her slow time while she aims does not slow the moon there
 		_respawn_t += dt
 		if _respawn_t > 3.0:
 			_respawn_t = 0.0
