@@ -289,6 +289,10 @@ func _refresh() -> void:
 		h.add_child(UiKit.icon(a, 50 if on else 32))
 		var n := Game.count(a)
 		h.add_child(UiKit.shadowed(UiKit.label(str(n), 32 if on else 19, (UiKit.TEXT if n > 0 else UiKit.BAD) if on else UiKit.DIM, "bold")))
+		if on:
+			var what := UiKit.shadowed(UiKit.label(Game.item_name(a), 17, Game.item_color(a).lerp(Color.WHITE, 0.45), "bold"))
+			what.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(what)
 		h.modulate.a = 1.0 if on else 0.75
 		_ammo.add_child(h)
 	_flasks()
@@ -315,6 +319,7 @@ func _flasks() -> void:
 		return
 	_flask.add_child(UiKit.icon(now, 46))
 	_flask.add_child(UiKit.shadowed(UiKit.label(str(Game.count(now)), 27, UiKit.TEXT, "bold")))
+	_flask.add_child(UiKit.shadowed(UiKit.label(Game.item_name(now), 16, Game.item_color(now).lerp(Color.WHITE, 0.45), "bold")))
 	for a in ["drink", "throw"]:
 		var k := UiKit.label(Game.key_label(a), 15, UiKit.NIGHT, "bold")
 		k.add_theme_stylebox_override("normal", UiKit.box(UiKit.GOLD, UiKit.GOLD, 0, 7, 4))

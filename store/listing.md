@@ -66,6 +66,14 @@ Moonrifle — приключенческий экшен от третьего л
 
 Модели, картинки, голоса и музыка сделаны с помощью ИИ-инструментов (Tripo AI, Suno, ElevenLabs: elevenlabs.io).
 
+## Release notes 1.2 (code 6), not uploaded to Google Play
+<en-US>
+Selena and Leo speak. Livelier beasts with new cries. Charges and potions have names. Better water by day, and no more falling out of the forest.
+</en-US>
+<ru-RU>
+Селена и Лео заговорили. Звери живее, у них новые голоса. Заряды и зелья подписаны. Красивая вода днём, и из леса больше нельзя выпасть.
+</ru-RU>
+
 ## Release notes 1.1 (code 5), not uploaded to Google Play
 <en-US>
 Three levels of difficulty. Felix speaks every line, in English and in Russian.

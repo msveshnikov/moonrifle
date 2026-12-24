@@ -398,3 +398,13 @@ cellar vaults along the walls of the forge (2.3 m).
 - Mercy before bosses (10 % per fall) works on top of the level.
 - **Measured** with a bot that has the hands of a beginner (`--human=0`), swamp beacons, two runs per level: wounds of 12 on both runs on easy, 123 and 66 on normal; on hard it lost one and two of the three beacons.
 - **Version 1.1 does not meet 1.0 online**, as before: the versions must be equal.
+
+## 1.2: what a player found
+- **Falling out of the first ring.** The door to ring 2 took away the invisible wall behind the way (`ring2_barrier`) once the ring was won. Beside the way one could walk past the end of the terrain. The wall now stays, only the mist goes.
+- **An open way to the next ring is walked through**, without a key: it looks like an open way, so it has to be one. Doors of the castle still ask for E.
+- **Whoever falls all the same** comes back to where he stood a second or two before, with a line that says so, not to the bridge. A second fall within 8 s leads to the entrance.
+- **`border` in `tools/ring_test.sh`** walks, jumps and slides over every half metre of a ring with all ways open and looks for places without ground. On the old map it finds the hole, on the new ones none in rings 1 to 4.
+- **Beasts face the hero** while they wait, back off and recover; they creep sideways and hop aside instead of running in circles. `stars` in the ring test measures how much of the time the star can be hit: wolf 20 → 83 %, lynx 25 → 83 %, stag 60 → 74 %, owl 57 → 82 %, fox 46 → 99 %.
+- **Behind an opened gate stands a picture** of the place it leads to (night or day, lit or dark hall). Before, one saw the grey end of the level.
+- **Water by day has a shader of its own** (`moat_day.gdshader`), and there is less fog by day: the old one mirrored a beige sky.
+- **Steps** are new recordings and 10 dB quieter.

@@ -36,7 +36,7 @@
  ],
  "doors": [
   {"name": "INT_door_hall", "target": "hall", "kind": "gate", "instance": "castle_gate", "pos": [0, 0, -1], "yaw": 0, "locked": false, "spawn": "MARK_spawn_from_hall", "use": [0, 0, 0.6], "use_radius": 2.4},
-  {"name": "INT_door_ring2", "target": "ring2", "kind": "way", "instance": "outside_terrain", "pos": [2.5, -0.52, 96.4], "yaw": 180, "locked": false, "spawn": "MARK_spawn_from_ring2", "use": [2.5, -0.56, 95.0], "use_radius": 2.8, "needs": "outside", "closed": "way_mist", "hides": ["ring2_barrier", "FX_ring2_mist"]}
+  {"name": "INT_door_ring2", "target": "ring2", "kind": "way", "instance": "outside_terrain", "pos": [2.5, -0.52, 96.4], "yaw": 180, "locked": false, "spawn": "MARK_spawn_from_ring2", "use": [2.5, -0.56, 95.0], "use_radius": 2.8, "needs": "outside", "closed": "way_mist", "hides": ["FX_ring2_mist"]}
  ],
  "stations": [
   {"name": "INT_station_circle", "instance": "moon_stone", "pos": [5.4, -0.5, 28.6], "yaw": 300, "radius": 1.9, "stand": [4.1, -0.5, 29.35], "stand_yaw": 120}
@@ -45,7 +45,7 @@
  "areas": [
   {"name": "AREA_ring1", "shape": "box", "min": [-52, -3, 25], "max": [52, 14, 97]},
   {"name": "AREA_bridge", "shape": "box", "min": [-2.6, -1, 0], "max": [2.6, 6, 25], "note": "beasts turn back here"},
-  {"name": "AREA_ring2_blocked", "shape": "box", "min": [-2, -1, 95.6], "max": [7, 8, 98], "needs": "outside", "note": "crimson mist; the door INT_door_ring2 hides ring2_barrier and FX_ring2_mist once ring 1 is cleared"}
+  {"name": "AREA_ring2_blocked", "shape": "box", "min": [-2, -1, 95.6], "max": [7, 8, 98], "needs": "outside", "note": "crimson mist; the door INT_door_ring2 hides FX_ring2_mist once ring 1 is cleared; ring2_barrier behind it stays, there the forest ends"}
  ],
  "colliders": [],
  "fx": [
@@ -212,7 +212,7 @@
      "density": 0.0026,
      "sky": 0.0,
      "height": -0.5,
-     "height_density": 0.06
+     "height_density": 0.018
     },
     "sun": {
      "dir": [
@@ -251,6 +251,7 @@
     "moat": {
      "moon_strength": 0.0,
      "glow_strength": 0.25,
+     "day": true,
      "sky": [
       0.62,
       0.46,

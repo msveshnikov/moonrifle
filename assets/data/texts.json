@@ -1965,5 +1965,41 @@
  "d_hint": {
   "ru": "Тяжело? Уровень сложности можно сменить в настройках.",
   "en": "Too hard? You can change the difficulty in the settings."
+ },
+ "desc_ammo_moon": {
+  "ru": "Простой меткий выстрел, луна сама возвращает такие заряды",
+  "en": "A plain true shot; the moon gives these charges back"
+ },
+ "desc_ammo_fire": {
+  "ru": "Поджигает зверя, и он горит ещё 4 секунды",
+  "en": "Sets the beast on fire, it burns for 4 seconds more"
+ },
+ "desc_ammo_burst": {
+  "ru": "Взрывается и ранит всех рядом, хорош против стаи",
+  "en": "Explodes and wounds everyone near, good against a pack"
+ },
+ "desc_ammo_pierce": {
+  "ru": "Пробивает стволы, камни и стены",
+  "en": "Goes through trunks, stones and walls"
+ },
+ "desc_essence_moon": {
+  "ru": "Для лунных зарядов, дверей замка и улучшений",
+  "en": "For moon charges, castle doors and upgrades"
+ },
+ "desc_essence_fire": {
+  "ru": "Для огненных зарядов, их делают на рунной наковальне",
+  "en": "For fire charges, made on the rune anvil"
+ },
+ "desc_essence_burst": {
+  "ru": "Для разрывных зарядов, их делают на рунной наковальне",
+  "en": "For burst charges, made on the rune anvil"
+ },
+ "desc_essence_pierce": {
+  "ru": "Для пронзающих зарядов, их делают на рунной наковальне",
+  "en": "For piercing charges, made on the rune anvil"
+ },
+ "fell_out": {
+  "ru": "Лес вернул тебя на тропу",
+  "en": "The forest put you back on the path"
  }
 }

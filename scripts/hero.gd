@@ -72,6 +72,7 @@ var _pull_to := Vector3.INF
 var _pull_t := 0.0
 var _lured := Vector3.ZERO
 var _firm_t := 0.0
+var _firm_next := Vector3.INF
 var _sink := 0.0
 var _hand: Node3D
 var _back: Node3D
@@ -265,6 +266,7 @@ func teleport(p: Vector3, yaw_deg: float) -> void:
 	_sink = 0.0
 	if mire.is_empty() or p.y > float(mire.slow):
 		firm = p
+		_firm_next = p
 	_dist = 3.4
 	_pull = 1.0
 	reset_physics_interpolation()
@@ -512,7 +514,14 @@ func footing() -> float:
 
 ## Remembers the firm ground; deep mire swallows whoever stands in it for a moment.
 func _mire(dt: float) -> void:
-	if mire.is_empty() or not alive or frozen:
+	if not alive or frozen:
+		return
+	if mire.is_empty():                          # a second old at least, so it is not the very edge
+		_firm_t -= dt
+		if on_ground and _firm_t <= 0.0:
+			_firm_t = 1.0
+			firm = _firm_next
+			_firm_next = global_position
 		return
 	if global_position.y < float(mire.deep):
 		_sink += dt

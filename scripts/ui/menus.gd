@@ -850,6 +850,8 @@ func _stock(k: String) -> Control:
 		b.add_theme_constant_override("separation", 4)
 		b.add_child(UiKit.icon(i, 30))
 		b.add_child(UiKit.label(str(n), 20, UiKit.TEXT, "bold"))
+		if i in Game.AMMO or i in Game.ESSENCES:
+			b.add_child(UiKit.label(Game.item_name(i), 14, Game.item_color(i).lerp(Color.WHITE, 0.45)))
 		b.tooltip_text = Game.item_name(i)
 		h.add_child(b)
 	return h
@@ -875,15 +877,17 @@ func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control
 	made.add_theme_constant_override("separation", 9)
 	made.add_child(UiKit.icon(makes, 42))
 	made.add_child(UiKit.label("×%d" % n, 22, UiKit.TEXT, "bold"))
-	if makes in Game.POTIONS:                    # what it does is worth a line
-		var w := VBoxContainer.new()
-		w.add_theme_constant_override("separation", 0)
-		w.add_child(UiKit.label("%s  %d/%d" % [Game.item_name(makes), Game.count(makes), Game.potion_max(makes)], 17, Game.item_color(makes).lerp(Color.WHITE, 0.4), "bold"))
-		var what := UiKit.label(Tx.t("desc_" + makes), 14, UiKit.DIM)
-		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		what.custom_minimum_size.x = 215
-		w.add_child(what)
-		made.add_child(w)
+	var most_of := Game.potion_max(makes) if makes in Game.POTIONS else (Game.ammo_max(makes) if makes in Game.AMMO else 0)
+	var w := VBoxContainer.new()                 # its name and what it does
+	w.add_theme_constant_override("separation", 0)
+	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var title := Game.item_name(makes) + ("  %d/%d" % [Game.count(makes), most_of] if most_of > 0 else "")
+	w.add_child(UiKit.label(title, 17, Game.item_color(makes).lerp(Color.WHITE, 0.4), "bold"))
+	var what := UiKit.label(Tx.t("desc_" + makes), 14, UiKit.DIM)
+	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	what.custom_minimum_size.x = 215
+	w.add_child(what)
+	made.add_child(w)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var parts := [UiKit.cost_row(r.use), arrow, made, gap]

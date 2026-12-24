@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Version 1.1](https://img.shields.io/badge/version-1.1-2ecc71?style=for-the-badge)
+![Version 1.2](https://img.shields.io/badge/version-1.2-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -119,6 +119,16 @@ Both need the same version of the game. The browser, Windows and Android can pla
 | ![Greenhouse](concept/locations/greenhouse.png) | ![Library](concept/locations/library.png) |
 
 </details>
+
+## New in 1.2
+
+- 🗣️ **Selena and Leo speak:** every line of theirs in the short scenes, in Russian and in English.
+- 🐺 **Livelier beasts:** they face you, creep sideways and hop aside, so the star on them can be aimed at. New cries for every kind.
+- 🧪 **Names on everything you brew:** charges, essences and potions say what they are and what they do, in the forge and on the screen.
+- 🌲 **No way out of the world:** the open way at the end of a ring leads into the next one, and the forest is closed all around.
+- 🌊 **Blue water by day,** a real view behind the castle gate, and soft, quiet steps.
+
+Saved games go on. **Players of 1.1 and 1.2 do not meet online:** both need the same version.
 
 ## New in 1.1
 

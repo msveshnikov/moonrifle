@@ -333,6 +333,7 @@ static func apply_preset(level: Node3D, preset: String) -> void:
 	(KitMaterials.SWAP.M_moonbeam as ShaderMaterial).set_shader_parameter("tint", Color(p.day[0], p.day[1], p.day[2]) if p.has("day") else Color(0.45, 0.62, 1.0))
 	if p.has("moat"):
 		var w := KitMaterials.SWAP.M_moat as ShaderMaterial
+		w.shader = load("res://assets/materials/%s.gdshader" % ("moat_day" if p.moat.get("day", false) else "moat_water"))
 		w.set_shader_parameter("moon_strength", p.moat.moon_strength)
 		w.set_shader_parameter("glow_strength", p.moat.glow_strength)
 		w.set_shader_parameter("moon_dir", v3(p.sky.moon_dir))

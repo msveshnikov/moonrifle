@@ -146,3 +146,9 @@
 - `tools/promo/make.py` cuts the trailer from the old recordings: the times and captions of `VOICE` no longer fit the new ones. The published trailer is not touched.
 - Nobody has listened to the new recordings.
 - The co-op part `play` failed once on the packed 1.1 while five other tests ran: the bot of the host did not hit the hare within 30 s, and the rest followed from that. Nine later runs passed, three of them on a busy computer. The cause was not looked for further.
+
+## 1.2
+- The co-op test failed with a relative folder (`B=a`): the guest could not list his own files. The script makes the path a full one now. The game was not at fault.
+- One run of `ring2 leo` failed at the beacons: the bot stood nearer to a letter than to the bowl. The bot now tries the other sides; the full run passed afterwards.
+- `border` checks the ground, not the look: it does not see a place that is closed but ugly.
+- Nobody has listened to the new voices, cries and steps.

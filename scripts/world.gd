@@ -39,6 +39,7 @@ var story: Story                           ## the short scenes, see story.gd
 var _arrive: Variant = null                ## a guest appears near this point, not at a door
 var _interactables := []
 var _t := 0.0
+var _fell_at := -99.0
 var _respawn_t := 0.0
 var _save_t := 0.0
 var _hit_stop := 0.0
@@ -1295,10 +1296,29 @@ func _swing(d: Dictionary) -> void:
 	var n := level.find_child(d.instance, true, false)
 	if not n:
 		return
-	for leaf in [["INT_door", 95.0], ["INT_gate_L", 80.0], ["INT_gate_R", -80.0]]:
+	if d.kind == "gate":
+		_view_behind(n, d.target)
+	for leaf in [["INT_door", 95.0], ["INT_gate_L", 80.0], ["INT_gate_R", -80.0], ["INT_gateleaf_L", 80.0], ["INT_gateleaf_R", -80.0]]:
 		var x := n.find_child(leaf[0], true, false) as Node3D
 		if x:
 			x.create_tween().tween_property(x, "rotation:y", x.rotation.y + deg_to_rad(leaf[1]), 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+## What is seen through the great gate while its leaves open: a picture of the place behind it, there was only the bare background.
+func _view_behind(gate: Node3D, target: String) -> void:
+	var pic := ("hall_lit" if Game.lit_count("hall") > 0 else "hall_dark") if target == "hall" else ("bridge_day" if Game.s.ring1 else "bridge_night")
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.disable_fog = true
+	m.albedo_texture = load("res://assets/textures/view_%s.jpg" % pic)
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * (17.0 if target == "hall" else 13.0)
+	q.material = m
+	var v := MeshInstance3D.new()
+	v.mesh = q
+	v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	v.position = Vector3(0, 1.7, -4.0)
+	gate.add_child(v)
 
 
 func unseal(d: Dictionary) -> void:
@@ -1589,6 +1609,8 @@ func _process(dt: float) -> void:
 		use = _find_use()
 		if hero.input.take("interact"):
 			interact()
+		elif Game.ring_of(level_id) > 0:
+			_walk_through()
 		if hero.input.take("drink"):
 			coop.flasks.drink()
 		if hero.input.take("throw"):
@@ -1687,9 +1709,37 @@ func _bored(dt: float) -> void:
 		felix.say(h[0], h[1])
 
 
+## Below the world: back to where the hero stood a moment ago, and he is told so. If that place lets him fall again, to the entrance.
 func _out_of_world() -> void:
+	busy = true
+	hero.frozen = true
+	await ui.fade(1.0, 0.25)
+	if not is_instance_valid(hero) or level == null:
+		return
 	var m := level.find_child("MARK_spawn", true, false) as Node3D
-	hero.teleport(m.global_position + Vector3.UP * 0.1, rad_to_deg(m.rotation.y))
+	var at := m.global_position + Vector3.UP * 0.1
+	var yaw := rad_to_deg(m.rotation.y)
+	if hero.firm != Vector3.INF and hero.firm.y > float(layout.kill_y) + 1.0 and _t - _fell_at > 8.0:
+		at = hero.firm + Vector3.UP * 0.1
+		yaw = rad_to_deg(hero.model.rotation.y) + 180.0
+	_fell_at = _t
+	hero.teleport(at, yaw)
+	hero.frozen = false
+	busy = false
+	ui.toast(Tx.t("fell_out"), UiKit.DIM)
+	await ui.fade(0.0, 0.35)
+
+
+## The open way to the next ring needs no key: whoever walks into it goes there. Behind it the forest ends.
+func _walk_through() -> void:
+	for d in layout.get("doors", []):
+		if d.kind != "way" or not Game.way_open(d.get("needs", "")):
+			continue
+		var out := -Vector3(sin(deg_to_rad(d.yaw)), 0, cos(deg_to_rad(d.yaw)))
+		var to := hero.global_position - LevelBuilder.v3(d.pos)
+		if to.dot(out) > 0.1 and absf(to.dot(out.cross(Vector3.UP))) < 5.0 and absf(to.y) < 3.0:
+			_use_door(d)
+			return
 
 
 # ------------------------------------------------------------------ tasks

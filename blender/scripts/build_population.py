@@ -560,7 +560,7 @@ def outside():
     for n, (x0, x1) in enumerate(((-34, -18), (-18, -3.5), (3.5, 18), (18, 34))):
         pts = [[p[0], S.WATER_Z, p[2]] for p in ground_points(x0, x1, 3, 26, 2.6, lambda a, b: gy(a, b) < S.WATER_Z - 1.0)]
         if len(pts) > 5:
-            P.fx("moat_%d" % n, "mist_moat", [(x0 + x1) / 2, 0, 14], amount=dict(night=1.0, dawn=.7), points=pts)
+            P.fx("moat_%d" % n, "mist_moat", [(x0 + x1) / 2, 0, 14], amount=dict(night=1.0, dawn=.35), points=pts)
     for n, x in enumerate((-1.6, 1.6)):
         P.fx("gate_%d" % n, "moon_motes", [x * 2.2, 1.6, 10], box=[1.2, 1.2, 9], amount=dict(night=.5, dawn=0))
     P.trigger("beast_killed", "curse_lift", [0, 0, 0], at="WEAK_spot")

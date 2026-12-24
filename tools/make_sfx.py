@@ -544,13 +544,11 @@ ONE = {
     "dry": lambda: modes([1900, 3100, 4700], [.02, .015, .01], [1, .7, .5], .15) + band(noise(.15), 1500, 6000) * env(int(.15 * R), .0005, .008),
     "room_lit": lambda: room(0.5 * chime([392, 494, 587, 784, 988, 1175], 2.4, 0.11, 0.9), 1.0, 0.3),
 }
-for i in range(1, 5):
-    ONE["step_stone_%d" % i] = lambda: step(False)
-    ONE["step_forest_%d" % i] = lambda: step(True)
+# steps and the cries of the beasts are recordings since 1.2: tools/make_cries.py
 
 
 LOOPS.update(amb_swamp=amb_swamp, amb_heart=amb_heart)
-ONE.update(stag=stag, lynx=lynx, owl=owl, screech=screech, drowned=drowned, toad=toad, crawler=crawler, knight=knight, stone_wakes=stone_wakes, shade=shade, melt=melt, leshy=leshy, mire=mire, shooter=shooter, darkness=darkness, boss_roar=boss_roar, boss_wakes=boss_wakes, boss_dies=boss_dies, roots=roots, splash=splash, wave=wave, spit=spit, tongue=tongue, dig=dig, moonfall=moonfall, wail=wail, shot_boss=shot_boss, shot_pierce=shot_pierce, circle=circle)
+ONE.update(screech=screech, stone_wakes=stone_wakes, melt=melt, leshy=leshy, mire=mire, shooter=shooter, darkness=darkness, boss_roar=boss_roar, boss_wakes=boss_wakes, boss_dies=boss_dies, roots=roots, splash=splash, wave=wave, spit=spit, tongue=tongue, dig=dig, moonfall=moonfall, wail=wail, shot_boss=shot_boss, shot_pierce=shot_pierce, circle=circle)
 
 
 def save(name, x, loop):
@@ -564,8 +562,7 @@ def save(name, x, loop):
 
 def derived():
     """Sounds made from recorded ones: (source, filter)."""
-    for n, src, f in (("squeak", "meow_1", "asetrate=44100*2.1,aresample=44100,atrim=0:0.55,afade=t=out:st=0.35:d=0.2"),
-                      ("gate", "door", "asetrate=44100*0.6,aresample=44100,bass=g=9:f=110,aecho=0.8:0.7:70|130:0.35|0.2,alimiter=limit=0.85"),
+    for n, src, f in (("gate", "door", "asetrate=44100*0.6,aresample=44100,bass=g=9:f=110,aecho=0.8:0.7:70|130:0.35|0.2,alimiter=limit=0.85"),
                       ("hero_death", "hurt", "asetrate=44100*0.86,aresample=44100,atempo=0.75,aecho=0.8:0.6:90|210:0.3|0.18"),
                       ("hurt_leo", "hurt", "asetrate=44100*0.70,aresample=44100,atempo=1.25,bass=g=4:f=160"),
                       ("hero_death_leo", "hurt", "asetrate=44100*0.62,aresample=44100,atempo=0.85,bass=g=4:f=140,aecho=0.8:0.6:90|210:0.3|0.18")):

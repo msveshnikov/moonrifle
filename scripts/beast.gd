@@ -58,6 +58,8 @@ var _swipes := 0
 var _roar_t := 0.0
 var _calm := 0.0
 var _bites_left := 1
+var _hop_t := -1.0                         ## above 0 it is in the air, a little below 0 it lands
+var _hop_in := 1.0                         ## until the next hop aside
 var _next := WANDER
 var _asleep := false
 var _voice_t := 0.0
@@ -505,6 +507,7 @@ func _go(st: int, seconds := 0.0) -> void:
 	_for = seconds * (Game.shared("calm") if st == CIRCLE or st == REST else 1.0)
 	_blocked = 0.0
 	_hit_done = false
+	_hop_t = -1.0
 
 
 func _pause() -> void:
@@ -623,10 +626,11 @@ func _think(dt: float, near: Hero, d: float) -> void:
 				_go(RETREAT, 1.2)
 		ATTACK:
 			_attacking(dt)
-		RETREAT:
-			var away := global_position + (global_position - hero.global_position).normalized() * 4.0
-			_run(away, float(info.run_speed) * 0.55, dt)
-			if _hero_dist() > float(b.get("retreat", 4.0)) + 1.0 or _t > maxf(_for, 1.8):
+		RETREAT:                                    # hops backwards, its face to the hero
+			if _hopping(dt):
+				return
+			var out := _flat(global_position - hero.global_position).normalized().rotated(Vector3.UP, _side * 0.3)
+			if _hero_dist() > float(b.get("retreat", 4.0)) + 1.0 or _t > maxf(_for, 1.8) or not (_hop(out, 2.1) or _hop(out.rotated(Vector3.UP, -_side * 1.1), 2.1)):
 				_go(CIRCLE, _r(b.circle_time))
 				_side = -_side
 		WINDUP:
@@ -649,6 +653,8 @@ func _think(dt: float, near: Hero, d: float) -> void:
 			_charge(dt)
 		STUN, STAGGER:
 			_slide(dt)
+			if state == STUN and hero and _t > 0.5:     # reels away from the trunk, back to the hero
+				_face(hero.global_position, dt, 130)
 			if _t > _for:
 				open_t = 0.0
 				if look.player.assigned_animation in ["attack", "death"]:
@@ -660,7 +666,7 @@ func _think(dt: float, near: Hero, d: float) -> void:
 		REST:
 			_stop(dt)
 			_clip("idle", 0.25)
-			_face(hero.global_position, dt, 90)
+			_face(hero.global_position, dt, 90 if style == "heavy" else 280)
 			if _t > _for:
 				if _lost():
 					_go(RETURN)
@@ -829,14 +835,20 @@ func _circle(dt: float) -> void:
 	if _lost():
 		_go(RETURN)
 		return
+	if _hopping(dt):
+		return
 	var to := _flat(global_position - hero.global_position)
 	var r: float = (float(b.circle_radius[0]) + float(b.circle_radius[1])) * 0.5
-	var a := atan2(to.x, to.z) + _side * 0.55
+	var now := atan2(to.x, to.z)
+	var a := now + _side * 0.55
 	if paired:
 		a = _slot(a)
-	var goal := hero.global_position + Vector3(sin(a), 0, cos(a)) * r
-	var far := to.length() > r + 5.0
-	_run(goal, float(info.run_speed) * (0.95 if far else float(b.circle_speed)), dt)
+	var turn := wrapf(a - now, -PI, PI)
+	if to.length() > r + 2.5 or absf(turn) > 1.2:
+		var goal := hero.global_position + Vector3(sin(a), 0, cos(a)) * r
+		_run(goal, float(info.run_speed) * (0.95 if to.length() > r + 5.0 else float(b.circle_speed)), dt)
+	elif _prowl(to, r, turn, dt):
+		return
 	if _blocked > 0.5:
 		_side = -_side
 		_blocked = 0.0
@@ -850,6 +862,72 @@ func _circle(dt: float) -> void:
 			_voice("attack")
 		else:
 			_go(CIRCLE, _r(b.circle_time) * 0.6)
+
+
+## Close enough: it creeps sideways with its face to the hero, so that the star can be aimed at, and now and then hops aside. True: it hops.
+func _prowl(to: Vector3, r: float, turn: float, dt: float) -> bool:
+	var d := maxf(to.length(), 0.01)
+	var out := to / d
+	var along := Vector3(out.z, 0, -out.x) * (signf(turn) if absf(turn) > 0.12 else 0.0)
+	_hop_in -= dt
+	if _aimed_at():                              # whoever has it in the sights gets a moment to shoot
+		_hop_in = maxf(_hop_in, 0.45)
+	if _hop_in <= 0.0:
+		_hop_in = _rng.randf_range(1.5, 3.0) * Game.shared("calm")
+		if _hop((along if along != Vector3.ZERO else Vector3(out.z, 0, -out.x) * _side) + out * clampf((r - d) * 0.5, -0.5, 0.9), 1.9):
+			return true
+		_side = -_side
+	var walk := float(info.walk_speed) * 1.45
+	var v := along * walk + out * clampf(r - d, -1.0, 1.0) * walk + _apart() * 1.5
+	if global_position.z < min_z + 1.0 and v.z < 0.0:
+		v.z = 0.3
+	_stuck(v.length(), dt)
+	_vel = _vel.move_toward(v, dt * 9.0)
+	_face(hero.global_position + along * d * 0.3, dt, 320)
+	if _vel.length() > 0.3:
+		_clip("walk", 0.2, clampf(_vel.length() / float(info.walk_speed), 0.6, 2.0))
+	else:
+		_clip("idle", 0.25)
+	return false
+
+
+## Easy and normal: somebody looks through the sights right at it.
+func _aimed_at() -> bool:
+	if focused:
+		return true
+	var h := hero as HeroSelena
+	if h == null or not h.aiming or h.camera == null or Game.shared("calm") < 1.0:
+		return false
+	return (global_position + Vector3.UP * 0.5 - h.camera.global_position).normalized().dot(-h.camera.global_basis.z) > 0.985
+
+
+## A jump back or aside with the face to the hero. False: there is a trunk or no ground.
+func _hop(dir: Vector3, metres: float) -> bool:
+	dir = dir.normalized()
+	var to := global_position + dir * metres
+	if to.z < min_z + 1.0 or not is_on_floor() or test_move(global_transform.translated(Vector3.UP * 0.35), dir * metres):
+		return false
+	var g := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 1.2, to + Vector3.DOWN * 0.9, Hero.LAYER_WORLD))
+	if g.is_empty() or g.normal.y < 0.6:
+		return false
+	_vy = 2.7
+	_hop_t = 2.0 * _vy / 16.0
+	_vel = dir * metres / _hop_t
+	if look.player.has_animation("jump"):
+		_clip("jump", 0.06, _clip_len("jump") / (_hop_t + 0.12), true)
+	else:
+		_clip("run", 0.08, 0.8)
+	return true
+
+
+func _hopping(dt: float) -> bool:
+	if _hop_t < -0.12:
+		return false
+	_hop_t -= dt
+	_face(hero.global_position, dt, 560)
+	if _hop_t <= 0.0:
+		_slide(dt * 3.0)
+	return true
 
 
 func _attack(clip := "attack") -> void:
@@ -1013,15 +1091,8 @@ func _run(to: Vector3, speed: float, dt: float) -> void:
 			_dodge = 0.55
 			_dodge_dir = signf(n.cross(d).y) if absf(n.cross(d).y) > 0.05 else (1.0 if _rng.randf() < 0.5 else -1.0)
 			_dodge_dir = -_dodge_dir if _blocked > 1.0 else _dodge_dir
-	if _flat(get_real_velocity()).length() < speed * 0.3 * pace:
-		_blocked += dt
-	else:
-		_blocked = maxf(0.0, _blocked - dt * 2.0)
-	for o: Beast in get_tree().get_nodes_in_group("beasts"):      # nobody stands inside another
-		if o != self:
-			var a := _flat(global_position - o.global_position)
-			if a.length() < 1.2 and a.length() > 0.01:
-				d += a.normalized() * (1.2 - a.length())
+	_stuck(speed, dt)
+	d += _apart()
 	if global_position.z < min_z + 1.0 and d.z < 0.0:
 		d.z = 0.3
 	d = d.normalized()
@@ -1035,6 +1106,25 @@ func _run(to: Vector3, speed: float, dt: float) -> void:
 		_clip("run", 0.15, clampf(v / run, 0.55, 2.2))
 	else:
 		_clip("walk", 0.2, clampf(v / walk, 0.5, 2.6))
+
+
+## How long something has been in its way.
+func _stuck(speed: float, dt: float) -> void:
+	if _flat(get_real_velocity()).length() < speed * 0.3 * pace:
+		_blocked += dt
+	else:
+		_blocked = maxf(0.0, _blocked - dt * 2.0)
+
+
+## Nobody stands inside another.
+func _apart() -> Vector3:
+	var d := Vector3.ZERO
+	for o: Beast in get_tree().get_nodes_in_group("beasts"):
+		if o != self:
+			var a := _flat(global_position - o.global_position)
+			if a.length() < 1.2 and a.length() > 0.01:
+				d += a.normalized() * (1.2 - a.length())
+	return d
 
 
 func _gravity(dt: float) -> void:
@@ -1169,11 +1259,10 @@ func _voice(what: String) -> void:
 	if _voice_t > 0.0 and what == "alert":
 		return
 	_voice_t = 4.0
-	var n := {"wolf": "wolf_growl", "fox": "fox", "bear": "bear_growl", "boar": "boar", "stag": "stag", "lynx": "lynx", "owl": "owl", "drowned": "drowned", "toad": "toad", "crawler": "crawler", "knight": "knight",
-		"shade": "shade", "leshy": "leshy", "mire": "mire", "shooter": "shooter", "darkness": "darkness"}.get(kind, "squeak") as String
-	if what == "die" and kind == "wolf":
-		n = "wolf_yelp"
-	var pitch: float = {"hare": 1.0, "squirrel": 1.35, "hedgehog": 0.75}.get(kind, 1.0)
-	if what in ["hurt", "die"]:
-		pitch *= 1.12
+	var pitch := {"hare": 1.0, "squirrel": 1.35, "hedgehog": 0.75}.get(kind, 1.0) as float
+	var n := "%s_%s" % [kind, "attack" if what == "alert" else what]
+	if what == "alert" and kind in ["wolf", "bear"] or not Sfx.streams.has(n):      # one sound for everything
+		n = {"wolf": "wolf_growl", "bear": "bear_growl", "hare": "squeak", "squirrel": "squeak", "hedgehog": "squeak"}.get(kind, kind)
+		if what in ["hurt", "die"]:
+			pitch *= 1.12
 	Sfx.play_at(n, global_position, 0.0, pitch)

@@ -12,7 +12,7 @@ var id := ""
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	id = str(Game.flags.rings).get_slice(":", 0)
-	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "levels", "beasts", "beacons", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
+	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "stars", "levels", "beasts", "beacons", "boss", "dawn", "border"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
 	seed(int(Game.flags.get("seed", 5)))
 	Game.settings.lang = "ru"
 	Game.s = Game.test_state(id)
@@ -576,6 +576,142 @@ func _beasts() -> void:
 	_calm(false)
 
 
+## Stands still at the last beacon while beasts attack, and counts how long their stars look at the hero: this is what one has to aim at.
+func _stars() -> void:
+	if not world.beacons:
+		return
+	_calm(true)
+	var o: Dictionary = world.beacons.list[-1]
+	for who in ["wolf", "lynx", "stag", "owl", "fox"]:
+		hero.revive()
+		hero.teleport(o.pos + Vector3(0, 0.3, 3.0), 0.0)
+		await wait(0.3)
+		var b: Beast = world.send_beast(who, hero.global_position + Vector3(4, 0.4, 7))
+		var t := 0.0
+		var seen := 0.0
+		var back := 0.0
+		var dark := 0.0
+		var worst := 0.0
+		var by := {}
+		while t < 40.0 and is_instance_valid(b):
+			hero.health = 100.0
+			hero.invulnerable = minf(hero.invulnerable, 0.6)
+			await get_tree().process_frame
+			var dt := get_process_delta_time()
+			var eye := hero.global_position + Vector3.UP * 1.6
+			t += dt
+			by[b.state] = by.get(b.state, [0.0, 0.0])
+			by[b.state][0] += dt
+			if b.weak_facing().dot((eye - b.look.weak_position()).normalized()) > 0.1:
+				seen += dt
+				by[b.state][1] += dt
+				dark = 0.0
+			else:
+				dark += dt
+				worst = maxf(worst, dark)
+			if b.global_basis.z.dot(Beast._flat(eye - b.global_position).normalized()) < -0.2:
+				back += dt
+		var l := []
+		for k in by:
+			l.append("%d: %.0f s %d%%" % [k, by[k][0], 100 * by[k][1] / by[k][0]])
+		check("the star of the %s shows itself" % who, seen / t > 0.6 and worst < 3.0, "%d%% of the time, turns its back %d%%, longest wait %.1f s, %d bites | %s" % [100 * seen / t, 100 * back / t, worst, b.bites, ", ".join(l)])
+		world.beasts.erase(b)
+		b.queue_free()
+		await wait(0.2)
+	hero.revive()
+	_calm(false)
+
+
+## Every place the hero can walk, jump or fall to, from the entrance on: nowhere may there be a way out of the world. All ways and gates are open.
+func _border() -> void:
+	if id == "outside" and not Game.s.ring1:           # the way to the next ring is open
+		Game.s.ring1 = true
+		await world.start(id, "MARK_spawn")
+		_attach_bot()
+	_calm(true)
+	var space := hero.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.26
+	cap.height = 1.3
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = Hero.LAYER_WORLD
+	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.DOWN, Hero.LAYER_WORLD)
+	const C := 0.5
+	var start: Vector3 = hero.global_position
+	var seen := {Vector2i(roundi(start.x / C), roundi(start.z / C)): start.y}
+	var open := [seen.keys()[0]]
+	var firm := {open[0]: true}
+	var holes := {}
+	var n := 0
+	while not open.is_empty():
+		var c: Vector2i = open.pop_back()
+		var y: float = seen[c]
+		var from := Vector3(c.x * C, y, c.y * C)
+		n += 1
+		if n % 4000 == 0:
+			await get_tree().process_frame
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var to := from + Vector3(d.x, 0, d.y) * C
+			for up: float in ([0.95, 0.4] if firm.has(c) else [0.15]):       # jumps from firm ground, slides down from a steep place
+				q.transform.origin = from + Vector3.UP * (up + 0.66)
+				q.motion = to - from
+				if space.cast_motion(q)[0] < 0.99:
+					continue
+				q.transform.origin = to + Vector3.UP * (up + 0.66)         # a cast does not see what it starts in
+				q.motion = Vector3.ZERO
+				if not space.intersect_shape(q, 1).is_empty():
+					continue
+				ray.from = to + Vector3.UP * (up + 0.3)
+				ray.to = to + Vector3.DOWN * 40.0
+				var g := space.intersect_ray(ray)
+				for o: Vector3 in [Vector3(0.07, 0, 0.03), Vector3(-0.05, 0, 0.08), Vector3(0.02, 0, -0.09)]:      # a ray can slip through the seam of two triangles
+					if g.is_empty():
+						ray.from += o
+						ray.to += o
+						g = space.intersect_ray(ray)
+				var k := c + d
+				if g.is_empty() or g.position.y < float(world.layout.kill_y):
+					ray.from = to + Vector3(0.03, 40.0, 0.05)              # under a steep bank: the ground is above, the body of the hero could not get here
+					var over := space.intersect_ray(ray)
+					if over.is_empty() or over.position.y < y:
+						holes[k] = y
+					break
+				if g.position.y > float(seen.get(k, -99.0)) + 0.3 or (g.normal.y > 0.64 and not firm.has(k) and seen.has(k) and g.position.y > float(seen[k]) - 0.3):
+					seen[k] = maxf(g.position.y, float(seen.get(k, -99.0)))
+					if g.normal.y > 0.64:
+						firm[k] = true
+					open.append(k)
+				break
+	var spots := []                                  # one line for every hole, not for every cell
+	for k: Vector2i in holes:
+		var p := Vector3(k.x * C, holes[k], k.y * C)
+		if not spots.any(func(o): return Beast._flat(o - p).length() < 6.0):
+			spots.append(p)
+	var x := seen.keys().map(func(k): return k.x * C)
+	var z := seen.keys().map(func(k): return k.y * C)
+	if world.layout.has("water_y"):                    # the moat counts as a hole too
+		var wet := []
+		for k: Vector2i in seen:
+			if seen[k] < float(world.layout.water_y) + 0.6 and not wet.any(func(o): return (Vector2(o - k)).length() < 12.0):
+				wet.append(k)
+		check("nobody falls into the moat", wet.is_empty(), wet.map(func(k): return "%.0f %.1f %.0f" % [k.x * C, seen[k], k.y * C]))
+	check("nobody falls out of %s" % id, holes.is_empty(), "%d places, x %.0f..%.0f z %.0f..%.0f, holes at %s" % [seen.size(), x.min(), x.max(), z.min(), z.max(), spots.slice(0, 24).map(func(p): return "%.0f %.1f %.0f" % [p.x, p.y, p.z])])
+	_calm(false)
+	hero.teleport(start, 0.0)                         # and if it happens all the same, he comes back to where he stood
+	await wait(3.0)
+	hero.global_position.y = float(world.layout.kill_y) - 2.0
+	await wait(0.2)
+	check("who fell comes back", await until(func(): return not world.busy and hero.global_position.distance_to(start) < 2.0, 4.0), hero.global_position)
+	for d in world.layout.doors:
+		if d.kind == "way" and Game.way_open(d.get("needs", "")):
+			var out := -Vector3(sin(deg_to_rad(d.yaw)), 0, cos(deg_to_rad(d.yaw)))
+			hero.teleport(LevelBuilder.v3(d.pos) + Vector3.UP * 0.3 + out * 0.4, float(d.yaw) + 180.0)
+			var on := await until(func(): return world.level_id == d.target and not world.busy, 25.0)
+			check("walks through the way to %s" % d.target, on, world.level_id)
+			return
+
+
 # ------------------------------------------------------------------ easy, normal, hard
 ## The same bite, the same body hit, the same wave on the three levels; and what a pair of two levels gets.
 func _levels() -> void:
@@ -640,8 +776,11 @@ func _beacons() -> void:
 		hero.revive()
 		_fill()
 		Game.s.items["potion_heal"] = 3
-		hero.teleport(o.pos + Vector3(0, 0.3, -1.6), 0)
-		await wait(0.5)
+		for at: Vector3 in [Vector3(0, 0.3, -1.6), Vector3(-1.5, 0.3, 0), Vector3(1.5, 0.3, 0), Vector3(0, 0.3, 1.6)]:      # a letter may lie on one side of it
+			hero.teleport(o.pos + at, 0)
+			await wait(0.5)
+			if world.use.get("kind", "") == "beacon":
+				break
 		check("at " + o.name, world.use.get("kind", "") == "beacon" and world.use.data.name == o.name, world.use.get("text", hero.global_position))
 		var kills := Game.kills_in(id)
 		bot.press("interact")

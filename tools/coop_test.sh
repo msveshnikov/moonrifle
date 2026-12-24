@@ -9,7 +9,7 @@
 # Needs node and the relay of the neighbour project (RELAY=…/village/server); it is copied, never changed. Saves go to build/coop/<who>.
 cd "$(dirname "$0")/.."
 GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
-RELAY="${RELAY:-../village/server}"; PORT=${PORT:-18091}; B="${B:-$PWD/build/coop}"; BAD=$((PORT + 1))
+RELAY="${RELAY:-../village/server}"; PORT=${PORT:-18091}; B="${B:-$PWD/build/coop}"; case "$B" in /*|?:*) ;; *) B="$PWD/$B" ;; esac; BAD=$((PORT + 1))
 WIN() { command -v cygpath > /dev/null && cygpath -m "$1" || echo "$1"; }
 [ -n "$EXE" ] && EXE="$(WIN "$(realpath "$EXE")")"
 mkdir -p "$B/relay"; cp "$RELAY/relay.js" "$B/relay/"

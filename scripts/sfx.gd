@@ -133,7 +133,7 @@ func play_at(n: String, at: Vector3, db := 0.0, pitch := 1.0) -> void:
 
 func step(at: Vector3, world: Node, speed: float) -> void:
 	var ground: String = world.get("ground") if "ground" in world else "stone"
-	play_at("step_" + ground, at, -12.0 + minf(speed, 6.0), randf_range(0.92, 1.08))
+	play_at("step_" + ground, at, -22.0 + minf(speed, 6.0), randf_range(0.92, 1.08))
 
 
 ## A looping sound that belongs to a node (the cauldron, a hearth); it goes away with the node.

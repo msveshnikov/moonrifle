@@ -514,11 +514,13 @@ func _owl(dt: float, near: Hero, d: float) -> void:
 		REST:
 			_stop(dt)
 			_clip("idle", 0.2)
+			if hero:
+				_face(hero.global_position, dt, 420)
 			if _t > float(b.down):
 				_go(RETREAT, 1.4)
 				_dir = _flat(global_position - hero.global_position).normalized() if hero else global_basis.z
 		RETREAT:
-			_glide(global_position + _dir * 5.0, float(info.run_speed) * 0.8, dt)
+			_glide(global_position + _dir * 5.0, float(info.run_speed) * 0.8, dt, hero)      # flaps away backwards, its breast to the hero
 			if _t > _for:
 				_go(CIRCLE, _r(b.circle_time))
 				_side = -_side
@@ -552,7 +554,7 @@ func _busy() -> int:
 	return n
 
 
-func _glide(to: Vector3, speed: float, dt: float) -> void:
+func _glide(to: Vector3, speed: float, dt: float, at: Node3D = null) -> void:
 	var d := _flat(to - global_position)
 	if d.length() < 0.2:
 		_stop(dt)
@@ -561,7 +563,10 @@ func _glide(to: Vector3, speed: float, dt: float) -> void:
 		_blocked += dt
 		d = (d.normalized() + _flat(get_wall_normal()) * 1.4)
 	_vel = _vel.move_toward(d.normalized() * speed, dt * 14.0)
-	_yaw = rotate_toward(_yaw, atan2(_vel.x, _vel.z), deg_to_rad(300) * dt)
+	if at:
+		_face(at.global_position, dt, 300)
+	else:
+		_yaw = rotate_toward(_yaw, atan2(_vel.x, _vel.z), deg_to_rad(300) * dt)
 	_clip("fly", 0.2, clampf(_vel.length() / float(info.run_speed) + 0.35, 0.6, 1.5))
 
 

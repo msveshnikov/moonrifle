@@ -765,11 +765,11 @@ def outside():
     L.areas += [dict(name="AREA_ring1", shape="box", min=[p["x"][0], -3, p["z"][0]], max=[p["x"][1], 14, p["z"][1]]),
                 dict(name="AREA_bridge", shape="box", min=[-2.6, -1, 0], max=[2.6, 6, 25], note="beasts turn back here"),
                 dict(name="AREA_ring2_blocked", shape="box", min=[-2, -1, 95.6], max=[7, 8, 98], needs="outside",
-                     note="crimson mist; the door INT_door_ring2 hides ring2_barrier and FX_ring2_mist once ring 1 is cleared")]
+                     note="crimson mist; the door INT_door_ring2 hides FX_ring2_mist once ring 1 is cleared; ring2_barrier behind it stays, there the forest ends")]
     L.circle(5.4, 28.6, gz, 300)
     L.mark("MARK_spawn_from_ring2", 2.5, gz(2.5, 92.0) + .1, 92.0, 180)
     L.doors.append(dict(name="INT_door_ring2", target="ring2", kind="way", instance="outside_terrain", pos=[2.5, gz(2.5, 96.4), 96.4], yaw=180, locked=False, spawn="MARK_spawn_from_ring2",
-                        use=[2.5, gz(2.5, 95.0), 95.0], use_radius=2.8, needs="outside", closed="way_mist", hides=["ring2_barrier", "FX_ring2_mist"]))
+                        use=[2.5, gz(2.5, 95.0), 95.0], use_radius=2.8, needs="outside", closed="way_mist", hides=["FX_ring2_mist"]))
     L.fx.append(dict(name="FX_ring2_mist", kind="mist_wall", pos=[2.5, gz(2.5, 96.4) - .6, 96.4], size=[13, 8], layers=4, depth=2.4, color=[.11, .006, .022], amount=dict(night=1.0, dawn=1.0)))
     for n, (x, z, w, h) in enumerate(((-30, 99, 40, 11), (33, 99, 40, 11), (-55, 72, 34, 10), (55, 78, 34, 10))):
         L.fx.append(dict(name="FX_far_mist_%d" % (n + 1), kind="mist_wall", pos=[x, gz(x, min(z, 104)) - 1, z], size=[w, h], layers=2, depth=3.0,
@@ -789,9 +789,9 @@ def outside():
     ds = [.55, .16, .82]
     dawn = dict(night, sky=dict(top=[.10, .17, .40], horizon=[.62, .32, .27], haze=[.95, .52, .26], moon_dir=ds, moon_size=.045, clouds=.6, stars=0.0,
                                 moon_color=[1.0, .86, .62]),
-                ambient=[.70, .62, .74], ambient_energy=.62, saturation=1.1, contrast=1.0, lit="none", fog=dict(color=[.72, .44, .33], density=.0026, sky=.0, height=-.5, height_density=.06),
+                ambient=[.70, .62, .74], ambient_energy=.62, saturation=1.1, contrast=1.0, lit="none", fog=dict(color=[.72, .44, .33], density=.0026, sky=.0, height=-.5, height_density=.018),
                 sun=dict(dir=[.55, .30, .78], color=[1.0, .74, .52], energy=1.7, shadow=True), fill=dict(dir=[-.5, .7, -.5], color=[.62, .66, .95], energy=.35, shadow=False),
-                moat=dict(moon_strength=0.0, glow_strength=.25, sky=[.62, .46, .48]))
+                moat=dict(moon_strength=0.0, glow_strength=.25, day=True, sky=[.62, .46, .48]))
     night["warm"] = [1.0, .80, .60]
     L.save(dict(night=night, dawn=dawn), "night")
 
