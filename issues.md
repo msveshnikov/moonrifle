@@ -145,3 +145,4 @@
 - ElevenLabs gave no word times for seven of eight English takes. They were transcribed on ElevenLabs (free of charge) and cut at the real pause nearest to each border. The transcription of the first take was off by up to half a second; its borders are the 14 longest pauses, compared with the text.
 - `tools/promo/make.py` cuts the trailer from the old recordings: the times and captions of `VOICE` no longer fit the new ones. The published trailer is not touched.
 - Nobody has listened to the new recordings.
+- The co-op part `play` failed once on the packed 1.1 while five other tests ran: the bot of the host did not hit the hare within 30 s, and the rest followed from that. Nine later runs passed, three of them on a busy computer. The cause was not looked for further.
