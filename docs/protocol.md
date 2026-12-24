@@ -72,7 +72,7 @@ same room; then the pair ends. A partner whose game was restarted is let back th
 
 ## Events
 
-`enter {l, own, fx}` level, −1 = in a door · `do {a, …}` a move of the hero to be repeated (act, hit, gesture, enchant, shove, fire, hurt) · `blow {u, i, k, …}` ·
+`enter {l, own, fx, df}` level, −1 = in a door; `df` the difficulty of the sender, 0–2 (the beasts go by the easier of the two) · `do {a, …}` a move of the hero to be repeated (act, hit, gesture, enchant, shove, fire, hurt) · `blow {u, i, k, …}` ·
 `bite {u}` · `kill {u, i, l, w}` · `cut {p, w, s, h}` sparks of a hit · `set {doors, stations, quests, lit, pages, upgrades, ring1, cleared, letters}` · `buy {o, w, id, lv}` · `sold {o, ok}` ·
 `cache {p, me, i, l}` · `cast {…}` · `gone {p}` · `beacon {b, ask}` / `beacon {b, w}` · `fetched {i}` the red beam · `felix {id, x}` · `raise` · `glow` moonlight for the sword · `mark {m, p}` · `flask {i, o, a, b}` · `caught {i}` ·
 `lies {i, o, p, l}` · `take {i}` · `taken {i, g}` · `bye {ban}`

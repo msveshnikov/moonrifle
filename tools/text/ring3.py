@@ -10,11 +10,11 @@ T = {
     "q_mire": ("Победи Топь-мать", "Defeat Mother Mire"), "q_mire_how": ("Она ждёт за последними фонарями. Панцирь на животе берёт только пронзающий заряд или выпад. В волне ищи просвет, из-под пузырей уходи.", "She waits behind the last lanterns. Only a piercing charge or a lunge goes through the shell on her belly. Look for the gap in the wave, get away from the bubbles."),
 }
 F = {
-    "ring3_enter": [("Болото. Здесь была деревня. Говорить тише.", "The swamp. There was a village here. Speak quietly."), ("Я сегодня без шуток. Они нас слышат.", "No jokes from me today. They can hear us.")],
+    "ring3_enter": [("Болото. Раньше здесь была деревня. Говори тише.", "The swamp. There was a village here. Speak quietly."), ("Сегодня без шуток. Нас слышат.", "No jokes from me today. They can hear us.")],
     "ring3_dawn": [("Вода уходит. Пусть спят.", "The water is going down. Let them sleep.")],
-    "q_swamp": [("За пнём Лешего начинается болото. Возьми пронзающие заряды. И факел.", "Behind the Leshy's stump the swamp begins. Take piercing charges. And a torch.")],
+    "q_swamp": [("За пнём Лешего начинается болото. Возьми пронзающие заряды. И зелье факела.", "The swamp begins behind the Leshy's stump. Take piercing charges. And a torch potion.")],
     "q_bog": [("Смотри под ноги, а не на огоньки.", "Watch your feet, not the lights.")],
-    "hint_mire": [("Пузыри под тобой — значит, она под тобой. Отходи сразу.", "Bubbles under you mean that she is under you. Step away at once.")],
+    "hint_mire": [("Видишь под ногами пузыри? Значит, она прямо под тобой. Сразу отбегай.", "Bubbles under your feet? Then she is right below you. Get away at once.")],
     "wisp": [("Не ходи за огоньком. Он знает только одну дорогу. Вниз.", "Do not follow the light. It knows only one way. Down.")],
 }
 L = {

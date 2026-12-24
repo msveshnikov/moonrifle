@@ -66,6 +66,14 @@ Moonrifle — приключенческий экшен от третьего л
 
 Модели, картинки, голоса и музыка сделаны с помощью ИИ-инструментов (Tripo AI, Suno, ElevenLabs: elevenlabs.io).
 
+## Release notes 1.1 (code 5), not uploaded to Google Play
+<en-US>
+Three levels of difficulty. Felix speaks every line, in English and in Russian.
+</en-US>
+<ru-RU>
+Три уровня сложности. Все реплики Феликса озвучены на русском и английском, многие переписаны понятнее.
+</ru-RU>
+
 ## Release notes 1.0 (code 4)
 <en-US>
 The first release on Google Play: the whole story, four rings of the forest, four bosses, ten rooms of the castle, and online play for two.

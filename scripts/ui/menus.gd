@@ -164,14 +164,14 @@ func title() -> void:
 	var list := []
 	if Game.has_save():
 		list.append(UiKit.button(Tx.t("continue"), func(): world.continue_game(), 25))
-		list.append(UiKit.button(Tx.t("new_game"), func(): _sure(Tx.t("new_sure"), func(): world.new_game()), 25))
+		list.append(UiKit.button(Tx.t("new_game"), func(): _sure(Tx.t("new_sure"), difficulty.bind(func(): world.new_game())), 25))
 	else:
-		list.append(UiKit.button(Tx.t("new_game"), func(): world.new_game(), 25))
+		list.append(UiKit.button(Tx.t("new_game"), difficulty.bind(func(): world.new_game()), 25))
 	if Game.settings.finished or FileAccess.file_exists(Game.SAVE_LEO):      # after the last scene the game can be walked through as Leo
 		if FileAccess.file_exists(Game.SAVE_LEO):
 			list.append(UiKit.button(Tx.t("continue_leo"), func(): world.play_leo(false), 25))
 		else:
-			list.append(UiKit.button(Tx.t("new_leo"), func(): world.play_leo(true), 25))
+			list.append(UiKit.button(Tx.t("new_leo"), difficulty.bind(func(): world.play_leo(true)), 25))
 	if Net.enabled:
 		list.append(UiKit.button(Tx.t("together"), together, 25))
 	list.append(UiKit.button(Tx.t("settings"), settings, 25))
@@ -479,6 +479,40 @@ func _sure(text: String, f: Callable) -> void:
 	_open(c)
 
 
+## Before a new game: how fierce the beasts are.
+func difficulty(f: Callable) -> void:
+	var c := _dim()
+	var fr := UiKit.Frame.new(34)
+	_center(c, fr)
+	var v := _column(fr, 12)
+	_title(v, Tx.t("difficulty"))
+	var now: Button
+	for i in 3:
+		var b := UiKit.button(Tx.t("d%d" % i), func():
+			Game.settings.difficulty = i
+			Game.save_settings()
+			f.call(), 25)
+		b.custom_minimum_size = Vector2(560, 50)
+		v.add_child(b)
+		var l := UiKit.label(Tx.t("d%d_long" % i), 18, UiKit.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 560
+		v.add_child(l)
+		if i == Game.level():
+			now = b
+	v.add_child(HSeparator.new())
+	for k in ["d_later", "d_pair"]:
+		var l := UiKit.label(Tx.t(k), 17, UiKit.TEXT)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 560
+		v.add_child(l)
+	v.add_child(UiKit.button(Tx.t("back"), back))
+	_open(c)
+	now.grab_focus.call_deferred()              # the present level, not the first button
+
+
 # ------------------------------------------------------------------ pause and settings
 func pause() -> void:
 	var c := _dim()
@@ -595,6 +629,11 @@ func settings() -> void:
 	_choice(g, "quality", [Tx.t("q0"), Tx.t("q1"), Tx.t("q2")], Game.quality(), func(i: int):
 		Game.settings.quality = i
 		_apply())
+	_choice(g, "difficulty", [Tx.t("d0"), Tx.t("d1"), Tx.t("d2")], Game.level(), func(i: int):
+		Game.settings.difficulty = i
+		Game.save_settings()
+		if Game.paired and not world.busy:          # the partner's side must know whose level is the easier one
+			world.coop.announce())
 	_slider(g, "bright", 0.8, 1.6)
 	_slider(g, "sens", 0.3, 2.5)
 	_switch(g, "invert_y")

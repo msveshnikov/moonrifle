@@ -565,6 +565,7 @@ func hurt(amount: float, from: Vector3, by: Beast = null) -> bool:
 					by.parried(global_position)
 				return true
 			_spent_t = 0.0
+			amount *= Game.mine("damage")
 			stamina -= amount * 1.1
 			_push = -d.normalized() * (1.2 + amount * 0.05)
 			invulnerable = 0.25

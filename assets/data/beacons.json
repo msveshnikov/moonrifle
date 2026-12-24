@@ -1,6 +1,6 @@
 {
- "note": "The old beacons of rings 2 to 4 (scripts/beacons.gd). waves: whom the night sends, one more for two players; gift falls beside the fire for each hero.",
- "far": 34, "far_s": 6, "wave_s": 45, "pause_s": 3.0,
+ "note": "The old beacons of rings 2 to 4 (scripts/beacons.gd). waves: whom the night sends, one more for two players; gift falls beside the fire for each hero. The times between waves are in difficulty.json.",
+ "far": 34, "far_s": 6,
  "ring2": [
   {"name": "BEACON_r2_1", "pos": [9.8, 0, 28.0], "waves": [["wolf"], ["lynx", "wolf"], ["stag"]], "gift": {"crystal": 1, "potion_heal": 1}},
   {"name": "BEACON_r2_2", "pos": [35.6, 0, 44.0], "waves": [["owl", "owl"], ["wolf", "wolf"], ["lynx", "owl"]], "gift": {"crystal": 1, "essence_moon": 2, "potion_heal": 1}},

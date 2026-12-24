@@ -20,6 +20,6 @@ T = {
 }
 F = {
     "q_beacons2": [("Маяки зажигал ещё твой прадед. Потом всем стало лень. Потом стало темно.", "Your great-grandfather used to light the beacons. Then everybody grew lazy. Then it grew dark.")],
-    "q_beacons3": [("Нормальный огонь не уводит с тропы, а стоит на месте. Зажги нормальный.", "A proper fire does not lead you off the path, it stays where it is. Light a proper one.")],
-    "q_beacons4": [("Три огня, и отсюда будет видно дом. Я проверял. Давно.", "Three fires, and one can see home from here. I have checked. Long ago.")],
+    "q_beacons3": [("Болотные огоньки уводят с тропы. А маяк стоит на месте. Вот его и зажги.", "The swamp lights lead you off the path. A beacon stays where it is. So light the beacon.")],
+    "q_beacons4": [("Зажги три маяка, и отсюда будет видно дом. Я проверял. Давно.", "Light three beacons, and you can see home from here. I've checked. Long ago.")],
 }

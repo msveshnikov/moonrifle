@@ -14,7 +14,7 @@
   },
   {
    "id": "again_2",
-   "ru": "Опять? Я только пригрел это одеяло.",
+   "ru": "Опять? А я только пригрелся.",
    "en": "Again? I had just warmed that blanket."
   },
   {
@@ -36,8 +36,8 @@
  "again_cache": [
   {
    "id": "again_cache_1",
-   "ru": "Твои трофеи остались там, где ты упала. Светятся. Красиво, но не дома.",
-   "en": "Your trophies are where you fell. Glowing. Pretty, but not at home."
+   "ru": "Трофеи остались там, где ты упала. Сходи забери: они светятся, не пропустишь.",
+   "en": "Your trophies are where you fell. Go and get them. They glow, you can't miss them."
   }
  ],
  "gate_leave": [
@@ -70,7 +70,7 @@
  "gate_back": [
   {
    "id": "gate_back_1",
-   "ru": "Вернулась. И даже целиком.",
+   "ru": "Вернулась. И даже целая.",
    "en": "You're back. In one piece, even."
   },
   {
@@ -92,24 +92,24 @@
  "gate_empty": [
   {
    "id": "gate_empty_1",
-   "ru": "Пустые руки. Зато какой был вид, когда ты уходила.",
+   "ru": "С пустыми руками. А как красиво уходила!",
    "en": "Empty hands. But you looked so good leaving."
   },
   {
    "id": "gate_empty_2",
-   "ru": "Ничего не принесла? Прогулка — это тоже полезно.",
+   "ru": "Совсем ничего? Ладно, погулять тоже полезно.",
    "en": "Nothing? Well, a walk is healthy too."
   }
  ],
  "gate_dawn": [
   {
    "id": "gate_dawn_1",
-   "ru": "Солнце. Надо же. Я уже забыл, какое оно назойливое.",
+   "ru": "Солнце. Надо же. Я и забыл, как оно лезет в глаза.",
    "en": "The sun. Well, well. I forgot how pushy it is."
   },
   {
    "id": "gate_dawn_2",
-   "ru": "Зайцы опять просто зайцы. Скучно. Мне нравится.",
+   "ru": "Зайцы теперь просто зайцы. Скучно. Мне нравится.",
    "en": "The hares are just hares again. Boring. I like it."
   }
  ],
@@ -126,31 +126,31 @@
   },
   {
    "id": "bedroom_3",
-   "ru": "Ты спала четырнадцать часов. Любительница.",
+   "ru": "Ты спала четырнадцать часов. Для кота это разминка.",
    "en": "You slept fourteen hours. Amateur."
   }
  ],
  "hall": [
   {
    "id": "hall_1",
-   "ru": "Замок внутри больше, чем снаружи. Уборка — тоже.",
+   "ru": "Внутри замок больше, чем снаружи. А убирать его тебе.",
    "en": "The castle is bigger on the inside. So is the cleaning."
   },
   {
    "id": "hall_2",
-   "ru": "Портреты опять смотрят. Я смотрю в ответ. Пока ничья.",
+   "ru": "Портреты опять на меня смотрят. Я на них тоже. Пока ничья.",
    "en": "The portraits are staring again. I stare back. So far it's a draw."
   },
   {
    "id": "hall_3",
-   "ru": "Те две двери наверху? Запечатаны до лучших времён. Или до худших.",
-   "en": "Those two doors upstairs? Sealed until better times. Or worse ones."
+   "ru": "Половину дверей здесь запечатали до лучших времён. Или до худших, я не помню.",
+   "en": "Half the doors in here were sealed until better times. Or worse ones, I forget."
   }
  ],
  "forge": [
   {
    "id": "forge_1",
-   "ru": "Котёл — для трофеев, наковальня — для пуль. Не перепутай: лапы у тебя одни.",
+   "ru": "В котле варят трофеи, на наковальне делают заряды. Не перепутай.",
    "en": "The cauldron is for trophies, the anvil is for charges. Don't mix them up."
   },
   {
@@ -179,34 +179,34 @@
  "lore": [
   {
    "id": "lore_1",
-   "ru": "Проклятие началось с выстрела. С плохого выстрела. Поэтому я и ворчу, когда ты мажешь.",
+   "ru": "Всё проклятие началось с одного неудачного выстрела. Вот я и ворчу, когда ты мажешь.",
    "en": "The curse began with a shot. A bad one. That's why I grumble when you miss."
   },
   {
    "id": "lore_2",
-   "ru": "Первая хозяйка ружья хотела подстрелить луну. Не спрашивай. Почти попала.",
-   "en": "The rifle's first owner tried to shoot the moon. Don't ask. She nearly did."
+   "ru": "Первый хозяин ружья стрелял в луну. И попал. С тех пор и темно.",
+   "en": "The rifle's first owner shot at the moon. And hit it. It's been dark ever since."
   },
   {
    "id": "lore_3",
-   "ru": "За багровым туманом есть второе кольцо леса. И то, что туман выдыхает.",
-   "en": "Beyond the crimson mist there is a second ring. And the thing that breathes the mist out."
+   "ru": "За багровым туманом есть ещё лес. И тот, кто этим туманом дышит.",
+   "en": "Beyond the crimson mist there is more forest. And the thing that breathes the mist out."
   },
   {
    "id": "lore_4",
-   "ru": "Раньше я был не котом. Библиотекарем. Разницы почти никакой.",
+   "ru": "Раньше я был не котом, а библиотекарем. Разницы почти никакой.",
    "en": "I wasn't always a cat. I was the librarian. There's hardly a difference."
   },
   {
    "id": "lore_5",
-   "ru": "Звери не злые. Они просто больны ночью. Попадёшь в звезду — и ночь уходит.",
-   "en": "The beasts aren't evil. They're ill with the night. Hit the star and the night goes away."
+   "ru": "Звери не злые, их прокляли. Попадёшь туда, где светится, и проклятие уйдёт.",
+   "en": "The beasts aren't evil, they're cursed. Hit the glowing spot, and the curse goes away."
   }
  ],
  "pet": [
   {
    "id": "pet_1",
-   "ru": "Мр-р. Это не удовольствие. Это предупреждение.",
+   "ru": "Мр-р. Нет, я не мурчу. Тебе показалось.",
    "en": "Purr. That is not pleasure. That is a warning.",
    "sound": "purr"
   },
@@ -220,55 +220,55 @@
  "hint_hunt": [
   {
    "id": "hint_hunt_1",
-   "ru": "Нам нужны трофеи. Лес за мостом. Целься в звезду, а не в совесть.",
-   "en": "We need trophies. The forest is past the bridge. Aim for the star, not for your conscience."
+   "ru": "Нам нужны трофеи. Лес сразу за мостом. У каждого зверя есть светящееся место, туда и целься.",
+   "en": "We need trophies. The forest is just past the bridge. Every beast has one glowing spot. Aim for that."
   },
   {
    "id": "hint_hunt_2",
-   "ru": "Начни с зайцев у самого моста. Они кусаются, но хотя бы стыдятся этого.",
-   "en": "Start with the hares by the bridge. They bite, but at least they're ashamed of it."
+   "ru": "Начни с зайцев у моста. Они кусаются, но это всё-таки зайцы.",
+   "en": "Start with the hares by the bridge. They bite, but they are still hares."
   }
  ],
  "hint_cauldron": [
   {
    "id": "hint_cauldron_1",
-   "ru": "У тебя полные карманы шерсти. В котёл её, в подвал, пока я не начал чихать.",
+   "ru": "У тебя полные карманы шерсти. Спустись в подвал и брось её в котёл, пока я не расчихался.",
    "en": "Your pockets are full of fur. Into the cauldron in the cellar with it, before I start sneezing."
   }
  ],
  "hint_anvil": [
   {
    "id": "hint_anvil_1",
-   "ru": "Зарядов почти нет, а эссенция есть. Наковальня в подвале, если ты забыла.",
+   "ru": "Заряды кончаются, а эссенция есть. Наковальня в подвале, если забыла.",
    "en": "Hardly any charges left, and you have essence. The anvil is in the cellar, in case you forgot."
   }
  ],
  "hint_greenhouse_open": [
   {
    "id": "hint_greenhouse_open_1",
-   "ru": "Трёх лунных эссенций хватит на дверь оранжереи. Большой зал, первый этаж, справа от входа. С печатью. Не промахнёшься.",
+   "ru": "Трёх лунных эссенций хватит, чтобы открыть оранжерею. Дверь с печатью в большом зале, справа от входа.",
    "en": "Three moon essences will open the greenhouse. Great hall, ground floor, on your right as you walk in. It has a seal. You can't miss it."
   }
  ],
  "hint_library_open": [
   {
    "id": "hint_library_open_1",
-   "ru": "На библиотеку уже хватает. Дверь на галерее, прямо над оранжереей. Книги скучали, я — нет.",
+   "ru": "На библиотеку уже хватает. Дверь наверху, прямо над оранжереей. Книги по тебе скучали. Я нет.",
    "en": "You can afford the library now. The door on the gallery, right above the greenhouse. The books missed you. I didn't."
   }
  ],
  "hint_bear": [
   {
    "id": "hint_bear_1",
-   "ru": "Остался медведь. Он открывает грудь, только когда ревёт или бьёт. Вежливо подожди — и стреляй.",
+   "ru": "Остался медведь. Слабое место у него на груди, и открывается оно, только когда он ревёт или бьёт. Дождись и стреляй.",
    "en": "Only the bear is left. He opens his chest only when he roars or swipes. Wait politely, then shoot."
   }
  ],
  "hint_cache": [
   {
    "id": "hint_cache_1",
-   "ru": "Сначала забери своё. Светится красным там, где ты падала в последний раз.",
-   "en": "Get your things first. It glows red where you last fell over."
+   "ru": "Сначала забери свои трофеи. Ищи в лесу красный луч.",
+   "en": "Get your trophies back first. Look for the red beam in the forest."
   }
  ],
  "hint_dawn": [
@@ -293,7 +293,7 @@
  "poor": [
   {
    "id": "poor_1",
-   "ru": "Дверь не верит в долг. Я тоже.",
+   "ru": "Дверь в долг не открывается. И я в долг не даю.",
    "en": "The door doesn't give credit. Neither do I."
   }
  ],
@@ -307,19 +307,19 @@
  "open_library": [
   {
    "id": "open_library_1",
-   "ru": "Библиотека. Наконец-то есть где спать культурно.",
-   "en": "The library. Finally, somewhere to sleep with culture."
+   "ru": "Библиотека. Наконец-то можно культурно поспать.",
+   "en": "The library. Finally, a civilised place to nap."
   }
  ],
  "room_lit": [
   {
    "id": "room_lit_1",
-   "ru": "Стало светлее. И пыль видно.",
+   "ru": "Стало светлее. Зато теперь видно пыль.",
    "en": "It's brighter now. So is the dust."
   },
   {
    "id": "room_lit_2",
-   "ru": "Свет. Теперь видно, где ты не убирала.",
+   "ru": "Вот, другое дело. Теперь видно, где ты не убирала.",
    "en": "Light. Now I can see where you didn't clean."
   }
  ],
@@ -333,49 +333,49 @@
  "q_lamps": [
   {
    "id": "q_lamps_1",
-   "ru": "Темно, как в моих планах на вечер. Зажги три лампы, тогда и поговорим о цветах.",
+   "ru": "Темно, хоть глаз выколи. Зажги три лампы, тогда и займёмся цветами.",
    "en": "As dark as my plans for tonight. Light the three lamps, then we'll talk about flowers."
   }
  ],
  "q_plants": [
   {
    "id": "q_plants_1",
-   "ru": "Горит — это огнецвет. Тикает — это стручки. Собери и то и другое. Стручки — нежно.",
+   "ru": "Что горит, то огнецвет. Что тикает, то стручки. Собери и то и другое. Со стручками осторожнее.",
    "en": "If it burns, it's a fire flower. If it ticks, it's a pod. Pick both. The pods gently."
   }
  ],
  "q_charge": [
   {
    "id": "q_charge_1",
-   "ru": "Цветок — в котёл вместе с жёлудем, эссенцию — на наковальню. Выйдет очень убедительная пуля.",
+   "ru": "Брось цветок в котёл вместе с жёлудем, а что сварится, неси на наковальню. Получится огненный заряд.",
    "en": "The flower goes into the cauldron with an acorn, the essence onto the anvil. It makes a very persuasive charge."
   }
  ],
  "q_candles": [
   {
    "id": "q_candles_1",
-   "ru": "Читать в темноте вредно. Зажги четыре свечи. Последняя — на галерее, вверх по винтовой лестнице.",
+   "ru": "Читать в темноте вредно. Зажги четыре свечи. Последняя наверху, по винтовой лестнице.",
    "en": "Reading in the dark is bad for you. Light four candles. The last one is on the gallery, up the spiral stairs."
   }
  ],
  "q_book": [
   {
    "id": "q_book_1",
-   "ru": "Теперь книга. Та, что на пюпитре у окна. Пять страниц, картинок нет. Держись.",
+   "ru": "Теперь книга. Она на пюпитре у окна. Пять страниц и ни одной картинки. Крепись.",
    "en": "Now the book. The one on the lectern by the window. Five pages, no pictures. Be brave."
   }
  ],
  "q_rune": [
   {
    "id": "q_rune_1",
-   "ru": "Кто-то заложил страницу лунным кристаллом. Отнеси его на рунный верстак, он тут же, справа. Ружьё скажет спасибо.",
+   "ru": "Кто-то заложил страницу лунным кристаллом. Отнеси его на рунный верстак, он тут же, справа. Ружью понравится.",
    "en": "Somebody used a moon crystal as a bookmark. Take it to the rune bench, right here on the right. The rifle will thank you."
   }
  ],
  "q_ring": [
   {
    "id": "q_ring_1",
-   "ru": "Остался сам лес. Двенадцать зверей на круг. Я бы помог, но у меня лапки.",
+   "ru": "Осталось расколдовать лес. Двенадцать зверей. Я бы помог, но у меня лапки.",
    "en": "Now the forest itself. Twelve beasts in all. I would help, but I have paws."
   }
  ],
@@ -394,19 +394,19 @@
   },
   {
    "id": "pair_2",
-   "ru": "Теперь вас двое, а рыбы столько же. Плохая математика.",
-   "en": "Now there are two of you and the same amount of fish. Bad maths."
+   "ru": "Теперь вас двое, а рыбы столько же. Кому-то не хватит. И это буду не я.",
+   "en": "Now there are two of you and the same amount of fish. Somebody will go without. It won't be me."
   },
   {
    "id": "pair_3",
-   "ru": "Вся семья в сборе. Кормить меня можно по очереди.",
+   "ru": "Снова все вместе. Кормить меня можно по очереди.",
    "en": "The family is together again. You may take turns feeding me."
   }
  ],
  "pair_left": [
   {
    "id": "pair_left_1",
-   "ru": "Стало тише. Мне нравится. Почти.",
+   "ru": "Стало тихо. Мне нравится. Ну, почти.",
    "en": "It is quieter now. I like it. Almost."
   },
   {
@@ -418,7 +418,7 @@
  "q_ring_pair": [
   {
    "id": "q_ring_pair_1",
-   "ru": "Остался сам лес. Вас двое, так что и зверей хватит на двоих.",
+   "ru": "Осталось расколдовать лес. Вас двое, но не волнуйтесь: зверей хватит обоим.",
    "en": "Now the forest itself. There are two of you, so there are beasts enough for two."
   }
  ],
@@ -430,7 +430,7 @@
   },
   {
    "id": "ring2_enter_2",
-   "ru": "Смотри на следы. Они ведут из замка, а не в замок. Мне это не нравится.",
+   "ru": "Посмотри на следы. Они ведут из замка, а не в замок. Мне это не нравится.",
    "en": "Look at the tracks. They lead out of the castle, not into it. I do not like it."
   }
  ],
@@ -449,33 +449,33 @@
  "q_thicket": [
   {
    "id": "q_thicket_1",
-   "ru": "Туман ушёл. За медвежьей поляной — чаща. Огненные заряды бери с запасом.",
+   "ru": "Туман рассеялся. За медвежьей поляной начинается чаща. Огненных зарядов бери побольше.",
    "en": "The mist is gone. Beyond the bear's glade is the Thicket. Take plenty of fire charges."
   }
  ],
  "q_roots": [
   {
    "id": "q_roots_1",
-   "ru": "Корни боятся огня. Рыси — ничего. Делай выводы.",
-   "en": "Roots fear fire. Lynxes fear nothing. Draw your own conclusions."
+   "ru": "Корни боятся огня. А рыси ничего не боятся. Имей в виду.",
+   "en": "Roots fear fire. Lynxes fear nothing. Keep that in mind."
   }
  ],
  "hint_leshy": [
   {
    "id": "hint_leshy_1",
-   "ru": "Лешего держит кора. Сними кору — увидишь, где светится. А когда бьёт по земле, прыгай.",
-   "en": "The bark protects the Leshy. Take it off and you will see the light. And when he hits the ground, jump."
+   "ru": "Лешего защищает кора. Разбей её, и увидишь, куда бить. А когда он ударит по земле, прыгай.",
+   "en": "Bark protects the Leshy. Break it, and you'll see where to hit. And when he pounds the ground, jump."
   }
  ],
  "ring3_enter": [
   {
    "id": "ring3_enter_1",
-   "ru": "Болото. Здесь была деревня. Говорить тише.",
+   "ru": "Болото. Раньше здесь была деревня. Говори тише.",
    "en": "The swamp. There was a village here. Speak quietly."
   },
   {
    "id": "ring3_enter_2",
-   "ru": "Я сегодня без шуток. Они нас слышат.",
+   "ru": "Сегодня без шуток. Нас слышат.",
    "en": "No jokes from me today. They can hear us."
   }
  ],
@@ -489,8 +489,8 @@
  "q_swamp": [
   {
    "id": "q_swamp_1",
-   "ru": "За пнём Лешего начинается болото. Возьми пронзающие заряды. И факел.",
-   "en": "Behind the Leshy's stump the swamp begins. Take piercing charges. And a torch."
+   "ru": "За пнём Лешего начинается болото. Возьми пронзающие заряды. И зелье факела.",
+   "en": "The swamp begins behind the Leshy's stump. Take piercing charges. And a torch potion."
   }
  ],
  "q_bog": [
@@ -503,8 +503,8 @@
  "hint_mire": [
   {
    "id": "hint_mire_1",
-   "ru": "Пузыри под тобой — значит, она под тобой. Отходи сразу.",
-   "en": "Bubbles under you mean that she is under you. Step away at once."
+   "ru": "Видишь под ногами пузыри? Значит, она прямо под тобой. Сразу отбегай.",
+   "en": "Bubbles under your feet? Then she is right below you. Get away at once."
   }
  ],
  "wisp": [
@@ -522,8 +522,8 @@
   },
   {
    "id": "ring4_enter_2",
-   "ru": "Тихо. На этих плитах ваша фамилия.",
-   "en": "Quiet. That is your family name on these slabs."
+   "ru": "Тихо. На этих могилах ваша фамилия.",
+   "en": "Quiet. That is your family name on these graves."
   }
  ],
  "ring4_dawn": [
@@ -536,29 +536,29 @@
  "q_heart": [
   {
    "id": "q_heart_1",
-   "ru": "Три осколка у тебя. Старые камни их узнают.",
+   "ru": "За болотом стоят старые камни. Все три осколка у тебя, можно идти.",
    "en": "You have three shards. The old stones will know them."
   }
  ],
  "q_shards": [
   {
    "id": "q_shards_1",
-   "ru": "Ворота закрыты ночью. Буквально.",
-   "en": "The gate is shut with night. Literally."
+   "ru": "В воротах стоит темнота. Вставь осколки в алтарь рядом, и она уйдёт.",
+   "en": "The gate is full of darkness. Set the shards into the altar beside it, and it will go."
   }
  ],
  "q_graves": [
   {
    "id": "q_graves_1",
-   "ru": "Рыцари каменные, но впечатлительные. Подходи сзади.",
-   "en": "The knights are of stone, but impressionable. Come from behind."
+   "ru": "Рыцари каменные, броню не пробьёшь. Дождись, пока он ударит, и сразу бей в забрало.",
+   "en": "The knights are solid stone. Wait for one to swing, then hit his visor at once."
   }
  ],
  "hint_shooter": [
   {
    "id": "hint_shooter_1",
-   "ru": "Видишь красный луч — ты уже должна быть за камнем.",
-   "en": "If you can see the red ray, you should be behind a stone already."
+   "ru": "Увидела красный луч, сразу прячься за камень.",
+   "en": "If you can see the red beam, you should be behind a stone already."
   }
  ],
  "observatory": [
@@ -576,12 +576,12 @@
  "armory": [
   {
    "id": "armory_1",
-   "ru": "Манекены не дают сдачи. Мой любимый вид врагов.",
+   "ru": "Манекены сдачи не дают. Люблю таких врагов.",
    "en": "The dummies do not hit back. My favourite kind of enemy."
   },
   {
    "id": "armory_2",
-   "ru": "Куртки крепкие. Одну я проверял когтями целую зиму.",
+   "ru": "Куртки крепкие. Я одну всю зиму когтями драл, и ничего.",
    "en": "The jackets are sturdy. I tested one with my claws all winter."
   }
  ],
@@ -633,29 +633,29 @@
  "q_observatory": [
   {
    "id": "q_observatory_1",
-   "ru": "На балконе есть печать со звёздами. За ней труба, в которую видно всё.",
-   "en": "There is a seal with stars on the gallery. Behind it is a tube that sees everything."
+   "ru": "Наверху есть дверь, на печати звёзды. За ней телескоп, в него видно весь лес.",
+   "en": "Upstairs there is a door with stars on its seal. Behind it is a telescope that sees the whole forest."
   }
  ],
  "q_telescope": [
   {
    "id": "q_telescope_1",
-   "ru": "Загляни в телескоп. Только, чур, не с того конца.",
+   "ru": "Загляни в телескоп. Только с правильного конца.",
    "en": "Look through the telescope. From the right end, please."
   }
  ],
  "q_gallery": [
   {
    "id": "q_gallery_1",
-   "ru": "Ключ старый, пахнет её духами. Я знаю эту дверь.",
-   "en": "The key is old and smells of her perfume. I know that door."
+   "ru": "Ключ старый и пахнет мамиными духами. Я знаю, от какой он двери.",
+   "en": "The key is old and smells of your mother's perfume. I know which door it opens."
   }
  ],
  "q_mother": [
   {
    "id": "q_mother_1",
-   "ru": "Готова? Я буду у двери. Морально я рядом.",
-   "en": "Ready? I will be by the door. Morally I am beside you."
+   "ru": "Готова? Я подожду у двери. Мысленно я с тобой.",
+   "en": "Ready? I'll wait by the door. In spirit I'm right beside you."
   }
  ],
  "intro_leo": [
@@ -673,13 +673,13 @@
   },
   {
    "id": "again_2",
-   "ru": "Опять? Я только пригрел это одеяло.",
+   "ru": "Опять? А я только пригрелся.",
    "en": "Again? I had just warmed that blanket."
   },
   {
    "id": "again_leo_3",
    "ru": "С возвращением. Рубить надо было то, что светится.",
-   "en": "Welcome back. The part to cut was the part that glows."
+   "en": "Welcome back. You were supposed to hit the glowing part."
   },
   {
    "id": "again_4",
@@ -688,15 +688,15 @@
   },
   {
    "id": "again_leo_5",
-   "ru": "Сестра просыпалась тут реже. Просто говорю.",
-   "en": "Your sister woke up here less often. Just saying."
+   "ru": "Твоя сестра попадала сюда реже. Это я так, к слову.",
+   "en": "Your sister ended up here less often. Just saying."
   }
  ],
  "again_cache_leo": [
   {
    "id": "again_cache_leo_1",
-   "ru": "Твои трофеи остались там, где ты упал. Светятся. Красиво, но не дома.",
-   "en": "Your trophies are where you fell. They glow. Pretty, but not at home."
+   "ru": "Трофеи остались там, где ты упал. Сходи забери: они светятся, не пропустишь.",
+   "en": "Your trophies are where you fell. Go and get them. They glow, you can't miss them."
   }
  ],
  "gate_leave_leo": [
@@ -712,8 +712,8 @@
   },
   {
    "id": "gate_leave_leo_3",
-   "ru": "Щит держи выше. Звери целятся в красивое.",
-   "en": "Keep your guard up. The beasts go for the handsome parts."
+   "ru": "Держи щит выше. Лицо у тебя одно.",
+   "en": "Keep that shield up. You only have the one face."
   },
   {
    "id": "gate_leave_4",
@@ -729,8 +729,8 @@
  "gate_back_leo": [
   {
    "id": "gate_back_leo_1",
-   "ru": "Вернулся. И даже целиком.",
-   "en": "You are back. In one piece, even."
+   "ru": "Вернулся. И даже целый.",
+   "en": "You're back. In one piece, even."
   },
   {
    "id": "gate_back_2",
@@ -751,12 +751,12 @@
  "gate_empty_leo": [
   {
    "id": "gate_empty_leo_1",
-   "ru": "Пустые руки. Зато какой был вид, когда ты уходил.",
-   "en": "Empty hands. But you looked splendid when you left."
+   "ru": "С пустыми руками. А как красиво уходил!",
+   "en": "Empty hands. But you looked so good leaving."
   },
   {
    "id": "gate_empty_2",
-   "ru": "Ничего не принесла? Прогулка — это тоже полезно.",
+   "ru": "Совсем ничего? Ладно, погулять тоже полезно.",
    "en": "Nothing? Well, a walk is healthy too."
   }
  ],
@@ -773,61 +773,61 @@
   },
   {
    "id": "bedroom_leo_3",
-   "ru": "Ты спал четырнадцать часов. Любитель.",
+   "ru": "Ты спал четырнадцать часов. Для кота это разминка.",
    "en": "You slept fourteen hours. Amateur."
   }
  ],
  "lore_leo": [
   {
    "id": "lore_leo_1",
-   "ru": "Проклятие началось с выстрела. С плохого выстрела. Поэтому мне спокойнее, когда у тебя меч.",
-   "en": "The curse began with a shot. A bad shot. That is why I sleep better when you carry a sword."
+   "ru": "Всё проклятие началось с одного неудачного выстрела. Так что с мечом мне спокойнее.",
+   "en": "The curse began with one bad shot. So I sleep better when you carry a sword."
   },
   {
    "id": "lore_2",
-   "ru": "Первая хозяйка ружья хотела подстрелить луну. Не спрашивай. Почти попала.",
-   "en": "The rifle's first owner tried to shoot the moon. Don't ask. She nearly did."
+   "ru": "Первый хозяин ружья стрелял в луну. И попал. С тех пор и темно.",
+   "en": "The rifle's first owner shot at the moon. And hit it. It's been dark ever since."
   },
   {
    "id": "lore_3",
-   "ru": "За багровым туманом есть второе кольцо леса. И то, что туман выдыхает.",
-   "en": "Beyond the crimson mist there is a second ring. And the thing that breathes the mist out."
+   "ru": "За багровым туманом есть ещё лес. И тот, кто этим туманом дышит.",
+   "en": "Beyond the crimson mist there is more forest. And the thing that breathes the mist out."
   },
   {
    "id": "lore_4",
-   "ru": "Раньше я был не котом. Библиотекарем. Разницы почти никакой.",
+   "ru": "Раньше я был не котом, а библиотекарем. Разницы почти никакой.",
    "en": "I wasn't always a cat. I was the librarian. There's hardly a difference."
   },
   {
    "id": "lore_leo_5",
-   "ru": "Звери не злые. Они просто больны ночью. Попадёшь в звезду — и ночь уходит.",
-   "en": "The beasts are not evil. They are sick with the night. Strike the star, and the night leaves."
+   "ru": "Звери не злые, их прокляли. Ударишь туда, где светится, и проклятие уйдёт.",
+   "en": "The beasts aren't evil, they're cursed. Strike the glowing spot, and the curse goes away."
   }
  ],
  "hint_hunt_leo": [
   {
    "id": "hint_hunt_leo_1",
-   "ru": "Нам нужны трофеи. Лес за мостом. Бей в звезду, а не в совесть.",
-   "en": "We need trophies. The forest is over the bridge. Strike the star, not the conscience."
+   "ru": "Нам нужны трофеи. Лес сразу за мостом. У каждого зверя есть светящееся место, туда и бей.",
+   "en": "We need trophies. The forest is just past the bridge. Every beast has one glowing spot. Strike there."
   },
   {
    "id": "hint_hunt_2",
-   "ru": "Начни с зайцев у самого моста. Они кусаются, но хотя бы стыдятся этого.",
-   "en": "Start with the hares by the bridge. They bite, but at least they're ashamed of it."
+   "ru": "Начни с зайцев у моста. Они кусаются, но это всё-таки зайцы.",
+   "en": "Start with the hares by the bridge. They bite, but they are still hares."
   }
  ],
  "hint_anvil_leo": [
   {
    "id": "hint_anvil_leo_1",
-   "ru": "Эссенция есть, зарядов нет. Наковальня в подвале. Сестра скажет спасибо.",
+   "ru": "Эссенция есть, а зарядов нет. Наковальня в подвале. Сестра скажет спасибо.",
    "en": "You have essence and no charges. The anvil is in the cellar. Your sister will thank you."
   }
  ],
  "hint_bear_leo": [
   {
    "id": "hint_bear_leo_1",
-   "ru": "Остался медведь. Он открывает грудь, только когда ревёт или бьёт. Подними щит вовремя — и руби.",
-   "en": "Only the bear is left. He opens his chest when he roars or strikes. Raise your guard in time, and cut."
+   "ru": "Остался медведь. Слабое место у него на груди, и открывается оно, только когда он ревёт или бьёт. Вовремя подними щит и руби.",
+   "en": "Only the bear is left. He opens his chest only when he roars or swipes. Raise your shield in time, then cut."
   }
  ],
  "stuck_leo": [
@@ -840,55 +840,55 @@
  "room_lit_leo": [
   {
    "id": "room_lit_1",
-   "ru": "Стало светлее. И пыль видно.",
+   "ru": "Стало светлее. Зато теперь видно пыль.",
    "en": "It's brighter now. So is the dust."
   },
   {
    "id": "room_lit_leo_2",
-   "ru": "Свет. Теперь видно, где ты не убирал.",
-   "en": "Light. Now one can see where you did not clean."
+   "ru": "Вот, другое дело. Теперь видно, где ты не убирал.",
+   "en": "Light. Now I can see where you didn't clean."
   }
  ],
  "q_charge_leo": [
   {
    "id": "q_charge_leo_1",
-   "ru": "Цветок — в котёл вместе с жёлудем, эссенцию — на наковальню. Выйдет пуля. Для сестры, у неё вкус.",
-   "en": "The flower goes into the cauldron with an acorn, the essence onto the anvil. It makes a bullet. For your sister, she has taste."
+   "ru": "Брось цветок в котёл вместе с жёлудем, а что сварится, неси на наковальню. Получится огненный заряд. Сестра оценит.",
+   "en": "The flower goes into the cauldron with an acorn, the essence onto the anvil. It makes a fire charge. Your sister will love it."
   }
  ],
  "q_rune_leo": [
   {
    "id": "q_rune_leo_1",
-   "ru": "Кто-то заложил страницу лунным кристаллом. Отнеси его на рунный верстак, он тут же, справа. Ружьё сестры скажет спасибо.",
-   "en": "Somebody marked a page with a moon crystal. Take it to the rune bench, right here on the right. Your sister's rifle will be grateful."
+   "ru": "Кто-то заложил страницу лунным кристаллом. Отнеси его на рунный верстак, он тут же, справа. Ружью сестры понравится.",
+   "en": "Somebody used a moon crystal as a bookmark. Take it to the rune bench, right here on the right. Your sister's rifle will thank you."
   }
  ],
  "q_thicket_leo": [
   {
    "id": "q_thicket_leo_1",
-   "ru": "Туман ушёл. За медвежьей поляной — чаща. Корни там толстые, замахивайся как следует.",
+   "ru": "Туман рассеялся. За медвежьей поляной начинается чаща. Корни там толстые, замахивайся как следует.",
    "en": "The mist is gone. Beyond the bear's glade is the Thicket. The roots are thick there, swing properly."
   }
  ],
  "q_swamp_leo": [
   {
    "id": "q_swamp_leo_1",
-   "ru": "За пнём Лешего начинается болото. Кристаллы на мостках бери выпадом. И возьми факел.",
-   "en": "The swamp begins behind the Leshy's stump. Lunge at the crystals on the planks. And take the torch."
+   "ru": "За пнём Лешего начинается болото. Кристаллы на мостках разбивай выпадом. И зелье факела не забудь.",
+   "en": "The swamp begins behind the Leshy's stump. Lunge at the crystals on the planks. And don't forget a torch potion."
   }
  ],
  "hint_shooter_leo": [
   {
    "id": "hint_shooter_leo_1",
-   "ru": "Видишь красный луч — ты уже должен быть за камнем.",
-   "en": "When you see the red ray, you should already be behind a stone."
+   "ru": "Увидел красный луч, сразу прячься за камень.",
+   "en": "If you can see the red beam, you should be behind a stone already."
   }
  ],
  "q_mother_leo": [
   {
    "id": "q_mother_leo_1",
-   "ru": "Готов? Я буду у двери. Морально я рядом.",
-   "en": "Ready? I will be by the door. Morally I am beside you."
+   "ru": "Готов? Я подожду у двери. Мысленно я с тобой.",
+   "en": "Ready? I'll wait by the door. In spirit I'm right beside you."
   }
  ],
  "q_beacons2": [
@@ -901,15 +901,15 @@
  "q_beacons3": [
   {
    "id": "q_beacons3_1",
-   "ru": "Нормальный огонь не уводит с тропы, а стоит на месте. Зажги нормальный.",
-   "en": "A proper fire does not lead you off the path, it stays where it is. Light a proper one."
+   "ru": "Болотные огоньки уводят с тропы. А маяк стоит на месте. Вот его и зажги.",
+   "en": "The swamp lights lead you off the path. A beacon stays where it is. So light the beacon."
   }
  ],
  "q_beacons4": [
   {
    "id": "q_beacons4_1",
-   "ru": "Три огня, и отсюда будет видно дом. Я проверял. Давно.",
-   "en": "Three fires, and one can see home from here. I have checked. Long ago."
+   "ru": "Зажги три маяка, и отсюда будет видно дом. Я проверял. Давно.",
+   "en": "Light three beacons, and you can see home from here. I've checked. Long ago."
   }
  ]
 }

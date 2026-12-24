@@ -388,3 +388,13 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Web:** colours 512, normal maps of walls and props 256, the big flat pictures lossy. The pack is 132 MB (0.3: 91).
 - **The browser says that the first start is slow.** It builds its shaders at the first picture; on the PC of the build (Intel UHD 620) this took 75 s to two minutes, in 0.3 just as in 1.0. A second start needs about 20 s.
 - On phones and in the browser only one forest stays in memory.
+
+## 1.1: difficulty and voices
+- **Three levels** in `assets/data/difficulty.json`; normal is 1.0, number by number. Why: a real player found the beacons too hard.
+- **Two kinds of numbers.** Wounds and healing belong to the player (`Game.mine`). Toughness, pauses between attacks, boss phases and beacon waves belong to the beasts (`Game.shared`).
+- **A pair of two levels:** each keeps the own wounds, the beasts take the easier level. The highest would punish the weaker player for the choice of the other, and beasts cannot be two things at once.
+- The level is a setting, not part of the saved game: it can be lowered in the middle of a fight. After every second fall a line reminds of it.
+- Precise shots are the same on all levels: a weak spot still ends a common beast at once.
+- Mercy before bosses (10 % per fall) works on top of the level.
+- **Measured** with a bot that has the hands of a beginner (`--human=0`), swamp beacons, two runs per level: wounds of 12 on both runs on easy, 123 and 66 on normal; on hard it lost one and two of the three beacons.
+- **Version 1.1 does not meet 1.0 online**, as before: the versions must be equal.

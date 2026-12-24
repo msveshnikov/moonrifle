@@ -18,11 +18,11 @@ T = {
 }
 F = {
     "ring2_enter": [("Чаща. Здесь деревья помнят всех, кто их обидел. Говорю на всякий случай.", "The Thicket. The trees here remember everybody who wronged them. Just so you know."),
-                    ("Смотри на следы. Они ведут из замка, а не в замок. Мне это не нравится.", "Look at the tracks. They lead out of the castle, not into it. I do not like it.")],
+                    ("Посмотри на следы. Они ведут из замка, а не в замок. Мне это не нравится.", "Look at the tracks. They lead out of the castle, not into it. I do not like it.")],
     "ring2_dawn": [("Леший теперь просто пень. Я на нём посижу.", "The Leshy is only a stump now. I shall sit on it."), ("Светло, сухо, никто не рычит. Подозрительно.", "Bright, dry, nobody growls. Suspicious.")],
-    "q_thicket": [("Туман ушёл. За медвежьей поляной — чаща. Огненные заряды бери с запасом.", "The mist is gone. Beyond the bear's glade is the Thicket. Take plenty of fire charges.")],
-    "q_roots": [("Корни боятся огня. Рыси — ничего. Делай выводы.", "Roots fear fire. Lynxes fear nothing. Draw your own conclusions.")],
-    "hint_leshy": [("Лешего держит кора. Сними кору — увидишь, где светится. А когда бьёт по земле, прыгай.", "The bark protects the Leshy. Take it off and you will see the light. And when he hits the ground, jump.")],
+    "q_thicket": [("Туман рассеялся. За медвежьей поляной начинается чаща. Огненных зарядов бери побольше.", "The mist is gone. Beyond the bear's glade is the Thicket. Take plenty of fire charges.")],
+    "q_roots": [("Корни боятся огня. А рыси ничего не боятся. Имей в виду.", "Roots fear fire. Lynxes fear nothing. Keep that in mind.")],
+    "hint_leshy": [("Лешего защищает кора. Разбей её, и увидишь, куда бить. А когда он ударит по земле, прыгай.", "Bark protects the Leshy. Break it, and you'll see where to hit. And when he pounds the ground, jump.")],
 }
 L = {
     "ring2_1": ("Письмо Лео", "A letter from Leo", "Селена, я ушёл ночью, чтобы тебя не будить. Следы начинаются у нашего порога. Понимаешь? Никто не входил в замок. Кто-то из него вышел. Босиком. — Лео",

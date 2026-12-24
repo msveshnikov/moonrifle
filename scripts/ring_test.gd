@@ -12,7 +12,7 @@ var id := ""
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	id = str(Game.flags.rings).get_slice(":", 0)
-	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "beasts", "beacons", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
+	var parts := str(Game.flags.rings).get_slice(":", 1).split("+") if ":" in str(Game.flags.rings) else PackedStringArray(["gates", "walk", "wisps", "moves", "levels", "beasts", "beacons", "boss", "dawn"] if Game.ring_of(id) > 0 else (["room", "boss", "dawn"] if id == "mother" else ["room"]))
 	seed(int(Game.flags.get("seed", 5)))
 	Game.settings.lang = "ru"
 	Game.s = Game.test_state(id)
@@ -572,6 +572,54 @@ func _beasts() -> void:
 			continue
 		var st := await fight(b, 70.0)
 		check("%s beats the %s" % [Game.hero_id, z.who], st.won, "%.1f s, hurt %d, %d attacks%s" % [st.t, st.hurt, b.bites if is_instance_valid(b) else -1, ", state %d hidden %s at %s" % [b.state, b.get("hidden"), b.global_position] if not st.won else ""])
+	hero.revive()
+	_calm(false)
+
+
+# ------------------------------------------------------------------ easy, normal, hard
+## The same bite, the same body hit, the same wave on the three levels; and what a pair of two levels gets.
+func _levels() -> void:
+	_calm(true)
+	var had: Variant = Game.flags.get("difficulty")
+	Game.flags.erase("difficulty")
+	var got := []
+	for i in 3:
+		Game.settings.difficulty = i
+		hero.revive()
+		hero.invulnerable = 0.0
+		var hp := hero.health
+		hero.hurt(20.0, hero.global_position + Vector3.FORWARD)
+		var b: Beast = world.send_beast("wolf", hero.global_position + Vector3(0, 0, 8))
+		var was := b.hp
+		b.damage(10.0, hero.global_position)
+		got.append({"bite": hp - hero.health, "body": was - b.hp, "left": 0})
+		world.beasts.erase(b)
+		b.queue_free()
+		if world.beacons:
+			var o: Dictionary = world.beacons.list[0]
+			world.beacons.wave = o.waves.size()
+			world.beacons._send(o)
+			got[i].left = world.beacons.called.size()
+			for x in world.beacons.called:
+				world.beasts.erase(x)
+				x.queue_free()
+			world.beacons.called.clear()
+			world.beacons.wave = 0
+		await wait(0.2)
+	check("easy bites softer, hard bites harder", is_equal_approx(got[1].bite, 20.0) and got[0].bite < 11.0 and got[2].bite > 25.0, got)
+	check("easy beasts fall sooner", is_equal_approx(got[1].body, 10.0) and got[0].body > 15.0 and got[2].body < 9.0, got)
+	if world.beacons:
+		check("fewer beasts at a beacon on easy, more on hard", got[0].left <= got[1].left and got[2].left == got[1].left + 1, got)
+	Game.settings.difficulty = 2
+	Game.paired = true
+	Game.mate_level = 0
+	check("a pair fights the easier beasts, the wounds are one's own", is_equal_approx(Game.shared("tough"), 0.6) and Game.mine("damage") > 1.0)
+	Game.mate_level = -1
+	check("until the partner has said his level, the own one counts", Game.shared("tough") > 1.0)
+	Game.paired = false
+	Game.settings.difficulty = 1
+	if had != null:
+		Game.flags["difficulty"] = had
 	hero.revive()
 	_calm(false)
 

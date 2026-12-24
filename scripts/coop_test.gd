@@ -201,6 +201,14 @@ func _together() -> void:
 	var gap := hero.global_position.distance_to(coop.mate.global_position)
 	check("he stands beside her", gap > 0.6 and gap < 6.0, "%.1f m" % gap)
 	await meet("near")
+	Game.settings.difficulty = 2 if who == "host" else 0        # she plays on hard, he on easy: the beasts are the easy ones for both
+	coop.announce()
+	check("both know whose level is the easier one", await until(func(): return Game.mate_level == (0 if who == "host" else 2), 6.0) and is_equal_approx(Game.shared("tough"), 0.6), Game.mate_level)
+	await meet("levels")
+	Game.settings.difficulty = 1
+	coop.announce()
+	await until(func(): return Game.mate_level == 1, 6.0)
+	await meet("levels2")
 	await wait(0.6)
 	await shot("pair")
 	if who == "guest":

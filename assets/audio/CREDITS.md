@@ -19,3 +19,7 @@ Before the game is ever sold, the ElevenLabs and Suno files must be made again o
   Felix: the designed voice of task 5. Mother: stock voice "Lily". The First Shooter: library voice "Maxim - Premium Baritone". The Darkness: Mother's voice, lowered and doubled with ffmpeg.
 - `music/boss_1.ogg`, `music/boss_2.ogg`: Suno, "Moonrifle - Boss", **free plan: non-commercial use**. All four bosses play them as recorded.
 - The places `thicket`, `swamp`, `heart`, `mother` and `credits` have no recordings of their own: the game plays ten of the Suno tracks above slower, muffled and in a larger room (`MOODS` in `scripts/sfx.gd`).
+
+## Added for 1.1
+
+- The new lines of `voice/ru` (109, among them `s_in_1`, `s_m_3`, `s_fin_7_pair` of Felix and `s_r4_2`, `s_r4_2_pair` of the First Shooter) and of `voice/en` (93): ElevenLabs, model eleven_v4, the same voices, made on the paid **Starter plan**. The other voice files and the sounds are still those of the free plan.

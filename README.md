@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Version 1.0](https://img.shields.io/badge/version-1.0-2ecc71?style=for-the-badge)
+![Version 1.1](https://img.shields.io/badge/version-1.1-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -119,6 +119,14 @@ Both need the same version of the game. The browser, Windows and Android can pla
 | ![Greenhouse](concept/locations/greenhouse.png) | ![Library](concept/locations/library.png) |
 
 </details>
+
+## New in 1.1
+
+- 🎚️ **Three levels of difficulty:** easy, normal and hard. Asked before a new game, changed at any time in the settings. On easy the beasts bite half as hard, attack less often, fall sooner, and fewer of them come to the beacons.
+- 👥 **Two players, two levels:** each one is hurt by their own level, the beasts follow the easier of the two.
+- 🐈 **Felix speaks every line,** in Russian and in English. Many Russian lines are rewritten to be clearer.
+
+Saved games go on. **Players of 1.0 and 1.1 do not meet online:** both need the same version.
 
 ## New in 1.0
 

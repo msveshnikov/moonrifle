@@ -127,7 +127,7 @@
 
 ## Task 10: sound
 - Suno's free plan had no download credits left for the game's session. The user downloaded the two songs "Moonrifle - Boss" by hand on 2026-12-23; they are `boss_1.ogg` and `boss_2.ogg`. Five places (thicket, swamp, heart, the mother's room, credits) still play old tracks, changed. Nothing was bought.
-- ElevenLabs: about 160 of the 10 000 characters of this month are left. 81 lines of Felix have text only.
+- ElevenLabs: solved in 1.1, a Starter plan was bought and every line of Felix is spoken.
 - Nobody has listened to the new voices, their Russian stress or the changed music. In a browser the music is only slower: effects on the bus are not expected to work there (not checked).
 
 ## Task 10: play
@@ -139,3 +139,9 @@
 - **Found in the tests, not in the game:** the old saves are not in the packed game (`--saves=` now), the scene test did not light the beacons, the guest's bot could loop without end.
 - `coop_test.sh bad` and `ring2` failed once each while a build ran on the same 8 cores; three repeats of both without the build passed, and so did both on the packed game. These tests run in real time and want a quiet computer.
 - **The browser stands still at the first 3D picture** (75 s to two minutes on Intel UHD 620, Chrome, Direct3D; only once per browser), the same in 0.3. It is the compiling of shaders. A real cure would be fewer kinds of materials or a warm-up behind the title.
+
+## 1.1
+- `--difficulty=easy|normal|hard` was read with `int()` at first, so every test ran on easy. The numbers of the three levels are now checked one by one (`levels` in `tools/ring_test.sh`).
+- ElevenLabs gave no word times for seven of eight English takes. They were transcribed on ElevenLabs (free of charge) and cut at the real pause nearest to each border. The transcription of the first take was off by up to half a second; its borders are the 14 longest pauses, compared with the text.
+- `tools/promo/make.py` cuts the trailer from the old recordings: the times and captions of `VOICE` no longer fit the new ones. The published trailer is not touched.
+- Nobody has listened to the new recordings.

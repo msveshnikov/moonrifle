@@ -248,7 +248,7 @@ func _process(dt: float) -> void:
 		if _t <= 0.0:
 			o["sent"] = wave
 			_send(o)
-			_t = float(data().wave_s)
+			_t = Game.shared("wave_s")
 		return
 	if not called.is_empty() and (_t > 0.0 or wave >= o.waves.size()):
 		return
@@ -260,12 +260,17 @@ func _process(dt: float) -> void:
 		Game.save()
 		world.check_ring()
 		return
-	_t = float(data().pause_s)
+	_t = Game.shared("wave_pause")
 	_stage(active, wave + 1)
 
 
 func _send(o: Dictionary) -> void:
 	var who: Array = o.waves[wave - 1].duplicate()
+	var more := int(Game.shared("wave"))         # easy: one beast less, hard: one more in the last wave
+	if more < 0 and who.size() > 1:
+		who.pop_back()
+	elif more > 0 and wave >= o.waves.size():
+		who.append(who[0])
 	if Game.paired:
 		who.append(who[0])
 	var a := randf() * TAU

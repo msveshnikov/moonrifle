@@ -754,7 +754,7 @@ func _swallowed() -> void:
 	hero.teleport(hero.firm + Vector3.UP * 0.05, rad_to_deg(hero.model.rotation.y))
 	hero.frozen = false
 	hero.invulnerable = 0.0
-	hero.hurt(minf(float(layout.mire.damage), hero.health - 1.0), hero.global_position)
+	hero.hurt(minf(float(layout.mire.damage), (hero.health - 1.0) / maxf(1.0, Game.mine("damage"))), hero.global_position)
 	hero.invulnerable = 1.5
 	busy = false
 	ui.toast(Tx.t("mire_out"), UiKit.DIM)
@@ -953,6 +953,9 @@ func _on_died(_h: Hero) -> void:
 		really_dead()
 
 
+var _falls := 0                             ## since the game was started: every second one brings the hint about the difficulty
+
+
 func really_dead() -> void:
 	var h := hero
 	busy = true
@@ -994,7 +997,8 @@ func _wake(lost: bool) -> void:
 	ui.death_over()
 	await get_tree().create_timer(1.0, false).timeout
 	if felix:
-		felix.speak(Tx.felix().again[0] if int(Game.s.deaths) == 1 else Tx.felix().again[randi() % Tx.felix().again.size()])
+		var again: Array = Tx.felix()[Felix.his("again")]
+		felix.speak(again[0] if int(Game.s.deaths) == 1 else again[randi() % again.size()])
 	await get_tree().create_timer(maxf(0.5, secs - 1.2), false).timeout
 	if not is_instance_valid(hero):
 		return
@@ -1002,6 +1006,9 @@ func _wake(lost: bool) -> void:
 	busy = false
 	if lost:
 		ui.toast(Tx.t("cache_lost"), UiKit.BAD)
+	_falls += 1
+	if _falls % 2 == 0 and Game.level() > 0:
+		ui.toast(Tx.t("d_hint"), UiKit.MOON)
 	Game.save()
 
 

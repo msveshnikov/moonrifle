@@ -42,8 +42,8 @@ T = {
 F = {
     "observatory": [("Телескоп смотрит на луну. Луна смотрит на телескоп. Неловко.", "The telescope looks at the moon. The moon looks at the telescope. Awkward."),
                     ("Не дыши на линзу. Я однажды лизнул — три дня видел звёзды.", "Do not breathe on the lens. I licked it once and saw stars for three days.")],
-    "armory": [("Манекены не дают сдачи. Мой любимый вид врагов.", "The dummies do not hit back. My favourite kind of enemy."),
-               ("Куртки крепкие. Одну я проверял когтями целую зиму.", "The jackets are sturdy. I tested one with my claws all winter.")],
+    "armory": [("Манекены сдачи не дают. Люблю таких врагов.", "The dummies do not hit back. My favourite kind of enemy."),
+               ("Куртки крепкие. Я одну всю зиму когтями драл, и ничего.", "The jackets are sturdy. I tested one with my claws all winter.")],
     "potions": [("Если зелье мурлычет, не пей его. Это я.", "If a potion purrs, do not drink it. That is me."),
                 ("Красное лечит, зелёное бодрит, а серое на вкус как стена.", "The red one heals, the green one wakes you up, and the grey one tastes like a wall.")],
     "gallery": [("Вся семья в сборе. Кота, как обычно, забыли нарисовать.", "The whole family is here. As usual, they forgot to paint the cat."),
@@ -51,10 +51,10 @@ F = {
     "mother": [("Она там, под окном. А то, что стоит над ней, — не она.", "She is there, under the window. The thing that stands over her is not her.")],
     "mother_awake": [("Я говорил, что она проснётся. Я всегда это говорил.", "I said she would wake up. I have always said so.")],
     "mother_dawn": [("Доброе утро, хозяйка. Мы тут немного прибрались в лесу.", "Good morning, my lady. We have tidied up the forest a little.")],
-    "q_observatory": [("На балконе есть печать со звёздами. За ней труба, в которую видно всё.", "There is a seal with stars on the gallery. Behind it is a tube that sees everything.")],
-    "q_telescope": [("Загляни в телескоп. Только, чур, не с того конца.", "Look through the telescope. From the right end, please.")],
-    "q_gallery": [("Ключ старый, пахнет её духами. Я знаю эту дверь.", "The key is old and smells of her perfume. I know that door.")],
-    "q_mother": [("Готова? Я буду у двери. Морально я рядом.", "Ready? I will be by the door. Morally I am beside you.")],
+    "q_observatory": [("Наверху есть дверь, на печати звёзды. За ней телескоп, в него видно весь лес.", "Upstairs there is a door with stars on its seal. Behind it is a telescope that sees the whole forest.")],
+    "q_telescope": [("Загляни в телескоп. Только с правильного конца.", "Look through the telescope. From the right end, please.")],
+    "q_gallery": [("Ключ старый и пахнет мамиными духами. Я знаю, от какой он двери.", "The key is old and smells of your mother's perfume. I know which door it opens.")],
+    "q_mother": [("Готова? Я подожду у двери. Мысленно я с тобой.", "Ready? I'll wait by the door. In spirit I'm right beside you.")],
 }
 L = {
     "p_heirs": ("Селена и Лео", "Selena and Leo", "Двое детей под полной луной. Художник торопился: луна в ту ночь уже не двигалась.",

@@ -243,7 +243,7 @@ func hit(ammo: Dictionary, weak: bool, from: Vector3, spot := 0) -> void:
 		_cracks += 1
 		if ammo.has("burn") or ammo.has("area") or ammo.has("pierce") or _cracks >= 4:      # plain charges need patience
 			break_armor()
-	hp -= (float(ammo.damage_weak) if weak else float(ammo.damage_body) * Game.effect("body_damage", 1.0)) * (_crust_factor() if crust else 1.0)
+	hp -= (float(ammo.damage_weak) if weak else float(ammo.damage_body) * Game.effect("body_damage", 1.0) / Game.shared("tough")) * (_crust_factor() if crust else 1.0)
 	if weak and _star_holds():
 		return
 	if weak or hp <= 0.0:
@@ -287,7 +287,7 @@ func damage(amount: float, from: Vector3) -> void:
 	if armor:
 		break_armor()
 		amount *= _crust_factor()
-	hp -= amount
+	hp -= amount / Game.shared("tough")
 	if hp <= 0.0:
 		die(false)
 	elif state != STAGGER:
@@ -385,7 +385,7 @@ func slash(h: Dictionary, from: Vector3) -> String:
 		asked.emit(self, {"k": "cut", "act": h.act, "weak": h.weak, "glow": h.get("glow", false), "yaw": roundi(rad_to_deg(atan2(h.dir.x, h.dir.z)))})
 		return "weak" if h.weak else ("shell" if armor or (kind == "hedgehog" and state in [CURL, ALERT] and not h.heavy) else "body")
 	if armor:
-		hp -= float(h.damage) * float(Game.loot.sword.body.get(kind, 1.0)) * _crust_factor()
+		hp -= float(h.damage) * float(Game.loot.sword.body.get(kind, 1.0)) * _crust_factor() / Game.shared("tough")
 		_vel = h.dir * 2.0
 		if hp <= 0.0:
 			die(false)
@@ -408,7 +408,7 @@ func slash(h: Dictionary, from: Vector3) -> String:
 		return "weak"
 	var sw: Dictionary = Game.loot.sword
 	var shell: bool = kind == "hedgehog" and state in [CURL, ALERT] and not h.heavy
-	hp -= float(h.damage) * float(sw.body.get(kind, 1.0)) * (float(sw.shell) if shell else 1.0)
+	hp -= float(h.damage) * float(sw.body.get(kind, 1.0)) * (float(sw.shell) if shell else 1.0) / Game.shared("tough")
 	if hp <= 0.0:
 		_vel = h.dir * 3.0
 		die(false)
@@ -502,7 +502,7 @@ func die(weak: bool) -> void:
 func _go(st: int, seconds := 0.0) -> void:
 	state = st
 	_t = 0.0
-	_for = seconds
+	_for = seconds * (Game.shared("calm") if st == CIRCLE or st == REST else 1.0)
 	_blocked = 0.0
 	_hit_done = false
 

@@ -219,6 +219,7 @@ func _meet() -> void:
 func _forget_mate() -> void:
 	_flush_later()
 	Game.paired = false
+	Game.mate_level = -1
 	if mate and is_instance_valid(mate):
 		mate.remove_from_group("heroes")
 		mate.queue_free()
@@ -301,12 +302,14 @@ func leaving() -> void:
 
 func announce() -> void:
 	if Net.paired_up():
-		say("enter", {"l": Game.LEVELS.find(world.level_id), "own": owner_here, "fx": world.felix.post.name if world.felix else ""})
+		say("enter", {"l": Game.LEVELS.find(world.level_id), "own": owner_here, "fx": world.felix.post.name if world.felix else "", "df": Game.level()})
 		_full_t = 0.0
 
 
 func _got_enter(d: Dictionary) -> void:
 	var l := int(Net.num(d, "l", -1, Game.LEVELS.size() - 1, -1))
+	if d.has("df"):
+		Game.mate_level = int(Net.num(d, "df", 0, 2, 1))
 	their_level = Game.LEVELS[l] if l >= 0 else ""
 	they_own = d.get("own") == true and l >= 0
 	their_felix = str(d.get("fx", "")).left(40)

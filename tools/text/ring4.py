@@ -13,17 +13,17 @@ T = {
 }
 F = {
     "ring4_enter": [("Здесь стоял первый замок. Его построил ваш прапрадед. Он же его и потерял.", "The first castle stood here. Your great-great-grandfather built it. He also lost it."),
-                    ("Тихо. На этих плитах ваша фамилия.", "Quiet. That is your family name on these slabs.")],
+                    ("Тихо. На этих могилах ваша фамилия.", "Quiet. That is your family name on these graves.")],
     "ring4_dawn": [("Солнце в Сердце леса. Я проверил: греет.", "Sun in the Heart of the forest. I have checked: it is warm.")],
-    "q_heart": [("Три осколка у тебя. Старые камни их узнают.", "You have three shards. The old stones will know them.")],
-    "q_shards": [("Ворота закрыты ночью. Буквально.", "The gate is shut with night. Literally.")],
-    "q_graves": [("Рыцари каменные, но впечатлительные. Подходи сзади.", "The knights are of stone, but impressionable. Come from behind.")],
-    "hint_shooter": [("Видишь красный луч — ты уже должна быть за камнем.", "If you can see the red ray, you should be behind a stone already.")],
+    "q_heart": [("За болотом стоят старые камни. Все три осколка у тебя, можно идти.", "You have three shards. The old stones will know them.")],
+    "q_shards": [("В воротах стоит темнота. Вставь осколки в алтарь рядом, и она уйдёт.", "The gate is full of darkness. Set the shards into the altar beside it, and it will go.")],
+    "q_graves": [("Рыцари каменные, броню не пробьёшь. Дождись, пока он ударит, и сразу бей в забрало.", "The knights are solid stone. Wait for one to swing, then hit his visor at once.")],
+    "hint_shooter": [("Увидела красный луч, сразу прячься за камень.", "If you can see the red beam, you should be behind a stone already.")],
 }
 L = {
     "ring4_1": ("Семейная книга", "The family book", "Первый Стрелок, основатель рода. Просил луну не заходить, пока не вернётся его сын. Луна не послушала. Тогда он выстрелил. С той ночи не вернулся никто.",
                 "The First Shooter, founder of the family. He asked the moon not to set until his son came home. The moon did not listen. So he fired. Since that night nobody has come home."),
-    "ring4_2": ("Письмо Лео", "A letter from Leo", "Селена, это наш предок. Он всё ещё целится. Мама приходила сюда, чтобы забрать его выстрел себе. Она не бежала из дома, она держала ночь, чтобы та не дошла до нас. — Лео",
+    "ring4_2": ("Письмо Лео", "A letter from Leo", "Селена, это наш предок. Он всё ещё целится. Мама приходила сюда, чтобы принять его выстрел на себя. Она не бежала из дома, она держала ночь, чтобы та не дошла до нас. — Лео",
                 "Selena, he is our ancestor. He is still taking aim. Mother came here to take his shot upon herself. She was not running from home. She was holding the night back so that it would not reach us. — Leo"),
     "ring4_3": ("Последнее письмо Лео", "Leo's last letter", "Следы повернули назад, к замку. Она вернулась, Селена. Всё это время она была над нами, за запертой дверью на верхнем этаже. Ключ у него. Встретимся дома. — Лео",
                 "The tracks turned back to the castle. She came home, Selena. All this time she has been above us, behind the locked door on the top floor. He has the key. Meet me at home. — Leo"),

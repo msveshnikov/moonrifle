@@ -55,7 +55,7 @@ func ph() -> Dictionary:
 
 
 func need() -> float:
-	return float(ph().hits) * (float(Net.coop_data().pair.boss) if Game.paired else 1.0)
+	return float(ph().hits) * (float(Net.coop_data().pair.boss) if Game.paired else 1.0) * Game.shared("boss")
 
 
 ## 1..0 over all phases, for the bar.

@@ -1,0 +1,16 @@
+{
+ "note": "The three levels of difficulty (Game.mine, Game.shared). Level 1 is the game as it was balanced. mine: each player's own, also in a pair. shared: the beasts, in a pair by the easier level of the two.",
+ "mine": {
+  "damage": [0.5, 1.0, 1.35],
+  "regen_after": [3.5, 6.0, 8.0],
+  "regen": [12.0, 7.0, 5.0]
+ },
+ "shared": {
+  "tough": [0.6, 1.0, 1.25],
+  "boss": [0.7, 1.0, 1.2],
+  "calm": [1.6, 1.0, 0.8],
+  "wave": [-1, 0, 1],
+  "wave_pause": [8.0, 3.0, 3.0],
+  "wave_s": [90, 45, 40]
+ }
+}

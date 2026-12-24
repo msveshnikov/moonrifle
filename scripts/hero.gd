@@ -290,8 +290,8 @@ func _process(dt: float) -> void:
 	input.poll(rdt)
 	_count_down(rdt)
 	combat_t += rdt
-	if alive and combat_t > 6.0 and health < max_health:
-		health = minf(max_health, health + 7.0 * rdt)
+	if alive and combat_t > Game.mine("regen_after") and health < max_health:
+		health = minf(max_health, health + Game.mine("regen") * rdt)
 	var free := alive and not frozen
 	aiming = free and _wants_aim()
 	aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, rdt * 5.5)
@@ -537,6 +537,7 @@ func hurt(amount: float, from: Vector3, by: Beast = null) -> bool:
 		return false
 	combat_t = 0.0
 	invulnerable = 0.9
+	amount *= Game.mine("damage")
 	if buffed("potion_stone"):
 		amount *= float(potion("potion_stone").damage)
 	health -= amount

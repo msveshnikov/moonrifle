@@ -628,7 +628,7 @@
   "en": "The night is over"
  },
  "q_free_how": {
-  "ru": "Все задания выполнены. Гуляй: кольца, круги камней и вся мебель замка открыты. А ещё можно пройти игру за Лео — из главного меню.",
+  "ru": "Все задания выполнены. Гуляй, где хочешь: все кольца леса, лунные камни и комнаты замка открыты. А ещё можно пройти игру за Лео — из главного меню.",
   "en": "All tasks are done. Go where you like: the rings, the stone circles and the whole castle are open. You can also play the game as Leo from the main menu."
  },
  "q_cache": {
@@ -1500,7 +1500,7 @@
   "en": "A new game as Leo is open in the main menu"
  },
  "q_free_how_leo": {
-  "ru": "Все задания выполнены. Гуляй: кольца, круги камней и вся мебель замка открыты.",
+  "ru": "Все задания выполнены. Гуляй, где хочешь: все кольца леса, лунные камни и комнаты замка открыты.",
   "en": "All tasks are done. Go where you like: the rings, the stone circles and the whole castle are open."
  },
  "cr_end": {
@@ -1589,7 +1589,7 @@
  },
  "s_in_1": {
   "who": "felix",
-  "ru": "Луна не двигается. Сколько ночей подряд, не знаю. Я кот, я не считаю.",
+  "ru": "Луна застыла на месте. Сколько уже ночей, не знаю. Я кот, я не считаю.",
   "en": "The moon does not move. For how many nights now, I cannot say. I am a cat, I do not count."
  },
  "s_in_2": {
@@ -1624,12 +1624,12 @@
  },
  "s_r1_1": {
   "who": "selena",
-  "ru": "Туман ушёл. А за ним тропа.",
+  "ru": "Туман рассеялся. А за ним тропа.",
   "en": "The mist is gone. And there is a path behind it."
  },
  "s_r1_1_leo": {
   "who": "leo",
-  "ru": "Туман ушёл. А за ним тропа.",
+  "ru": "Туман рассеялся. А за ним тропа.",
   "en": "The mist is gone. And there is a path behind it."
  },
  "s_r1_2": {
@@ -1704,12 +1704,12 @@
  },
  "s_r4_2": {
   "who": "shooter",
-  "ru": "Твоя мать пришла забрать мой выстрел себе. Возьми ключ. Скажи ей, что ружьё опущено.",
+  "ru": "Твоя мать приняла мой выстрел на себя. Возьми ключ. Скажи ей: я опустил ружьё.",
   "en": "Your mother came to take my shot upon herself. Take the key. Tell her the rifle is lowered."
  },
  "s_r4_2_pair": {
   "who": "shooter",
-  "ru": "Ваша мать пришла забрать мой выстрел себе. Возьмите ключ. Скажите ей, что ружьё опущено.",
+  "ru": "Ваша мать приняла мой выстрел на себя. Возьмите ключ. Скажите ей: я опустил ружьё.",
   "en": "Your mother came to take my shot upon herself. Take the key. Tell her the rifle is lowered."
  },
  "s_r4_3": {
@@ -1749,7 +1749,7 @@
  },
  "s_m_3": {
   "who": "felix",
-  "ru": "Не слушай. У хозяйки был другой голос. И манеры.",
+  "ru": "Не слушай её. У хозяйки был другой голос. И манеры получше.",
   "en": "Do not listen. The lady of the house had another voice. And manners."
  },
  "s_m_4": {
@@ -1794,12 +1794,12 @@
  },
  "s_fin_4": {
   "who": "selena",
-  "ru": "Ты держала эту ночь одна. Всё это время.",
+  "ru": "Ты сдерживала эту ночь одна. Всё это время.",
   "en": "You held this night alone. All this time."
  },
  "s_fin_4_leo": {
   "who": "leo",
-  "ru": "Ты держала эту ночь одна. Всё это время.",
+  "ru": "Ты сдерживала эту ночь одна. Всё это время.",
   "en": "You held this night alone. All this time."
  },
  "s_fin_5": {
@@ -1844,7 +1844,7 @@
  },
  "s_fin_7_pair": {
   "who": "felix",
-  "ru": "Немного. Шерсть со всех четырёх колец лежит в кузне.",
+  "ru": "Немного. Вся кузня теперь в шерсти.",
   "en": "A little. The fur of all four rings is lying in the forge."
  },
  "s_fin_8": {
@@ -1917,5 +1917,53 @@
  "loading_web": {
   "ru": "Первый запуск в браузере долгий: до двух минут картинка может стоять",
   "en": "The first start in a browser is slow: the picture may stand still for up to two minutes"
+ },
+ "difficulty": {
+  "ru": "Сложность",
+  "en": "Difficulty"
+ },
+ "d0": {
+  "ru": "Лёгкая",
+  "en": "Easy"
+ },
+ "d1": {
+  "ru": "Средняя",
+  "en": "Normal"
+ },
+ "d2": {
+  "ru": "Тяжёлая",
+  "en": "Hard"
+ },
+ "d0_long": {
+  "ru": "Звери кусают вдвое слабее, реже нападают и быстрее падают. У маяков их меньше.",
+  "en": "Beasts bite half as hard, attack less often and fall sooner. Fewer of them come to the beacons."
+ },
+ "d1_long": {
+  "ru": "Игра, как она задумана. Метко стреляй и вовремя отскакивай.",
+  "en": "The game as it was meant to be. Aim well and dodge in time."
+ },
+ "d2_long": {
+  "ru": "Звери злее, крепче и почти не дают передышки.",
+  "en": "Beasts are fiercer, tougher and give you hardly any rest."
+ },
+ "d2_long_leo": {
+  "ru": "Звери злее, крепче и почти не дают передышки. Без щита никуда.",
+  "en": "Beasts are fiercer, tougher and give you hardly any rest. You will need the shield."
+ },
+ "d1_long_leo": {
+  "ru": "Игра, как она задумана. Руби метко и вовремя поднимай щит.",
+  "en": "The game as it was meant to be. Strike well and raise the shield in time."
+ },
+ "d_later": {
+  "ru": "Сменить можно в любой момент в настройках.",
+  "en": "You can change it at any time in the settings."
+ },
+ "d_pair": {
+  "ru": "Вдвоём: раны у каждого по его уровню, звери по более лёгкому из двух.",
+  "en": "In a pair each is hurt by their own level, and the beasts follow the easier of the two."
+ },
+ "d_hint": {
+  "ru": "Тяжело? Уровень сложности можно сменить в настройках.",
+  "en": "Too hard? You can change the difficulty in the settings."
  }
 }

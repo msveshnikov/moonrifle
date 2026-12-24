@@ -22,9 +22,10 @@ const POTIONS := Potions.IDS
 var s := {}                         ## the saved state, see fresh()
 var settings := {
 	"lang": "", "quality": -1, "bright": 1.1, "sens": 1.0, "invert_y": false, "gyro": true, "gyro_sens": 1.0, "assist": true, "guide": true, "big_ui": false,
-	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true, "helpers": true, "name": "", "finished": false,
+	"master": 0.9, "music": 0.6, "sfx": 0.9, "voice": 1.0, "fullscreen": false, "shake": true, "helpers": true, "name": "", "finished": false, "difficulty": 1,
 }
 var loot := {}
+var difficulty := {}                ## assets/data/difficulty.json
 var touch := false                  ## on-screen controls
 var last_device := "mouse"          ## mouse | pad | touch: decides the aim assist and the prompts
 var flags := {}                     ## command line after "--"
@@ -32,6 +33,7 @@ var save_enabled := true
 var hero_id := "selena"            ## the hero of this screen: selena | leo (--hero=leo)
 var shake := 0.0
 var slot := ""                      ## file of an adventure that is not her own game, "" = save_path() by hero
+var mate_level := -1                ## the difficulty of the partner, -1 = nobody here
 var paired := false                 ## a partner is here (or his line is broken for a moment): the world never stops, beasts are tougher
 
 
@@ -43,6 +45,7 @@ func _ready() -> void:
 	if flags.get("hero", "") == "leo":
 		hero_id = "leo"
 	loot = Effects.loot()
+	difficulty = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/difficulty.json"))
 	s = fresh()
 	_load_settings()
 	_input_map()
@@ -440,6 +443,24 @@ func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(settings))
+
+
+# ------------------------------------------------------------------ difficulty
+## 0 easy, 1 normal, 2 hard: a choice of the player, not of the saved game.
+func level() -> int:
+	if flags.has("difficulty"):                  # --difficulty=easy|normal|hard, for the tests
+		return maxi(0, ["easy", "normal", "hard"].find(str(flags.difficulty)))
+	return clampi(int(settings.difficulty), 0, 2)
+
+
+## A number of this player alone: how deep the teeth go, how fast wounds close.
+func mine(k: String) -> float:
+	return float(difficulty.mine[k][level()])
+
+
+## A number of the beasts: in a pair the easier level of the two.
+func shared(k: String) -> float:
+	return float(difficulty.shared[k][mini(level(), mate_level) if paired and mate_level >= 0 else level()])
 
 
 func lang() -> String:
