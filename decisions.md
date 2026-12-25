@@ -418,7 +418,7 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Felix says nothing before the opening scene;** his hint for the first task waits until it is over. The lines `intro` and `intro_leo` are gone.
 - **The book has five pages for the task.** The sixth is found later and is called "One more page".
 
-## After 1.3: the forest by day
+## 1.4: the forest by day
 - **The cause:** stag, lynx, owl and toad are rotten in the model itself, so taking the curse off left them rotten. The drowned, the crawlers and the shades were meant to be gone at dawn, but nothing ever called that part, so they stood and wandered about in free rings. A mistake, not an intention.
 - **Living animals take their places** (`CreatureVisuals.DAY`): new bodies of stag, lynx, owl and frog; frogs for the drowned, hedgehogs and hares for the crawlers, deer and foxes for the shades. The change happens in the white flash of the sunrise and whenever one enters a free ring. The stone knights stay, as statues.
 - **The bodies never fight:** only idle, eat, walk and run. Tripo's rigs had no usable neck and head, so the skeletons are set by hand in `monsters_day.py` and bound with bone heat.

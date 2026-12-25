@@ -120,6 +120,13 @@ Both need the same version of the game. The browser, Windows and Android can pla
 
 </details>
 
+## New in 1.4
+
+- 🦌 **A living forest after the dawn:** a healthy stag, a lynx, an owl and frogs take the places of the rotten beasts at sunrise. Nothing scary walks about in a free ring any more.
+- 🌅 **The Dawn Forest:** the Cursed Forest gets a new name once its first ring is free.
+
+Saved games go on. **Players of 1.3 and 1.4 do not meet online:** both need the same version.
+
 ## New in 1.3
 
 - 🔭 **A telescope to look through:** the observatory shows the forest in 3D, in a round brass lens. Where a ring is free, the sun is up and animals walk about; in the dark one its master waits; behind it there is only mist, and something that looks back. And the moon, close up.
