@@ -5,6 +5,7 @@ extends CanvasLayer
 var world: Node3D
 var root: Control
 var stack: Array[Control] = []
+var first_look := false                    ## through the telescope
 var _crafted := {}
 var _potions := false                      ## the page of the cauldron
 var _note := ""                            ## one line on the title: why joining came to nothing
@@ -58,7 +59,9 @@ func _focus(c: Control) -> void:
 	if not is_instance_valid(c) or Game.last_device == "touch":
 		return
 	var f := c.find_children("*", "Control", true, false).filter(func(n): return n.focus_mode == Control.FOCUS_ALL and n.is_visible_in_tree() and not (n is BaseButton and n.disabled))
-	if f.size() > 0:
+	if c.has_meta("first_focus"):
+		c.get_meta("first_focus").grab_focus()
+	elif f.size() > 0:
 		f[0].grab_focus()
 
 
@@ -743,6 +746,10 @@ func station(k: String, d: Dictionary) -> void:
 			i += 1
 		_lore(0 if Game.s.pages.has(str(i)) else i)
 		return
+	if k == "telescope":
+		_open(Telescope.new(world, d, first_look), false)
+		first_look = false
+		return
 	var c := Control.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var fr := UiKit.Frame.new(24)
@@ -781,8 +788,6 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
-	if k == "telescope":
-		_sky(list, c, d)
 	for u in Game.loot.upgrades:
 		if u.station == k:
 			list.add_child(_upgrade_row(c, k, d, u))
@@ -801,7 +806,6 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 	_fit(sc, list, fr, root.size.y - (308 if k == "cauldron" else 250))
 
 
-## The forest from above: every ring with its sun or its night, and the starlight of the lens.
 ## Wrapped lines know their height only a frame later.
 func _fit(sc: ScrollContainer, list: Control, fr: Control, most: float) -> void:
 	for i in 2:
@@ -810,29 +814,6 @@ func _fit(sc: ScrollContainer, list: Control, fr: Control, most: float) -> void:
 			return
 		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, most)
 		fr.reset_size()
-
-
-func _sky(list: Control, c: Control, d: Dictionary) -> void:
-	var t := UiKit.label(Tx.t("telescope_long"), 16, UiKit.DIM)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size.x = 590
-	list.add_child(t)
-	var near := true                               # the first dark ring can be seen, those behind it cannot
-	for l: String in Game.RINGS:
-		var up := Game.cleared(l)
-		var name := UiKit.label(Tx.t(l), 21, UiKit.GOLD if up else UiKit.TEXT, "bold")
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var who: String = {"outside": "bear", "ring2": "leshy", "ring3": "mire", "ring4": "shooter"}[l]
-		var what: String = Tx.t("sky_dawn") if up else (Tx.t("sky_night", [Tx.t("sky_bear") if who == "bear" else str(CreatureVisuals.data(who)["name_" + Game.lang()])]) if near else Tx.t("sky_far"))
-		list.add_child(_row([name, UiKit.label(what, 18, UiKit.GOLD if up else (UiKit.MOON if near else UiKit.DIM))]))
-		near = near and up
-	var left: float = world.harvest_left(d.name)
-	var b := UiKit.button(Tx.t("star_light") if left <= 0.0 else Tx.t("star_wait", ["%d:%02d" % [int(left) / 60, int(left) % 60]]), func():
-		world.take_starlight(d)
-		_fill(c, "telescope", d)
-		_focus(c), 19)
-	b.disabled = left > 0.0
-	list.add_child(b)
 
 
 ## What she has, above the recipes.
@@ -954,7 +935,7 @@ func _upgrade_row(c: Control, k: String, d: Dictionary, u: Dictionary) -> Contro
 
 ## One page at the start, one more per lit lamp, the last when the first ring is free.
 static func pages_open() -> int:
-	return mini(5, 1 + Game.lit_count("library")) + (1 if Game.s.ring1 else 0)
+	return mini(Quests.PAGES, 1 + Game.lit_count("library")) + (1 if Game.s.ring1 else 0)
 
 
 func _lore(i: int) -> void:
@@ -966,14 +947,14 @@ func _lore(i: int) -> void:
 	var fr := UiKit.Frame.new(40)
 	_center(c, fr)
 	var v := _column(fr, 18)
-	_title(v, Tx.t("lore_title", [i + 1, pages.size()]), 26)
-	var t := UiKit.label(pages[i if i < 5 or Game.s.ring1 else 0][Game.lang()], 25)
+	_title(v, Tx.t("lore_title", [i + 1, Quests.PAGES]) if i < Quests.PAGES else Tx.t("lore_extra"), 26)
+	var t := UiKit.label(pages[i if i < Quests.PAGES or Game.s.ring1 else 0][Game.lang()], 25)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(700, 210)
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	if Quests.finished("candles") and not Quests.finished("book"):
-		v.add_child(UiKit.label(Tx.t("pages_read", [mini(Game.s.pages.size(), Quests.PAGES), Quests.PAGES]), 16, UiKit.MOON))
+		v.add_child(UiKit.label(Tx.t("pages_read", [Quests.pages_read(), Quests.PAGES]), 16, UiKit.MOON))
 	if Game.lit_count("library") < 4:
 		v.add_child(UiKit.label(Tx.t("lore_locked"), 16, UiKit.DIM))
 	var h := HBoxContainer.new()

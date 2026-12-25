@@ -86,7 +86,6 @@ T = {
 }
 # what Felix says to Leo when he walks alone. A string is the id of a line that fits both.
 LEO = {
-    "intro": [("Проснулся. Луна на месте, лес на месте, еды нет. Меч — у тебя за спиной, ворота — внизу.", "You are awake. The moon is in place, the forest is in place, the food is not. Your sword is on your back, the gate is downstairs.")],
     "again": ["again_1", "again_2", ("С возвращением. Рубить надо было то, что светится.", "Welcome back. You were supposed to hit the glowing part."), "again_4", ("Твоя сестра попадала сюда реже. Это я так, к слову.", "Your sister ended up here less often. Just saying.")],
     "again_cache": [("Трофеи остались там, где ты упал. Сходи забери: они светятся, не пропустишь.", "Your trophies are where you fell. Go and get them. They glow, you can't miss them.")],
     "gate_leave": ["gate_leave_1", "gate_leave_2", ("Держи щит выше. Лицо у тебя одно.", "Keep that shield up. You only have the one face."), "gate_leave_4", "gate_leave_5"],

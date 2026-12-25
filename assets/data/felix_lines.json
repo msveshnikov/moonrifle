@@ -1,11 +1,4 @@
 {
- "intro": [
-  {
-   "id": "intro_1",
-   "ru": "Проснулась. Луна на месте, лес на месте, еды нет. Ружьё — у тебя за спиной, ворота — внизу.",
-   "en": "You're up. The moon is there, the forest is there, the food is not. The rifle is on your back, the gate is downstairs."
-  }
- ],
  "again": [
   {
    "id": "again_1",
@@ -656,13 +649,6 @@
    "id": "q_mother_1",
    "ru": "Готова? Я подожду у двери. Мысленно я с тобой.",
    "en": "Ready? I'll wait by the door. In spirit I'm right beside you."
-  }
- ],
- "intro_leo": [
-  {
-   "id": "intro_leo_1",
-   "ru": "Проснулся. Луна на месте, лес на месте, еды нет. Меч — у тебя за спиной, ворота — внизу.",
-   "en": "You are awake. The moon is in place, the forest is in place, the food is not. Your sword is on your back, the gate is downstairs."
   }
  ],
  "again_leo": [

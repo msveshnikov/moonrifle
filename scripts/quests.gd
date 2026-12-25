@@ -8,7 +8,7 @@ const ORDER := ["hall", "hunt", "brew", "greenhouse", "lamps", "plants", "charge
 	"thicket", "beacons2", "roots", "leshy", "observatory", "telescope", "swamp", "beacons3", "bog", "mire", "heart", "beacons4", "graves", "shards", "shooter", "gallery", "mother"]
 const BREW := ["moon_tuft", "moon_fang", "moon_any"]      ## claws and crystals are worth more at the rune bench
 const FIRST_KILLS := 3
-const PAGES := 5
+const PAGES := 5                          ## of the book in the library; one more, by another hand, appears after the first ring and is not counted
 const SMALL := ["hare", "squirrel", "hedgehog", "fox"]
 const GAME := ["hare", "squirrel", "hedgehog", "fox", "wolf", "boar"]
 const GAME2 := ["stag", "lynx", "owl", "wolf", "boar"]
@@ -29,6 +29,10 @@ static func finished(id: String) -> bool:
 	return Game.s.quests.has(id)
 
 
+static func pages_read() -> int:
+	return range(PAGES).filter(func(i): return Game.s.pages.has(str(i))).size()
+
+
 static func _done(id: String) -> bool:
 	var s: Dictionary = Game.s
 	match id:
@@ -41,7 +45,7 @@ static func _done(id: String) -> bool:
 		"charge": return Game.count("ammo_fire") + Game.count("ammo_burst") > 0
 		"library": return Game.door_open("INT_door_library")
 		"candles": return Game.lit_count("library") >= 4
-		"book": return s.pages.size() >= PAGES
+		"book": return pages_read() >= PAGES
 		"rune": return not s.upgrades.is_empty()
 		"ring": return s.ring1 or int(s.kills) >= Game.ring_need()
 		"bear": return s.ring1 or s.zones_killed.has("ZONE_bear_1")
@@ -110,7 +114,7 @@ static func step() -> Dictionary:
 		"candles":
 			return _make(id, "q_candles", {"level": "library", "light": true}, Game.lit_count("library"), 4)
 		"book":
-			return _make(id, "q_book", _station("lectern"), Game.s.pages.size(), PAGES)
+			return _make(id, "q_book", _station("lectern"), pages_read(), PAGES)
 		"rune":
 			return _rune()
 		"ring":

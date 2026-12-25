@@ -573,9 +573,17 @@ func _rooms() -> void:
 	check("a lore page", world.menus.is_open() and Menus.pages_open() == 5, Menus.pages_open())
 	await shot("lore")
 	for i in 4:
+		check("the book and the task count the same pages", _words(world.menus).has(Tx.t("lore_title", [i + 1, 5])) and Quests.pages_read() == i + 1, Game.s.pages)
 		world.menus.back()
 		world.menus._lore(i + 1)
 	world.menus.back()
+	var had: bool = Game.s.ring1                     # the page by another hand has no number
+	Game.s.ring1 = true
+	world.menus._lore(5)
+	check("the page after the first ring is one more", _words(world.menus).has(Tx.t("lore_extra")) and Quests.pages_read() == 5, Game.s.pages)
+	world.menus.back()
+	Game.s.ring1 = had
+	Game.s.pages.erase("5")
 	var crystals := Game.count("crystal")
 	await task("rune")
 	check("a crystal between the pages", Game.count("crystal") == crystals + 1 and Quests.finished("book"), Game.count("crystal"))
@@ -864,3 +872,8 @@ func _drag(i: int, p: Vector2) -> void:
 	e.index = i
 	e.position = world.get_viewport().get_screen_transform() * p
 	Input.parse_input_event(e)
+
+
+## Every text on the open pages.
+static func _words(n: Node) -> Array:
+	return n.find_children("*", "Label", true, false).map(func(l): return l.text)

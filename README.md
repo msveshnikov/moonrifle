@@ -6,7 +6,7 @@
 
 A third-person dark-fantasy action game, a compact metroidvania made with Godot 4.8.
 
-![Version 1.2](https://img.shields.io/badge/version-1.2-2ecc71?style=for-the-badge)
+![Version 1.3](https://img.shields.io/badge/version-1.3-2ecc71?style=for-the-badge)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?style=for-the-badge&logo=blender&logoColor=white)
 ![Free, no ads](https://img.shields.io/badge/free-no%20ads-6c5ce7?style=for-the-badge)
@@ -119,6 +119,14 @@ Both need the same version of the game. The browser, Windows and Android can pla
 | ![Greenhouse](concept/locations/greenhouse.png) | ![Library](concept/locations/library.png) |
 
 </details>
+
+## New in 1.3
+
+- 🔭 **A telescope to look through:** the observatory shows the forest in 3D, in a round brass lens. Where a ring is free, the sun is up and animals walk about; in the dark one its master waits; behind it there is only mist, and something that looks back. And the moon, close up.
+- 🐈 **A quieter start:** Felix no longer talks before the opening scene.
+- 📖 **The book in the library** counts its five pages right; the last one is an extra.
+
+Saved games go on. **Players of 1.2 and 1.3 do not meet online:** both need the same version.
 
 ## New in 1.2
 

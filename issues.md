@@ -152,3 +152,7 @@
 - One run of `ring2 leo` failed at the beacons: the bot stood nearer to a letter than to the bowl. The bot now tries the other sides; the full run passed afterwards.
 - `border` checks the ground, not the look: it does not see a place that is closed but ugly.
 - Nobody has listened to the new voices, cries and steps.
+
+## 1.3
+- `tools/promo/make.py` still names the recording `intro_1`, which is gone. The published trailer is not touched.
+- The telescope has been looked at on the PC and with the renderer of the browser, not on a real phone and not with a gamepad.

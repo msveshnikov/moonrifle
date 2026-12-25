@@ -211,8 +211,6 @@ func start(id: String, spawn: String) -> void:
 	if not Game.s.intro:
 		Game.s.intro = true
 		await story.play("intro")
-		if felix:
-			felix.speak(Tx.felix().intro[0])
 
 
 ## His own walk through the game, open after the last scene; hers stays as it is.
@@ -1416,6 +1414,7 @@ func _use_station(d: Dictionary) -> void:
 		station_found(d.name)
 		Game.give("ammo_pierce", 2)
 		ui.item_toast("ammo_pierce", 2)
+		menus.first_look = true
 		Game.changed.emit()
 	if d.name == "INT_station_circle":
 		menus.circle(circle_ways())
@@ -1761,7 +1760,7 @@ func _quests(dt: float) -> void:
 		ui.quest(step)
 	if not coop.felix_lives():                   # the other side lets him speak about it
 		_quest_say = ""
-	if _quest_say == "" or not felix or busy or story.playing or menus.is_open():
+	if _quest_say == "" or not felix or busy or story.playing or not Game.s.intro or menus.is_open():      # nothing before the opening scene
 		return
 	if felix.talking() or felix.global_position.distance_to(hero.global_position) > 16.0:
 		_quest_pause = 0.8

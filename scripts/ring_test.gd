@@ -242,6 +242,15 @@ func _room() -> void:
 		await wait(0.5)
 		check("it opens", world.menus.is_open())
 		if s.name == "INT_station_telescope":
+			var tube: Telescope = world.menus.stack.back()
+			var far := tube.spots.filter(func(x): return x.state == "far").size()
+			check("four rings and the moon in the lens", tube.spots.size() == 5 and tube.spots.filter(func(x): return x.state == "night").size() == (0 if Game.cleared("ring4") else 1) and far <= 3, tube.spots.map(func(x): return x.id + " " + x.state))
+			for i in 5:
+				tube.aim(i)
+				check("it turns to " + tube.spots[i].id, await until(func(): return tube.here == i, 6.0), [tube.yaw, tube.pitch])
+			tube._push(Vector2(-9.0, 12.0))
+			check("the hand takes it away", tube.to == -1)
+			check("the castle is not drawn meanwhile", not world.level.visible)
 			check("the first look gives charges", Game.s.stations.has(s.name) and Game.ammo_known("ammo_pierce"))
 			var n := Game.count("essence_pierce")
 			world.take_starlight(s)
@@ -256,6 +265,7 @@ func _room() -> void:
 					check("more health", hero.max_health > h0, hero.max_health)
 		world.menus.close_all()
 		await wait(0.2)
+		check("the room is there again", world.level.visible)
 	if world.dummies:
 		var x: Node3D = world.dummies.list[1]
 		await _go_to(x.global_position, 1.35 if hero is HeroLeo else 4.0)

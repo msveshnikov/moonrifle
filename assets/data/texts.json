@@ -2001,5 +2001,25 @@
  "fell_out": {
   "ru": "Лес вернул тебя на тропу",
   "en": "The forest put you back on the path"
+ },
+ "lore_extra": {
+  "ru": "Ещё одна страница",
+  "en": "One more page"
+ },
+ "scope_hint": {
+  "ru": "Веди трубу по лесу или выбери место слева",
+  "en": "Move the tube over the forest or pick a place on the left"
+ },
+ "scope_moon": {
+  "ru": "Луна",
+  "en": "The moon"
+ },
+ "scope_moon_still": {
+  "ru": "Стоит на месте. И кто-то отбил ей край.",
+  "en": "It stands still. And somebody has shot a piece off its edge."
+ },
+ "scope_moon_on": {
+  "ru": "Снова идёт по небу. Край ей так и не вернули.",
+  "en": "It moves again. Nobody gave the missing piece back."
  }
 }

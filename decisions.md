@@ -408,3 +408,12 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Behind an opened gate stands a picture** of the place it leads to (night or day, lit or dark hall). Before, one saw the grey end of the level.
 - **Water by day has a shader of its own** (`moat_day.gdshader`), and there is less fog by day: the old one mirrored a beige sky.
 - **Steps** are new recordings and 10 dB quieter.
+
+## 1.3: the telescope
+- **A picture instead of a table.** The telescope had a list of rings with "dawn" or "night". Now `scripts/ui/telescope.gd` builds a small forest of its own in a SubViewport and shows it through a lens shader (`scope_lens.gdshader`). It uses only models that the game already has.
+- **It tells what the table told:** free rings have their morning and animals, the first dark one shows its boss, those behind it are mist and eyes and never come into focus.
+- **One world at a time:** the level of the castle is not drawn while the lens is open. The game goes on meanwhile, as at every other station.
+- **The tube finds its target** when the hand rests near it, so a finger, a mouse, a stick and the arrow keys all work.
+- **What comes through the lens is shown in the lens:** the messages of the game lie behind this page.
+- **Felix says nothing before the opening scene;** his hint for the first task waits until it is over. The lines `intro` and `intro_leo` are gone.
+- **The book has five pages for the task.** The sixth is found later and is called "One more page".

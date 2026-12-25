@@ -6,6 +6,7 @@ const WHERE := {"intro": "bedroom", "dawn_outside": "outside", "dawn_ring2": "ri
 const AT := {"outside": Vector3(24.0, 1.0, 84.0), "ring2": Vector3(1.5, 1.5, 112.0), "ring3": Vector3(1.0, 3.0, 108.0), "ring4": Vector3(-2.0, 1.5, 98.0), "mother": Vector3(1.0, 0.1, 1.0)}
 var _n := 0
 var bad := 0
+var _heard := []                                 ## what Felix says around the first scene: [line, was the scene over]
 
 
 func _ready() -> void:
@@ -19,6 +20,12 @@ func check(what: String, ok: bool, more: Variant = "") -> void:
 	print("STORY %s: %s %s" % ["ok" if ok else "FAIL", what, more])
 
 
+func _listen() -> void:
+	while not world.felix or world.level_id != "bedroom":
+		await get_tree().process_frame
+	world.felix.spoke.connect(func(k, _a): _heard.append([k, world.story.lines.size() > 0 and not world.story.playing]))
+
+
 func run() -> void:
 	for id in str(Game.flags.story).split("+"):
 		var lv: String = WHERE[id]
@@ -30,7 +37,9 @@ func run() -> void:
 			get_tree().create_timer(skip).timeout.connect(func(): pass)
 		var t0 := Time.get_ticks_msec()
 		if id == "intro":
+			_heard.clear()
 			world.start(lv, "MARK_respawn")
+			_listen()
 		elif id == "darkness":
 			world.start(lv, "MARK_spawn")
 		else:
@@ -65,6 +74,9 @@ func run() -> void:
 		check("%s ends" % id, not world.story.playing, "after %.1f s, %d lines: %s" % [(Time.get_ticks_msec() - t0) / 1000.0, world.story.lines.size(), " ".join(world.story.lines)])
 		await get_tree().create_timer(0.6).timeout
 		check("the hero is free, on the ground, with the own camera", not world.hero.frozen and world.hero.is_on_floor() and world.hero.camera.current and world.ui.root.get_child_count() > 5, world.hero.global_position)
+		if id == "intro":
+			await get_tree().create_timer(12.0).timeout
+			check("Felix is silent until the scene is over, then has one thing to say", _heard.all(func(l): return l[1]) and _heard.size() == 1, _heard)
 		if lv != "bedroom" and id != "darkness":
 			check("it is morning", world.preset == "dawn" and Game.cleared(lv))
 		if id == "finale":
