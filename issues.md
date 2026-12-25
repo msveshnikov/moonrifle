@@ -156,3 +156,8 @@
 ## 1.3
 - `tools/promo/make.py` still names the recording `intro_1`, which is gone. The published trailer is not touched.
 - The telescope has been looked at on the PC and with the renderer of the browser, not on a real phone and not with a gamepad.
+
+## After 1.3
+- Tripo gave the lynx the long tail of a leopard and the stag the colour of a traffic cone. Both are put right in `monsters_day.py`, the raw files are as they came.
+- The balance of Tripo cannot be read through its tools, only on its site.
+- One full run of `ring3 leo` failed at the third beacon (one wolf was left after 59 s, while three other tests ran beside it). Nine repeats on the new code and nine on 1.3 passed. The cause was not found.

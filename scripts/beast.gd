@@ -19,6 +19,7 @@ var kind := ""
 var id := ""
 var info := {}
 var b := {}                                ## the behaviour
+var place := 0                             ## which one of its zone
 var b_name := ""
 var style := ""                            ## the behaviour of ring 1 that this one is made of
 var look: CreatureVisuals
@@ -77,10 +78,12 @@ var _atk_clip := "attack"
 
 
 static func make(pop: Population, z: Dictionary, i: int) -> Beast:
-	var data := CreatureVisuals.data(z.who)
-	var x: Beast = Boss.new() if data.has("phases") else (Wild.new() if z.who in Wild.KINDS else Beast.new())
+	var who := pop.who_at(z, i)
+	var data := CreatureVisuals.data(who)
+	var x: Beast = Boss.new() if data.has("phases") else (Wild.new() if who in Wild.KINDS else Beast.new())
 	x.zone = z
-	x.kind = z.who
+	x.place = i
+	x.kind = who
 	x.id = "%s_%d" % [z.name, i + 1]
 	x.nid = int(z.nid) + i if z.has("nid") else pop.data.zones.find_custom(func(q): return q.name == z.name) * 100 + i
 	x.name = "Beast_" + x.id
@@ -217,7 +220,7 @@ func fighting() -> bool:
 
 
 func set_mood(dawn: bool) -> void:
-	b_name = zone.dawn.behaviour if dawn else zone.behaviour
+	b_name = zone.behaviour if not dawn else ("peaceful" if kind != zone.who else str(zone.dawn.behaviour))      # whoever has moved in is alive
 	b = Population.behaviour(b_name)
 	style = {"stag_charge": "charge", "pounce": "circle_lunge"}.get(b_name, b_name)
 	if dawn:
@@ -772,6 +775,8 @@ func _slot(a: float) -> float:
 func _wander(dt: float) -> void:
 	if _goal == Vector3.INF:
 		_stop(dt)
+		if b_name == "still":                  # stone does not go for a walk
+			return
 		if peaceful():
 			var near := Hero.nearest(get_tree(), global_position)
 			if near and near.global_position.distance_to(global_position) < float(b.step_aside):

@@ -156,10 +156,15 @@ func place_felix(n: String) -> Node3D:
 	return felix
 
 
+## Who lives at this place of a zone now: by night the cursed one, by day the animal.
+func who_at(zone: Dictionary, i: int) -> String:
+	return CreatureVisuals.by_day(zone.who, i + int(str(zone.name).get_slice("_", str(zone.name).get_slice_count("_") - 1))) if preset == "dawn" else str(zone.who)
+
+
 func spawn_beast(zone: Dictionary, i: int) -> Node3D:
 	var dawn := preset == "dawn"
 	var c: float = zone.dawn.curse if dawn else zone.curse
-	var b := CreatureVisuals.spawn(zone.who, c)
+	var b := CreatureVisuals.spawn(who_at(zone, i), c)
 	b.name = "%s_%d" % [zone.name, i + 1]
 	b.set_meta("zone", zone)
 	add_child(b)

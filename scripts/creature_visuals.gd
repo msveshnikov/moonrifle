@@ -28,6 +28,11 @@ const STAR := preload("res://assets/materials/weak_spot.gdshader")
 const DB := ["res://assets/characters/creatures.json", "res://assets/characters/bosses.json"]
 const DIR := "res://assets/characters/"
 
+## Who stands there once the sun is up. The bodies of these are rotten themselves, so taking the curse off is not enough: the living animal has
+## a body of its own. The drowned, the crawlers and the shades are gone for good, and small life moves in. Statues stay statues.
+const DAY := {"stag": ["stag_day"], "lynx": ["lynx_day"], "owl": ["owl_day"], "toad": ["toad_day"],
+	"drowned": ["toad_day"], "crawler": ["hedgehog", "hare"], "shade": ["stag_day", "fox"]}
+
 static var _db := {}
 static var _base := {}
 
@@ -61,6 +66,12 @@ static func data(kind: String) -> Dictionary:
 	if not _db.has(kind):
 		_db[kind] = JSON.parse_string(FileAccess.get_file_as_string(DIR + kind + ".json"))
 	return _db[kind]
+
+
+## The same beast by day, see DAY. `n` picks one where there are several; both players have to pass the same.
+static func by_day(kind: String, n := 0) -> String:
+	var l: Array = DAY.get(kind, [kind])
+	return l[posmod(n, l.size())]
 
 
 static func spawn(kind: String, curse_amount := 1.0) -> Node3D:

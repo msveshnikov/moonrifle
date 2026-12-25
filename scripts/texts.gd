@@ -24,6 +24,8 @@ static func entry(k: String) -> Dictionary:
 
 static func t(k: String, args := []) -> String:
 	_load()
+	if k in ["outside", "go_outside"] and Game.cleared("outside"):               # nobody calls it cursed any more
+		k += "_dawn"
 	var e: Variant = _db.get(k + "_leo") if Game.hero_id == "leo" else null      # his words where they differ from hers
 	if e == null:
 		e = _db.get(k)

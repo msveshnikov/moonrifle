@@ -910,10 +910,26 @@ func sun_up() -> void:
 		for f in b.model.get_children():
 			if f.has_meta("fx"):
 				f.queue_free()
+	_wake_animals()
 	Sfx.ambience("amb_dawn", -4.0)
 	if wild():
 		_shed()
 	_open_ways()
+
+
+## In the white of the sunrise: whoever has a rotten body gives his place to a living animal.
+func _wake_animals() -> void:
+	for b: Beast in beasts.duplicate():
+		if not is_instance_valid(b) or b is Boss or b.state == Beast.DEAD or b.has_meta("dying") or pop.who_at(b.zone, b.place) == b.kind:
+			continue
+		var same: bool = b.zone.who in ["stag", "lynx", "toad"]      # it stays where it was; the others may be in the air or under the ground
+		var at := b.global_position
+		beasts.erase(b)
+		b.remove_from_group("beasts")
+		b.queue_free()
+		var x := spawn(b.zone, b.place)
+		if same:
+			x.global_position = at
 
 
 ## The veil falls, she opens her eyes, the sun comes, everybody is at home; then the names.

@@ -477,7 +477,7 @@ func _morning(n: Node3D, l: String) -> void:
 	_sparks(n, Color(1.0, 0.80, 0.42), 26)
 	var i := 0
 	for k: String in FREE[l]:
-		var b := CreatureVisuals.spawn(k, 0.0)
+		var b := CreatureVisuals.spawn(CreatureVisuals.by_day(k), 0.0)
 		n.add_child(b)
 		var look := CreatureVisuals.of(b)
 		look.weak_glow = 0.0

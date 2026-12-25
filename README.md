@@ -271,7 +271,7 @@ bash tools/build.sh [windows] [android] [web]                             # buil
 ```
 ### Task 8: beasts, bosses and props of stage 2
 ```
-"$B" -b --factory-startup -P blender/scripts/build_monsters.py            # 8 beasts, 4 bosses, the mother and her blanket (-- stag leshy: only these)
+"$B" -b --factory-startup -P blender/scripts/build_monsters.py            # 8 beasts, 4 living animals for the day, 4 bosses, the mother and her blanket (-- stag leshy: only these)
 "$B" -b --factory-startup -P blender/scripts/build_crust.py               # crust_shell.gltf, the armour that breaks
 "$B" -b --factory-startup -P blender/scripts/build_tripo_props.py -- --only giant_tree,root_bridge   # any props by name
 "$B" -b --factory-startup -P blender/scripts/build_castle_kit.py          # also boardwalks, ritual circle, dome, dais, veil
@@ -281,7 +281,7 @@ bash tools/kit_check/run.sh [folder2] stage2                              # exam
 python blender/scripts/stage2_sheets.py [folder] [folder2]                # renders/previews/stage2/*.jpg
 python blender/scripts/characters_table.py && python blender/scripts/props_table.py
 ```
-Raw input: `blender/tripo/raw/` (ids in `blender/tripo/stage2_jobs.json`, part `task8`). Phases and attacks of the bosses: `PHASES` in `monsters_bosses.py`.
+Raw input: `blender/tripo/raw/` (ids in `blender/tripo/stage2_jobs.json`, parts `task8` and `day`). Phases and attacks of the bosses: `PHASES` in `monsters_bosses.py`.
 
 Trailer: `tools/promo/promo.gd` films the clips (`godot --fixed-fps 30 --path . --resolution 1920x1080 res://tools/promo/promo.tscn -- --quality=2 --clips=castle,cat,... --out=<folder>`),
 `python tools/promo/make.py <folder> <out.mp4>` cuts them with captions, voice, effects and music (`--sheet` for a quick look).

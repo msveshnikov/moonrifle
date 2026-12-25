@@ -1,5 +1,6 @@
 T = {
     "outside": ("Проклятый лес", "The cursed forest"),
+    "outside_dawn": ("Рассветный лес", "The Dawn Forest"), "go_outside_dawn": ("В рассветный лес", "To the Dawn Forest"),
     "ring2": ("Чаща", "The Thicket"), "go_ring2": ("В чащу", "Into the Thicket"), "go_outside": ("В проклятый лес", "To the cursed forest"),
     "ring_n": ("Кольцо %d", "Ring %d"), "ring_leshy": ("и Леший", "and the Leshy"),
     "dawn_after": ("Багровый туман разошёлся. За ним — чаща.", "The crimson mist has parted. Behind it lies the Thicket."),

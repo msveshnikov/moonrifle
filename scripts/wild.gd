@@ -217,6 +217,8 @@ func _pause() -> void:
 		elif kind == "knight" and hero == null:
 			stone = true
 			_clip("statue", 0.5)
+	elif kind == "knight" and look and peaceful():
+		_clip("statue", 0.5)
 
 
 # ------------------------------------------------------------------ the hunters on foot

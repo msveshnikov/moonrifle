@@ -2021,5 +2021,13 @@
  "scope_moon_on": {
   "ru": "Снова идёт по небу. Край ей так и не вернули.",
   "en": "It moves again. Nobody gave the missing piece back."
+ },
+ "outside_dawn": {
+  "ru": "Рассветный лес",
+  "en": "The Dawn Forest"
+ },
+ "go_outside_dawn": {
+  "ru": "В рассветный лес",
+  "en": "To the Dawn Forest"
  }
 }

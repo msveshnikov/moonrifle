@@ -675,5 +675,40 @@
    },
    "export": "01a2a22a-f77f-78a5-90da-d21583181ff9"
   }
+ },
+ "day": {
+  "_note": "living animals for the forest after the dawn, from text (blender/scripts/monsters_day.py)",
+  "stag_day": {
+   "task": "01a2ae07-3abe-79ec-968d-ed3b6fd469ee",
+   "model_id": "01a2ae08-1919-78b5-9b17-5f9136e80d9b",
+   "rig": {
+    "task": "01a2ae08-953f-7d32-8e7e-c326601754e6",
+    "model_id": "01a2ae09-166f-7a55-af71-eed090bb79af"
+   },
+   "export": "01a2ae09-401a-7a1d-8da1-b82f1839e207"
+  },
+  "lynx_day": {
+   "task": "01a2ae07-8618-7908-b096-cddc38f2de68",
+   "model_id": "01a2ae08-60fc-7d97-a37d-f9f4548cf220",
+   "rig": {
+    "task": "01a2ae08-974b-7001-991d-2c3effb58490",
+    "model_id": "01a2ae08-f5ac-7eab-9cbe-9aca4de79dc0"
+   },
+   "export": "01a2ae09-2971-7e16-b206-1836cb08ac69"
+  },
+  "owl_day": {
+   "task": "01a2ae07-fe49-7816-a3d7-3af37505e266",
+   "model_id": "01a2ae09-1989-79a6-bea2-fe5841fc9c4b",
+   "export": "01a2ae09-4284-7014-9f0d-2fbbd7a86b98"
+  },
+  "toad_day": {
+   "task": "01a2ae08-011e-711c-9e62-b6fd77744896",
+   "model_id": "01a2ae09-3456-7465-835d-fa934e443bed",
+   "rig": {
+    "task": "01a2ae09-53bd-70d1-8a0b-a75cb152b19c",
+    "model_id": "01a2ae0a-2cd9-7c4b-9721-5bc935a81823"
+   },
+   "export": "01a2ae0b-50e1-76cb-a55b-4786a9865d2b"
+  }
  }
 }

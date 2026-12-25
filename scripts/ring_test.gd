@@ -958,6 +958,31 @@ func _way_of_the_beacons(id: String) -> void:
 	_calm(true)
 
 
+## Nothing rotten walks about by day, neither right after the sunrise nor when one comes back later; the statues stay where they stand.
+func _living(id: String) -> void:
+	for turn in 2:
+		var all: Array = world.beasts.filter(func(b): return is_instance_valid(b) and not b is Boss and b.state != Beast.DEAD)
+		var bad: Array = all.filter(func(b): return CreatureVisuals.DAY.has(b.kind)).map(func(b): return b.id)
+		check("only living animals by day" + (", also later" if turn else ""), all.size() > 5 and bad.is_empty(), bad if bad else all.size())
+		check("they have the clips of a calm life", all.all(func(b): return b.kind == "knight" or ["idle", "walk", "run"].all(func(c): return b.look.player.has_animation(c))))
+		if turn == 0:
+			await world.go("hall", "MARK_spawn")
+			await world.go(id, "MARK_spawn")
+			hero.invulnerable = 999.0
+			await wait(0.5)
+	var stone: Array = world.beasts.filter(func(b): return b.kind == "knight")
+	var at: Array = stone.map(func(b): return b.global_position)
+	var others: Array = world.beasts.filter(func(b): return b.kind != "knight")
+	var was: Array = others.map(func(b): return b.global_position)
+	await wait(14.0)
+	var walked := 0
+	for i in others.size():
+		walked += int(others[i].global_position.distance_to(was[i]) > 0.5)
+	check("the animals walk about", walked > 0, "%d of %d" % [walked, others.size()])
+	for i in stone.size():
+		check("the statue %s stands still" % stone[i].id, stone[i].global_position.distance_to(at[i]) < 0.2 and stone[i].look.player.assigned_animation == "statue", stone[i].look.player.assigned_animation)
+
+
 func _dawn() -> void:
 	_calm(false)
 	hero.revive()
@@ -984,6 +1009,8 @@ func _dawn() -> void:
 	check("dawn comes", await until(func(): return Game.cleared(id) and world.preset == "dawn", 18.0 if world.sleeper else 8.0))
 	await wait(3.0)
 	check("no beast bites at dawn", world.beasts.all(func(b): return not is_instance_valid(b) or b is Boss or b.peaceful() or b.state == Beast.DEAD))
+	if world.wild():
+		await _living(id)
 	for s in world.layout.stations:
 		if s.name == "INT_station_circle":
 			for to in ["outside", id]:

@@ -1353,5 +1353,233 @@
     ]
    }
   }
+ },
+ "stag_day": {
+  "scene": "res://assets/characters/stag_day.gltf",
+  "tris": 15000,
+  "bones": 20,
+  "size_m": [
+   1.11,
+   2.25,
+   1.96
+  ],
+  "walk_speed": 0.75,
+  "run_speed": 5.21,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "spine2",
+   "rest_position": [
+    -0.0,
+    0.99,
+    0.703
+   ],
+   "normal": [
+    0.308,
+    -0.215,
+    0.927
+   ],
+   "radius": 0.15
+  },
+  "shoulder_m": 1.2,
+  "hp": 1,
+  "damage": 0,
+  "sight_m": 10,
+  "dawn": "calm",
+  "clips": {
+   "idle": {
+    "length": 2.5,
+    "loop": true
+   },
+   "eat": {
+    "length": 2.5,
+    "loop": true
+   },
+   "walk": {
+    "length": 1.167,
+    "loop": true,
+    "speed": 0.75,
+    "foot_slide_m": 0.0029
+   },
+   "run": {
+    "length": 0.5,
+    "loop": true,
+    "speed": 5.21,
+    "foot_slide_m": 0.0
+   }
+  }
+ },
+ "lynx_day": {
+  "scene": "res://assets/characters/lynx_day.gltf",
+  "tris": 14000,
+  "bones": 20,
+  "size_m": [
+   0.4,
+   1.04,
+   1.21
+  ],
+  "walk_speed": 0.48,
+  "run_speed": 4.01,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "spine2",
+   "rest_position": [
+    -0.0,
+    0.522,
+    0.552
+   ],
+   "normal": [
+    0.154,
+    -0.013,
+    0.988
+   ],
+   "radius": 0.12
+  },
+  "shoulder_m": 0.7,
+  "hp": 1,
+  "damage": 0,
+  "sight_m": 10,
+  "dawn": "calm",
+  "clips": {
+   "idle": {
+    "length": 2.5,
+    "loop": true
+   },
+   "eat": {
+    "length": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 1.0,
+    "loop": true,
+    "speed": 0.48,
+    "foot_slide_m": 0.0004
+   },
+   "run": {
+    "length": 0.458,
+    "loop": true,
+    "speed": 4.01,
+    "foot_slide_m": 0.0105
+   }
+  }
+ },
+ "owl_day": {
+  "scene": "res://assets/characters/owl_day.gltf",
+  "tris": 11000,
+  "bones": 6,
+  "size_m": [
+   0.61,
+   0.8,
+   0.64
+  ],
+  "walk_speed": 0.55,
+  "run_speed": 1.6,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "chest",
+   "rest_position": [
+    -0.0,
+    0.28,
+    0.284
+   ],
+   "normal": [
+    0.031,
+    -0.086,
+    0.996
+   ],
+   "radius": 0.1
+  },
+  "shoulder_m": 0.5,
+  "hp": 1,
+  "damage": 0,
+  "sight_m": 10,
+  "dawn": "calm",
+  "clips": {
+   "idle": {
+    "length": 5.0,
+    "loop": true
+   },
+   "eat": {
+    "length": 4.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.75,
+    "loop": true,
+    "speed": 0.55,
+    "hop": [
+     0.17,
+     0.54
+    ]
+   },
+   "run": {
+    "length": 0.542,
+    "loop": true,
+    "speed": 1.6,
+    "hop": [
+     0.12,
+     0.4
+    ]
+   }
+  }
+ },
+ "toad_day": {
+  "scene": "res://assets/characters/toad_day.gltf",
+  "tris": 11000,
+  "bones": 16,
+  "size_m": [
+   0.6,
+   0.62,
+   0.53
+  ],
+  "walk_speed": 0.55,
+  "run_speed": 1.6,
+  "weak_spot": {
+   "socket": "WEAK_spot",
+   "bone": "spine2",
+   "rest_position": [
+    -0.0,
+    0.186,
+    0.132
+   ],
+   "normal": [
+    -0.001,
+    -0.099,
+    0.995
+   ],
+   "radius": 0.1
+  },
+  "shoulder_m": 0.45,
+  "hp": 1,
+  "damage": 0,
+  "sight_m": 10,
+  "dawn": "calm",
+  "clips": {
+   "idle": {
+    "length": 3.0,
+    "loop": true
+   },
+   "eat": {
+    "length": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "length": 0.958,
+    "loop": true,
+    "speed": 0.55,
+    "hop": [
+     0.29,
+     0.68
+    ]
+   },
+   "run": {
+    "length": 0.708,
+    "loop": true,
+    "speed": 1.6,
+    "hop": [
+     0.21,
+     0.5
+    ]
+   }
+  }
  }
 }

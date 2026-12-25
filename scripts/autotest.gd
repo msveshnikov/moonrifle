@@ -706,6 +706,7 @@ func _ring() -> void:
 	hero.teleport(Vector3(3, 1.0, 44), 160)
 	await wait(2.8)
 	await task("thicket")
+	check("nobody calls the forest cursed any more", Tx.t("outside") == Tx.t("outside_dawn") and Tx.t("go_outside") == Tx.t("go_outside_dawn"), Tx.t("outside"))
 	check("the beasts shed trophies", world.drops.size() >= 6, world.drops.size())
 	await shot("dawn")
 	var calm := true
