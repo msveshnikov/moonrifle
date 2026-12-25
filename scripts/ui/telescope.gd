@@ -214,6 +214,8 @@ func _build() -> void:
 	_key.spot_angle = 24.0
 	_key.spot_range = 40.0
 	_key.shadow_enabled = q > 0
+	_key.shadow_bias = 0.25                       # less, and the flat ground is striped in the browser
+	_key.shadow_normal_bias = 3.0
 	_vp.add_child(_key)
 	_sky()
 	_ground()
