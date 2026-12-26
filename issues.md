@@ -161,3 +161,7 @@
 - Tripo gave the lynx the long tail of a leopard and the stag the colour of a traffic cone. Both are put right in `monsters_day.py`, the raw files are as they came.
 - The balance of Tripo cannot be read through its tools, only on its site.
 - One full run of `ring3 leo` failed at the third beacon (one wolf was left after 59 s, while three other tests ran beside it). Nine repeats on the new code and nine on 1.3 passed. The cause was not found.
+
+## After 1.4
+- The finger on the lists has been tested with simulated touches at the size of a phone, not on a real one.
+- `ScrollContainer` takes the width of its bar from the style and ignores `custom_minimum_size`: the wide bar lay over the buttons at first.

@@ -59,6 +59,22 @@ func _focus(c: Control) -> void:
 	if not is_instance_valid(c) or Game.last_device == "touch":
 		return
 	var f := c.find_children("*", "Control", true, false).filter(func(n): return n.focus_mode == Control.FOCUS_ALL and n.is_visible_in_tree() and not (n is BaseButton and n.disabled))
+	var again: String = c.get_meta("refocus", "")
+	c.remove_meta("refocus")
+	if again != "":                              # the same button of the new panel, or the other one of its row
+		for key in [again, again.trim_suffix(" all")]:
+			for n in f:
+				if n.get_meta("key", "") == key:
+					n.grab_focus()
+					return
+		if Game.last_device == "mouse":          # nothing is left to make there: the list must not jump to its first button
+			return
+		var gone := c.find_children("*", "Button", true, false).filter(func(n): return n.get_meta("key", "") == again.trim_suffix(" all"))
+		if not gone.is_empty() and not f.is_empty():      # with a gamepad: the nearest one that still can be pressed
+			var y: float = gone[0].global_position.y
+			f.sort_custom(func(a, b): return absf(a.global_position.y - y) < absf(b.global_position.y - y))
+			f[0].grab_focus()
+			return
 	if c.has_meta("first_focus"):
 		c.get_meta("first_focus").grab_focus()
 	elif f.size() > 0:
@@ -371,12 +387,8 @@ func together() -> void:
 		v.add_child(UiKit.label(Tx.t("adventures"), 20, UiKit.GOLD, "bold"))
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 6)
-		var sc := ScrollContainer.new()
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		sc.follow_focus = true
+		var sc := UiKit.Scroll.new(box)
 		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sc.add_child(box)
 		for a in list.slice(0, 30):
 			var d := Time.get_datetime_dict_from_unix_time(a.at + Time.get_time_zone_from_system().bias * 60)
 			var who: String = a.name if a.name != "" else Tx.t("selena")
@@ -576,13 +588,11 @@ func journal() -> void:
 	list.add_child(box)
 	if ahead > 0:
 		list.add_child(UiKit.label(Tx.t("quests_ahead", [ahead]), 17, UiKit.DIM))
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.add_child(list)
+	var sc := UiKit.Scroll.new(list)
 	v.add_child(sc)
 	v.add_child(UiKit.button(Tx.t("back"), back))
 	_open(c)
-	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - 210))
+	sc.custom_minimum_size = Vector2(610 + UiKit.Scroll.side(), minf(list.get_combined_minimum_size().y + 4, root.size.y - 210))
 	await get_tree().process_frame               # wrapped lines know their height only now
 	if is_instance_valid(sc):
 		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, root.size.y - 210)
@@ -618,10 +628,7 @@ func settings() -> void:
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 34)
 	g.add_theme_constant_override("v_separation", 6)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.follow_focus = true
-	sc.add_child(g)
+	var sc := UiKit.Scroll.new(g)
 	v.add_child(sc)
 	_choice(g, "language", ["Русский", "English"], 0 if Game.lang() == "ru" else 1, func(i: int):
 		Game.settings.lang = ["ru", "en"][i]
@@ -655,7 +662,7 @@ func settings() -> void:
 		_slider(g, k, 0.0, 1.0)
 	v.add_child(UiKit.button(Tx.t("back"), back))
 	_open(c)
-	sc.custom_minimum_size = Vector2(690, minf(g.get_combined_minimum_size().y + 8, root.size.y - 176))      # only now with the fonts of the theme
+	sc.custom_minimum_size = Vector2(690 + UiKit.Scroll.side(), minf(g.get_combined_minimum_size().y + 8, root.size.y - 176))      # only now with the fonts of the theme
 
 
 func _apply() -> void:
@@ -766,6 +773,17 @@ func station(k: String, d: Dictionary) -> void:
 
 func _fill(c: Control, k: String, d: Dictionary) -> void:
 	var fr: Control = c.get_meta("frame")
+	var part := "potions" if k == "cauldron" and _potions else k
+	var at: Dictionary = c.get_meta("at", {})      # part of the bench -> how far its list was pulled
+	var tall := 0.0
+	if c.has_meta("list"):                       # made anew after a brew: the list stays where it was, and so does the focus
+		var old: UiKit.Scroll = c.get_meta("list")
+		at[c.get_meta("part")] = maxi(old.keep, old.scroll_vertical)
+		c.set_meta("at", at)
+		tall = old.custom_minimum_size.y
+		var f := get_viewport().gui_get_focus_owner()
+		if f and fr.is_ancestor_of(f):
+			c.set_meta("refocus", f.get_meta("key", ""))
 	for x in fr.get_children():
 		fr.remove_child(x)
 		x.queue_free()
@@ -782,11 +800,11 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 				_focus(c), 19)
 			b.toggle_mode = true
 			b.set_pressed_no_signal(_potions == (t == 1))
+			b.set_meta("key", "tab%d" % t)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tabs.add_child(b)
 		v.add_child(tabs)
 	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
 	for u in Game.loot.upgrades:
 		if u.station == k:
@@ -795,25 +813,29 @@ func _fill(c: Control, k: String, d: Dictionary) -> void:
 		var flask: bool = r.make.keys()[0] in Game.POTIONS
 		if r.station == k and (k != "cauldron" or flask == _potions) or k == "potiontable" and flask:
 			list.add_child(_recipe_row(c, k, d, r))
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.follow_focus = true
-	sc.add_child(list)
+	var sc := UiKit.Scroll.new(list)
+	sc.keep = at.get(part, 0)
+	c.set_meta("list", sc)
+	c.set_meta("part", part)
 	v.add_child(sc)
-	sc.custom_minimum_size = Vector2(610, minf(list.get_combined_minimum_size().y + 4, root.size.y - (308 if k == "cauldron" else 250)))
+	sc.custom_minimum_size = Vector2(610 + UiKit.Scroll.side(), tall if tall > 0.0 else minf(list.get_combined_minimum_size().y + 4, root.size.y - 308))
 	v.add_child(UiKit.button(Tx.t("back"), back, 20))
 	fr.reset_size()
-	_fit(sc, list, fr, root.size.y - (308 if k == "cauldron" else 250))
+	_fit(sc, list, fr)
 
 
-## Wrapped lines know their height only a frame later.
-func _fit(sc: ScrollContainer, list: Control, fr: Control, most: float) -> void:
-	for i in 2:
+## Wrapped lines know their height only a frame later. The list takes all the height that the rest of the panel leaves.
+func _fit(sc: UiKit.Scroll, list: Control, fr: Control) -> void:
+	for i in 3:
 		await get_tree().process_frame
 		if not is_instance_valid(sc) or not is_instance_valid(list) or not is_instance_valid(fr):
 			return
-		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, most)
+		var rest := fr.get_combined_minimum_size().y - sc.custom_minimum_size.y
+		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y + 4, maxf(root.size.y - 40.0 - rest, 150.0))
 		fr.reset_size()
+	await get_tree().process_frame
+	if is_instance_valid(sc):
+		sc.keep = -1
 
 
 ## What she has, above the recipes.
@@ -888,9 +910,12 @@ func _recipe_row(c: Control, k: String, d: Dictionary, r: Dictionary) -> Control
 				parts.append(UiKit.label(Tx.t("full"), 15, UiKit.DIM))
 		var one := UiKit.button(Tx.t("make"), func(): _craft(c, k, d, r, 1), 18)
 		one.disabled = most < 1
+		one.set_meta("key", r.id)
 		parts.append(one)
 		if most > 1:
-			parts.append(UiKit.button(Tx.t("make_all", [most]), func(): _craft(c, k, d, r, most), 18))
+			var all := UiKit.button(Tx.t("make_all", [most]), func(): _craft(c, k, d, r, most), 18)
+			all.set_meta("key", r.id + " all")
+			parts.append(all)
 	var p := _row(parts)
 	p.tooltip_text = Game.item_name(makes)
 	p.modulate.a = 1.0 if open else 0.6
@@ -929,6 +954,7 @@ func _upgrade_row(c: Control, k: String, d: Dictionary, u: Dictionary) -> Contro
 				_fill(c, k, d)
 				_focus(c), 18)
 		b.disabled = not Game.can_pay(u.levels[lv].cost)
+		b.set_meta("key", u.id)
 		parts.append(b)
 	return _row(parts)
 

@@ -477,6 +477,7 @@ func _craft() -> void:
 	await wait(0.5)
 	check("trophies become essence", Game.count("essence_moon") == e + 9, Game.count("essence_moon"))
 	await shot("cauldron")
+	await _long_list(st.INT_station_cauldron)
 	world.menus.back()
 	await task("greenhouse")
 	await wait(1.5)
@@ -819,6 +820,89 @@ func _system() -> void:
 	Game.changed.emit()
 
 
+## The recipes on a phone: the list is pulled with a finger on its rows, the bar is wide, and a brew does not throw it back to the top.
+func _long_list(d: Dictionary) -> void:
+	check("online it speaks as 1.4, whatever version it is", Net.version() == "1.4" and Net.PROTOCOL == 2, Net.version())
+	var was := [Game.touch, Game.last_device, Input.emulate_touch_from_mouse, Game.s.items.duplicate(), get_window().size]
+	get_window().size = Vector2i(1600, 720)       # the shape of a phone
+	Game.touch = true
+	Game.last_device = "touch"
+	Input.emulate_touch_from_mouse = true         # only so does a computer without a touch screen let a finger pull a list
+	Game.apply_settings()
+	var m: Menus = world.menus
+	for i in Game.TROPHIES + Game.PLANTS + Game.ESSENCES:
+		Game.give(i, 30)
+	for page in 2:
+		var tab: String = ["essences", "potions"][page]
+		m._potions = page == 1
+		m.refresh_station()
+		await wait(0.4)
+		var c: Control = m.stack.back()
+		var sc: UiKit.Scroll = c.get_meta("list")
+		var r := sc.get_global_rect()
+		var bar := sc.get_v_scroll_bar()
+		var most := int(bar.max_value - bar.page)
+		note("     %s: list %s, can be pulled %d, screen %s" % [tab, r.size, most, m.root.size])
+		check(tab + ": the panel fits on the screen", m.root.get_global_rect().encloses((c.get_meta("frame") as Control).get_global_rect()), c.get_meta("frame").get_global_rect())
+		if most < 30:
+			continue
+		var row: Rect2 = sc.find_children("*", "PanelContainer", true, false)[0].get_global_rect()
+		check(tab + ": the bar covers no button", row.end.x < bar.get_global_rect().position.x and row.position.x >= r.position.x - 0.5, [row, bar.get_global_rect()])
+		check(tab + ": the bar is wide enough for a thumb", bar.size.x >= 34.0, bar.size.x)
+		var made := str(Game.s.items)
+		var but: Array = sc.find_children("*", "Button", true, false).filter(func(b): return not b.disabled and r.has_point(b.get_global_rect().get_center()))
+		var from: Vector2 = but.back().get_global_rect().get_center() if but else r.get_center()      # even from a button
+		_finger(0, from, true)
+		for i in 10:
+			await wait(0.02)
+			_drag(0, from - Vector2(0, 15 * (i + 1)), Vector2(0, -15))
+		await wait(0.05)
+		_finger(0, from - Vector2(0, 150), false)
+		await wait(1.2)
+		check(tab + ": a finger pulls the list", sc.scroll_vertical > mini(most, 100) * 0.8, "%d of %d" % [sc.scroll_vertical, most])
+		check(tab + ": pulling presses nothing", made == str(Game.s.items))
+		await shot("touch_list_" + tab)
+		but = sc.find_children("*", "Button", true, false).filter(func(b): return not b.disabled and r.grow(-20).has_point(b.get_global_rect().get_center()))
+		if but.is_empty():                       # no recipe of this page is open yet
+			continue
+		var at := sc.scroll_vertical
+		var tap: Vector2 = but.back().get_global_rect().get_center()
+		_finger(0, tap, true)
+		await wait(0.05)
+		_finger(0, tap, false)
+		await wait(0.5)
+		var now: UiKit.Scroll = c.get_meta("list")
+		check(tab + ": a tap brews", now != sc and made != str(Game.s.items))
+		check(tab + ": after a brew the list stays where it was", at > 0 and absi(now.scroll_vertical - mini(at, _end(now))) <= 2, "%d -> %d of %d" % [at, now.scroll_vertical, _end(now)])
+	Input.emulate_touch_from_mouse = was[2]
+	Game.touch = was[0]
+	Game.apply_settings()
+	m._potions = false
+	# the same with a mouse: the focus stays at its button and does not pull the list up
+	Game.last_device = "mouse"
+	m.refresh_station()
+	await wait(0.4)
+	var sc: UiKit.Scroll = m.stack.back().get_meta("list")
+	sc.scroll_vertical = 9999
+	var last: Array = sc.find_children("*", "Button", true, false).filter(func(b): return not b.disabled)
+	last.back().grab_focus()                   # this pulls the list to the button
+	await wait(0.1)
+	var at := sc.scroll_vertical
+	last.back().pressed.emit()
+	await wait(0.5)
+	var now: UiKit.Scroll = m.stack.back().get_meta("list")
+	check("with a mouse the list stays too", at > 0 and absi(now.scroll_vertical - mini(at, _end(now))) <= 2, "%d -> %d of %d" % [at, now.scroll_vertical, _end(now)])
+	get_window().size = was[4]
+	Game.last_device = was[1]
+	Game.s.items = was[3]
+	Game.changed.emit()
+
+
+## How far a list can be pulled.
+func _end(sc: ScrollContainer) -> int:
+	return int(sc.get_v_scroll_bar().max_value - sc.get_v_scroll_bar().page)
+
+
 func _touch() -> void:
 	Game.touch = true
 	Game.apply_settings()
@@ -868,8 +952,9 @@ func _finger(i: int, p: Vector2, down: bool) -> void:
 	Input.parse_input_event(e)
 
 
-func _drag(i: int, p: Vector2) -> void:
+func _drag(i: int, p: Vector2, by := Vector2.ZERO) -> void:
 	var e := InputEventScreenDrag.new()
+	e.relative = world.get_viewport().get_screen_transform().basis_xform(by)
 	e.index = i
 	e.position = world.get_viewport().get_screen_transform() * p
 	Input.parse_input_event(e)

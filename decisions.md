@@ -423,3 +423,9 @@ cellar vaults along the walls of the forge (2.3 m).
 - **Living animals take their places** (`CreatureVisuals.DAY`): new bodies of stag, lynx, owl and frog; frogs for the drowned, hedgehogs and hares for the crawlers, deer and foxes for the shades. The change happens in the white flash of the sunrise and whenever one enters a free ring. The stone knights stay, as statues.
 - **The bodies never fight:** only idle, eat, walk and run. Tripo's rigs had no usable neck and head, so the skeletons are set by hand in `monsters_day.py` and bound with bone heat.
 - **The Cursed Forest is called the Dawn Forest** («Рассветный лес») once its first ring is free, on the map and at the doors.
+
+## After 1.4: together for good, and lists for a finger
+- **All versions from 1.4 on play together, for good** (the user's decision). `Net.SPEAKS` stays "1.4" and `Net.PROTOCOL` stays 2, whatever the version of the game: 1.4 lets in only who says "1.4". New messages must be such that an older side can ignore them. Before a release: `GUEST_EXE=<Moonrifle.exe of 1.4> bash tools/coop_test.sh play`, and the same with `HOST_EXE`.
+- **Lists are pulled anywhere** (`UiKit.Scroll`): the rows and buttons let the finger through, and pulling presses nothing. The bar is 36 wide on a touch screen (8 before) and 16 on a computer.
+- **A brew leaves the list where it was,** and the focus at its button. Each page of the cauldron remembers its own place.
+- **The panel takes the height of the screen,** so the list is longer when there is little in the bag.

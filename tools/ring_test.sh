@@ -1,6 +1,6 @@
 #!/bin/bash
 # A bot walks and fights through a new place, headless. bash tools/ring_test.sh ring2 [walk+gates+beasts+boss+dawn] [leo] [more flags]
-cd "$(dirname "$0")/.."; GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
+cd "$(dirname "$0")/.."; GD="${GODOT:-$(command -v godot || echo "/c/My-progs/Godot/Godot_v4.8-stable_win64.exe")}"
 R="$1"; shift; H=""; P=""
 case "$1" in leo) ;; ""|--*) ;; *) P=":$1"; shift;; esac
 if [ "$1" = leo ]; then H="--hero=leo"; shift; fi

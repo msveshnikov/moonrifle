@@ -5,10 +5,11 @@
 #   bash tools/coop_test.sh ring2|ring3|ring4|mother (bad_ring2 …)      a pair in one of the new places, with its boss; SEED=n
 #   B=<folder> PORT=<n>      several of these at once
 #   EXE=build/windows/Moonrifle.exe bash tools/coop_test.sh      the packed build instead of the project
+#   GUEST_EXE=<an older Moonrifle.exe> (or HOST_EXE) bash tools/coop_test.sh play      two versions together: all from 1.4 on must be able to
 #   LIVE=1 bash tools/coop_test.sh live      a short play over the live relay, in rooms of its own ("moonrifle-tx…"), never seen by players
 # Needs node and the relay of the neighbour project (RELAY=…/village/server); it is copied, never changed. Saves go to build/coop/<who>.
 cd "$(dirname "$0")/.."
-GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
+GD="${GODOT:-$(command -v godot || echo "/c/My-progs/Godot/Godot_v4.8-stable_win64.exe")}"
 RELAY="${RELAY:-../village/server}"; PORT=${PORT:-18091}; B="${B:-$PWD/build/coop}"; case "$B" in /*|?:*) ;; *) B="$PWD/$B" ;; esac; BAD=$((PORT + 1))
 WIN() { command -v cygpath > /dev/null && cygpath -m "$1" || echo "$1"; }
 [ -n "$EXE" ] && EXE="$(WIN "$(realpath "$EXE")")"
@@ -32,6 +33,7 @@ game() {
   local srv=(); [ -n "$port" ] && srv=(--server=ws://127.0.0.1:$port)
   local view=(--headless); [ -n "$SHOTS" ] && view=(--resolution 1280x720 --rendering-method mobile)
   local run=("$GD" --path .); [ -n "$EXE" ] && run=("$EXE")
+  [ $who = guest ] && [ -n "$GUEST_EXE" ] && run=("$GUEST_EXE"); [ $who = host ] && [ -n "$HOST_EXE" ] && run=("$HOST_EXE")
   # its own user:// folder: on Windows from APPDATA, on Linux from XDG_DATA_HOME
   APPDATA="$(WIN "$B/$who" | tr '/' '\\')" XDG_DATA_HOME="$B/$who" timeout -k 5 ${LIMIT:-420} "${run[@]}" "${view[@]}" -- --coop=$who "${srv[@]}" --sync="$(WIN "$B/sync")" --lang=ru "$@" 2>&1 | grep --line-buffered -E '^(COOP|SCRIPT ERROR|ERROR: |          at:|   at:)' > "$B/$who.log"
 }

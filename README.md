@@ -203,7 +203,7 @@ problem is written down in [decisions.md](decisions.md) and [issues.md](issues.m
 # For developers
 
 ## Tools
-- Godot 4.8: `%USERPROFILE%\OneDrive\Рабочий стол\Godot_v4.8-stable_win64.exe` (export templates 4.8 installed)
+- Godot 4.8: `C:\My-progs\Godot\Godot_v4.8-stable_win64.exe` (export templates 4.8 installed)
 - Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` (headless, `-b --factory-startup -P`)
 - Linux: `godot` 4.8 and `blender` 5.0.1 from the PATH work too, under `xvfb-run -a` on a machine without a screen.
 - Tripo AI (Tripo MCP, personal Studio account): characters, furniture, props, trees. Task ids in

@@ -3,7 +3,7 @@
 # bash tools/build.sh play: the AAB for Google Play (Gradle, upload key ~/.android/moonrifle-upload.jks); needs android/build, see README
 # Android and web are built from a copy in build/stage with lighter textures, see tools/textures.py.
 set -e
-cd "$(dirname "$0")/.."; ROOT="$PWD"; GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
+cd "$(dirname "$0")/.."; ROOT="$PWD"; GD="${GODOT:-$(command -v godot || echo "/c/My-progs/Godot/Godot_v4.8-stable_win64.exe")}"
 # signed with the standard debug key; set these three to sign with another one
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-$HOME/.android/debug.keystore}"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${GODOT_ANDROID_KEYSTORE_RELEASE_USER:-androiddebugkey}"

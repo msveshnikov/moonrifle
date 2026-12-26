@@ -3,7 +3,7 @@
 #                            bash tools/autotest.sh leo        Leo: the same for the sword
 #                            bash tools/autotest.sh [leo] shots      with pictures in renders/game (slow on a software renderer)
 set -o pipefail
-cd "$(dirname "$0")/.."; GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
+cd "$(dirname "$0")/.."; GD="${GODOT:-$(command -v godot || echo "/c/My-progs/Godot/Godot_v4.8-stable_win64.exe")}"
 F='^(AUTOTEST|SCRIPT ERROR|ERROR|WARNING|   at:|          at:)'
 CHECK='{print} /SCRIPT ERROR/{e=1} /AUTOTEST PASSED/{p=1} END{if(e||!p){print "AUTOTEST NOT PASSED: a script error, or it did not get to the end"; exit 1}}'
 U="$PWD/build/autotest"; mkdir -p "$U"; export XDG_DATA_HOME="$U"; command -v cygpath > /dev/null && export APPDATA="$(cygpath -w "$U")"      # not the saves of a player on this computer

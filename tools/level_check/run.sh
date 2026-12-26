@@ -4,7 +4,7 @@
 #   bash tools/level_check/run.sh [output folder] [walk] [pop] [map] [sweep] [bursts] [shots [levels [preset [camera]]]]     default: walk pop map shots
 #   RENDERERS="mobile gl_compatibility"
 cd "$(dirname "$0")/../.."; OUT="${1:-$(mktemp -d)}"; shift
-GD="${GODOT:-$(command -v godot || echo "$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe")}"
+GD="${GODOT:-$(command -v godot || echo "/c/My-progs/Godot/Godot_v4.8-stable_win64.exe")}"
 X=""; [ "$(uname)" = Linux ] && [ -z "$DISPLAY" ] && X="xvfb-run -a -s '-screen 0 1280x1400x24'"
 mkdir -p "$OUT/assets"
 for d in architecture props textures materials levels characters data; do mkdir -p "$OUT/assets/$d"; cp -ru assets/$d/. "$OUT/assets/$d/"; done

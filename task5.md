@@ -2,7 +2,7 @@
 
 ## Mode: fully autonomous
 (same rules as task1.md: no questions, decisions.md, issues.md, never stop early, report_task5.md, look at
-screenshots). Godot: `%USERPROFILE%\OneDrive\Рабочий стол\Godot_v4.8-stable_win64.exe` (export templates 4.8 are
+screenshots). Godot: `C:\My-progs\Godot\Godot_v4.8-stable_win64.exe` (export templates 4.8 are
 installed). Mobile renderer on desktop, Compatibility on web and Android.
 
 ## Global rule: MSAA off on Android only

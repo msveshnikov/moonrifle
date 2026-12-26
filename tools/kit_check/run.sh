@@ -3,7 +3,7 @@
 # imports them, prints the collision probes and takes screenshots of every location in both renderers.
 #   bash tools/kit_check/run.sh [output folder] [stage2]     stage2 = only the places of stage 2
 cd "$(dirname "$0")/../.."; ROOT="$PWD"; OUT="${1:-$(mktemp -d)}"
-GD="${GODOT:-$USERPROFILE/OneDrive/Рабочий стол/Godot_v4.8-stable_win64.exe}"
+GD="${GODOT:-/c/My-progs/Godot/Godot_v4.8-stable_win64.exe}"
 mkdir -p "$OUT"; cp -r assets scripts tools/kit_check/{project.godot,test.gd,test.tscn,stage2.gd,stage2.tscn} "$OUT/"; cd "$OUT"
 "$GD" --headless --path . --import > import.log 2>&1; grep -i "error" import.log
 "$GD" --headless --path . res://stage2.tscn -- phys

@@ -20,6 +20,9 @@ signal status                              ## a room opened or closed, for the m
 
 const SERVER := "wss://maxims.top/village-ws"
 const PROTOCOL := 2
+## What the two sides compare, NOT the version of the game. 1.4 lets in only who says "1.4", so every later version says it too:
+## all versions from 1.4 on play together. Never change it, and never PROTOCOL; new messages must be such that an older side can ignore them.
+const SPEAKS := "1.4"
 const LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"      # nothing that is easily confused
 const FILE := "user://net.json"
 const MAX_OUT := 2000
@@ -180,7 +183,7 @@ static func now() -> float:
 
 
 func version() -> String:
-	return str(ProjectSettings.get_setting("application/config/version"))
+	return SPEAKS
 
 
 func _open(room: String) -> Link:

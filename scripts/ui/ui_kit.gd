@@ -69,8 +69,11 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber_area", "HSlider", fill)
 	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
 	t.set_stylebox("focus", "HSlider", f)
-	t.set_stylebox("scroll", "VScrollBar", box(Color(0, 0, 0, 0.25), Color(0, 0, 0, 0), 0, 4))
-	t.set_stylebox("grabber", "VScrollBar", box(BRASS, BRASS, 0, 4))
+	t.set_stylebox("scroll", "VScrollBar", box(Color(0, 0, 0, 0.35), Color(BRASS, 0.5), 1, 4, 6))
+	t.set_stylebox("scroll_focus", "VScrollBar", box(Color(0, 0, 0, 0.35), GOLD, 1, 4, 6))
+	t.set_stylebox("grabber", "VScrollBar", box(BRASS, GOLD.darkened(0.2), 1, 4, 6))
+	t.set_stylebox("grabber_highlight", "VScrollBar", box(BRASS.lightened(0.15), GOLD, 1, 4, 6))
+	t.set_stylebox("grabber_pressed", "VScrollBar", box(GOLD, GOLD, 1, 4, 6))
 	_theme = t
 	return t
 
@@ -134,6 +137,40 @@ static func cost_row(cost: Dictionary, check := true, size := 30) -> HBoxContain
 		var ok := not check or have >= int(cost[k])
 		r.add_child(shadowed(label("%d" % int(cost[k]), int(size * 0.68), TEXT if ok else BAD, "bold")))
 	return r
+
+
+## A list that goes up and down: a finger may drag it anywhere, also on its rows and buttons, and the bar is wide enough for a thumb.
+class Scroll extends ScrollContainer:
+	const GAP := 8
+	var keep := -1                             ## where the list must stand while its rows find their height
+	func _init(list: Control) -> void:
+		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		follow_focus = true
+		scroll_deadzone = 14                   # less is a tap on a button
+		var bar := get_v_scroll_bar()
+		for k in ["scroll", "scroll_focus"]:      # the room that the list leaves to the bar comes from the style, not from custom_minimum_size
+			var b := UiKit.theme().get_stylebox(k, "VScrollBar").duplicate() as StyleBoxFlat
+			b.content_margin_left = bar_width() / 2.0
+			b.content_margin_right = bar_width() / 2.0
+			bar.add_theme_stylebox_override(k, b)
+		bar.changed.connect(func():
+			if keep >= 0:
+				scroll_vertical = keep)
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var room := MarginContainer.new()      # between the rows and the bar
+		room.add_theme_constant_override("margin_right", GAP)
+		room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		room.add_child(list)
+		add_child(room)
+	func _ready() -> void:
+		for n in get_child(0).find_children("*", "Control", true, false) + [get_child(0)]:
+			if n.mouse_filter == Control.MOUSE_FILTER_STOP and not n is Slider and not n is LineEdit:
+				n.mouse_filter = Control.MOUSE_FILTER_PASS      # it still works itself, and the list hears the finger too
+	static func bar_width() -> float:
+		return 36.0 if Game.touch else 16.0
+	## The width that the rows lose to the bar.
+	static func side() -> float:
+		return bar_width() + GAP
 
 
 ## A dark panel with a double brass line and diamonds in the corners.
