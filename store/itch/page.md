@@ -8,9 +8,9 @@ AI disclosure: yes: graphics, sound, text and dialog, code. Languages: English, 
 Trailer: https://youtu.be/KUqiTLMTb-g   Cover: store/itch/cover_630x500.png   Screenshots: store/itch/shots/
 
     B=~/.local/butler/butler.exe
-    $B push --userversion 1.4 build/web extender777/moonrifle:html5
-    $B push --userversion 1.4 build/windows/Moonrifle.exe extender777/moonrifle:windows
-    $B push --userversion 1.4 build/android/Moonrifle.apk extender777/moonrifle:android
+    $B push --userversion 1.5 build/web extender777/moonrifle:html5
+    $B push --userversion 1.5 build/windows/Moonrifle.exe extender777/moonrifle:windows
+    $B push --userversion 1.5 build/android/Moonrifle.apk extender777/moonrifle:android
 
 ## Short description
 A witch, a long magic rifle, a very sarcastic cat, and a castle that is bigger on the inside.
