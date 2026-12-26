@@ -120,6 +120,14 @@ Both need the same version of the game. The browser, Windows and Android can pla
 
 </details>
 
+## New in 1.5
+
+- 👆 **Lists for a finger:** the recipes of the cauldron, the tasks and the settings can be pulled anywhere, also on their buttons, and the bar at the side is wide enough for a thumb.
+- 🧪 **Brewing in peace:** the list stays where it was after every brew.
+- 🤝 **1.4 and 1.5 play together,** and so will all later versions.
+
+Saved games go on.
+
 ## New in 1.4
 
 - 🦌 **A living forest after the dawn:** a healthy stag, a lynx, an owl and frogs take the places of the rotten beasts at sunrise. Nothing scary walks about in a free ring any more.
