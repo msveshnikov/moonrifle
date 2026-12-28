@@ -5,7 +5,7 @@ Kind: HTML (plays in the browser) + Windows exe + Android apk. Embed 1280×720, 
 Pricing: **No payments** (sound of Suno and ElevenLabs is from their free plans: no price, no donations). Status: Released. Genre: Adventure.
 Tags (10): 3d, action-adventure, dark-fantasy, metroidvania, witches, third-person-shooter, co-op, singleplayer, godot, cats
 AI disclosure: yes: graphics, sound, text and dialog, code. Languages: English, Russian. Inputs: keyboard, mouse, gamepad, touchscreen.
-Trailer: https://youtu.be/KUqiTLMTb-g   Cover: store/itch/cover_630x500.png   Screenshots: store/itch/shots/
+Trailer: https://www.youtube.com/shorts/ADe5FrQbHbs   Cover: store/itch/cover_630x500.png   Screenshots: store/itch/shots/
 
     B=~/.local/butler/butler.exe
     $B push --userversion 1.5 build/web extender777/moonrifle:html5

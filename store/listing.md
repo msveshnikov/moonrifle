@@ -94,7 +94,7 @@ The first release on Google Play: the whole story, four rings of the forest, fou
 - Free. App category: Game → Adventure. Tags: Adventure, Action, Action-adventure.
 - Contact email: msveshnikov@gmail.com. Website: https://maxims.top/moonrifle/
 - Privacy policy: https://maxims.top/moonrifle/privacy.html (source: store/privacy.html)
-- Trailer: https://youtu.be/KUqiTLMTb-g
+- Trailer: https://www.youtube.com/shorts/ADe5FrQbHbs
 - Ads: no. Purchases: none. Advertising ID: not used. Sign-in: none, everything is open.
 - Target audience: 13+.
 - Content: fantasy violence against beasts and human-like bosses, no blood; dark, slightly scary mood. Online play with strangers: they see each other's
