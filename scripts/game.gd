@@ -26,6 +26,7 @@ var settings := {
 }
 var loot := {}
 var difficulty := {}                ## assets/data/difficulty.json
+var google_play := OS.has_feature("googleplay") or "--googleplay" in OS.get_cmdline_user_args()      ## the edition for Google Play: "Moon Rifle", its own icon, no line of credits on the title
 var touch := false                  ## on-screen controls
 var last_device := "mouse"          ## mouse | pad | touch: decides the aim assist and the prompts
 var flags := {}                     ## command line after "--"

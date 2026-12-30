@@ -329,15 +329,19 @@ Pictures: `--tour="mother:0,0,6,180;…" --lit --nohud`, plus `--dawn`, `--sun` 
 ### Stores
 Texts, settings and answers of the forms: [store/listing.md](store/listing.md) (Google Play, `com.maxsoft.moonrifle`), [store/itch/page.md](store/itch/page.md)
 ([itch.io](https://extender777.itch.io/moonrifle), with the `butler` commands). Privacy policy: `store/privacy.html`, served as https://maxims.top/moonrifle/privacy.html.
+On Google Play only, the game is called **Moon Rifle** and has its own icon (feature `googleplay` of the preset "Android Play"); why: store/listing.md.
 The sound comes from free plans of Suno and ElevenLabs, so no price, ads, purchases or donations in any store.
 ```
 mkdir -p android/build && unzip -q "$APPDATA/Godot/export_templates/4.8.stable/android_source.zip" -d android/build   # once
 touch android/build/.gdignore; printf 4.8.stable > android/.build_version
-bash tools/build.sh play                                                  # build/play/Moonrifle.aab, signed with ~/.android/moonrifle-upload.jks; raise version/code in both Android presets first
+bash tools/build.sh play                                                  # build/play/Moonrifle.aab, signed with C:/My-progs/Android/keys/moonrifle-upload.jks; raise version/code in both Android presets first
 for L in en ru; do RES=1920x1080 GAMELANG=$L bash tools/autotest.sh shots; mkdir -p build/shots/$L; cp renders/game/*.png build/shots/$L/; done
 godot --path . --resolution 1920x1080 -- --tour="hall;greenhouse;library;ring3;ring4" --lit --open --beacons --nohud --quality=2 --lang=en --frames=60
 mkdir -p build/shots/tour; cp renders/game/tour_*.png build/shots/tour/
 python tools/store_art.py                                                 # store/play and store/itch
+blender -b --python tools/play_icon.py -- build/iconwork                  # the rifle and the moon of the Google Play icon, 2 min
+python tools/play_art.py                                                  # assets/ui/play (launcher), store/play: icon and feature graphics
+godot --path . -- --googleplay                                            # the title as on Google Play: "Moon Rifle", no line of credits
 ```
 
 Flags after `--`: `--hero=leo` (Leo, with a save of his own), `--touch` (phone controls with a mouse), `--lang=en`, `--quality=0..2`, `--autotest`, `--tour`.

@@ -1,12 +1,15 @@
-# Google Play listing: Moonrifle (com.maxsoft.moonrifle)
+# Google Play listing: Moon Rifle (com.maxsoft.moonrifle)
+
+Only on Google Play the game is called **Moon Rifle**. On 2026-12-30 Google refused "Moonrifle: Dark Forest Witch" and the icon with the castle
+(Impersonation policy: title en-US and hi-res icon). Keep the castle, "witch" in the title and wizard-school looks out of the title, icon and feature graphic.
 
 ## en-US
-**Title (≤30):** Moonrifle: Dark Forest Witch
+**Title (≤30):** Moon Rifle
 **Short description (≤80):** One precise shot. A cursed forest, a sarcastic cat and a castle to wake up.
 **Full description:**
 The night over the forest never ends. Selena, a red-haired witch, lives alone in a huge gloomy castle with Felix, a black cat who has an opinion about everything. Every trip starts the same way: through the gate, over the moat and into the trees, where the beasts have gone wrong.
 
-Moonrifle is a third-person dark-fantasy action adventure, a compact metroidvania with a beginning, a middle and an end.
+Moon Rifle is a third-person dark-fantasy action adventure, a compact metroidvania with a beginning, a middle and an end.
 
 ★ ONE PRECISE SHOT
 Every cursed beast has a glowing weak spot. Time slows while you aim; hit it and the beast falls at once. Curses are lifted in light, without blood.
@@ -34,12 +37,12 @@ A modern phone with 4 GB of memory or more is recommended.
 Models, pictures, voices and music were made with the help of AI tools (Tripo AI, Suno, ElevenLabs: elevenlabs.io).
 
 ## ru-RU
-**Название (≤30):** Moonrifle: ведьма и ружьё
+**Название (≤30):** Moon Rifle
 **Краткое описание (≤80):** Один точный выстрел. Проклятый лес, язвительный кот и замок, который спит.
 **Полное описание:**
 Ночь над лесом не кончается. Рыжая ведьма Селена живёт одна в огромном мрачном замке с чёрным котом Феликсом, у которого есть мнение обо всём. Каждая вылазка начинается одинаково: через ворота, по мосту через ров и в чащу, где со зверями что-то не так.
 
-Moonrifle — приключенческий экшен от третьего лица в тёмном фэнтези, компактная метроидвания с началом, серединой и концом.
+Moon Rifle — приключенческий экшен от третьего лица в тёмном фэнтези, компактная метроидвания с началом, серединой и концом.
 
 ★ ОДИН ТОЧНЫЙ ВЫСТРЕЛ
 У каждого проклятого зверя светится слабое место. Пока целишься, время замедляется; попала — и зверь повержен сразу. Проклятие уходит вспышкой света, без крови.
@@ -65,6 +68,14 @@ Moonrifle — приключенческий экшен от третьего л
 Рекомендуется современный телефон с 4 ГБ памяти и больше.
 
 Модели, картинки, голоса и музыка сделаны с помощью ИИ-инструментов (Tripo AI, Suno, ElevenLabs: elevenlabs.io).
+
+## Release notes 1.5 (code 9)
+<en-US>
+New name and icon. Selena and Leo speak, three levels of difficulty, a real telescope, living animals and the Dawn Forest after the finale, lists made for a finger.
+</en-US>
+<ru-RU>
+Новое название и значок. Селена и Лео заговорили, три уровня сложности, настоящий телескоп, живые звери и Рассветный лес после финала, списки удобно листать пальцем.
+</ru-RU>
 
 ## Release notes 1.2 (code 6), not uploaded to Google Play
 <en-US>
@@ -103,5 +114,6 @@ The first release on Google Play: the whole story, four rings of the forest, fou
   address of the connection), encrypted in transit, not shared or sold, deletion by e-mail (privacy.html#delete).
 
 ## Graphics
-`python tools/store_art.py` → store/play: icon_512.png, feature_en/ru.png (1024×500), en_1..8.jpg, ru_1..8.jpg (1920×1080); store/itch: cover_630x500.png, shots.
-Screenshots are pictures of the running game. The icon, the feature graphic and the cover use the title art, which is made with AI: declare it.
+`python tools/play_art.py` → store/play: icon_512.png, feature_en/ru.png (1024×500), from the rifle and the moon of `tools/play_icon.py`.
+`python tools/store_art.py` → store/play: en_1..8.jpg, ru_1..8.jpg (1920×1080); store/itch: cover_630x500.png, shots.
+Screenshots are pictures of the running game. The cover of itch.io uses the title art, which is made with AI: declare it. The rifle of the Google Play icon is a Tripo AI model: declare it too.

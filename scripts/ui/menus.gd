@@ -174,7 +174,7 @@ func title() -> void:
 	v.offset_left = 84
 	v.add_theme_constant_override("separation", 12)
 	c.add_child(v)
-	v.add_child(UiKit.shadowed(UiKit.label(Tx.t("title"), 78, UiKit.GOLD, "title")))
+	v.add_child(UiKit.shadowed(UiKit.label(Tx.t("title_play" if Game.google_play else "title"), 78, UiKit.GOLD, "title")))
 	v.add_child(UiKit.shadowed(UiKit.label(Tx.t("subtitle"), 22, UiKit.TEXT)))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 26
@@ -204,12 +204,13 @@ func title() -> void:
 		b.custom_minimum_size = Vector2(w, 52)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		v.add_child(b)
-	var cr := UiKit.shadowed(UiKit.label("%s   v%s" % [Tx.t("credits"), ProjectSettings.get_setting("application/config/version")], 16, UiKit.TEXT))
-	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	cr.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	cr.offset_left = 84
-	cr.offset_bottom = -14
-	c.add_child(cr)
+	if not Game.google_play:
+		var cr := UiKit.shadowed(UiKit.label("%s   v%s" % [Tx.t("credits"), ProjectSettings.get_setting("application/config/version")], 16, UiKit.TEXT))
+		cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		cr.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		cr.offset_left = 84
+		cr.offset_bottom = -14
+		c.add_child(cr)
 	var note := UiKit.shadowed(UiKit.label("", 21, UiKit.MOON, "bold"))
 	note.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	note.grow_horizontal = Control.GROW_DIRECTION_BOTH

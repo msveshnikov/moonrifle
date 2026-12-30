@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pictures for the stores: python tools/store_art.py
-From build/shots/<en|ru|tour>/*.png (see README, Stores) and the title art to store/play (Google Play) and store/itch (itch.io)."""
+From build/shots/<en|ru|tour>/*.png (see README, Stores) and the title art to store/play (Google Play) and store/itch (itch.io).
+The icon and the feature graphics of Google Play come from tools/play_art.py."""
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -62,11 +63,7 @@ def lettered(size, box, lines, x, centre=False):
 def main():
     os.makedirs(PLAY, exist_ok=True)
     os.makedirs(os.path.join(ITCH, "shots"), exist_ok=True)
-    Image.open(os.path.join(ROOT, "assets", "ui", "icon.png")).convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(PLAY, "icon_512.png"))
-    words = {"en": ["One precise shot.", "A cursed forest. A sarcastic cat."], "ru": ["Один точный выстрел.", "Проклятый лес. Язвительный кот."]}
-    for lang, sub in words.items():
-        lettered((1024, 500), (0, 100, 1920, 1037), [("Moonrifle", "Forum-Regular.ttf", 122, 120, GOLD)] +
-                 [(s, "Philosopher-Bold.ttf", 34, 276 + i * 46, TEXT) for i, s in enumerate(sub)], 56).save(os.path.join(PLAY, "feature_%s.png" % lang))
+    for lang in ("en", "ru"):
         for i, name in enumerate(ORDER, 1):
             full(Image.open(find(lang, name))).save(os.path.join(PLAY, "%s_%d.jpg" % (lang, i)), quality=93)
             if lang == "en":
